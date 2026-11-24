@@ -1,0 +1,100 @@
+% High-level pipeline figure for the README. Build with: python docs/build_figure.py
+\documentclass{article}
+\usepackage[paperwidth=40cm, paperheight=15cm, margin=1cm]{geometry}
+\pagestyle{empty}
+\usepackage{tikz}
+\usepackage{fontspec}
+\setsansfont{Segoe UI}
+\usetikzlibrary{arrows.meta, positioning, backgrounds, fit, calc}
+
+% Okabe-Ito palette (colorblind-safe)
+\definecolor{accent}{HTML}{0072B2}
+\definecolor{loop}{HTML}{E69F00}
+
+\tikzset{
+  base/.style={
+    font=\sffamily\footnotesize,
+    >={Stealth[round, length=4.5pt, width=3.5pt]},
+    line width=0.6pt,
+    node distance=6mm and 12mm,
+  },
+  block/.style={
+    draw=black!50, fill=white, rounded corners=3pt, align=center,
+    minimum height=16mm, minimum width=28mm, inner sep=4pt,
+  },
+  ours/.style={block, draw=accent, fill=accent!8, line width=0.9pt},
+  study/.style={block, draw=black!25, fill=black!3, minimum height=11mm, minimum width=40mm},
+  flow/.style={->, draw=black!65},
+  back/.style={->, draw=loop, line width=0.8pt, dashed, rounded corners=6pt},
+  lbl/.style={font=\sffamily\scriptsize, text=black!60, inner sep=1.5pt, fill=white,
+              text height=1.6ex, text depth=0.4ex},
+  note/.style={font=\sffamily\scriptsize\itshape, text=black!55, align=center},
+  % the archive's family tree of models
+  model/.style={circle, draw=black!55, fill=black!15, minimum size=2.8mm, inner sep=0pt},
+  root/.style={model, fill=black!55},
+  dead/.style={model, draw=black!30, fill=white},
+  best/.style={model, draw=loop, fill=loop, minimum size=3.4mm},
+  edge/.style={draw=black!40, line width=0.5pt},
+  tiny/.style={font=\sffamily\scriptsize, text=black!55, inner sep=1pt},
+}
+% bold title line, then a smaller grey description
+\newcommand{\two}[2]{{\sffamily\small\bfseries #1}\\[3pt]%
+  {\sffamily\scriptsize\color{black!62}\renewcommand{\arraystretch}{1.05}\begin{tabular}{@{}c@{}}#2\end{tabular}}}
+
+% a layer between the white background and the boxes, for the archive panel
+\pgfdeclarelayer{panel}
+\pgfsetlayers{background,panel,main}
+
+\begin{document}
+\begin{tikzpicture}[base,
+    background rectangle/.style={fill=white, rounded corners=6pt},
+    show background rectangle, inner frame sep=10pt]
+
+  \node[block] (box)
+    {\two{The box}{about 60 assumptions\\behind a modern decoder}};
+  \node[ours, right=of box] (agents)
+    {\two{Agents}{question one assumption,\\predict, edit the model}};
+  \node[block, right=of agents] (test)
+    {\two{Smoke test}{short training run,\\same compute as baseline}};
+  \node[note, above=3mm of agents] {4 per wave};
+
+  % ---- archive: a family tree of models that grows each wave ----
+  \coordinate (r0) at ($(test.east)+(29mm,-5mm)$);
+  \node[root] (r) at (r0) {};
+  \node[model] (a) at ($(r)+(8mm, 4.5mm)$) {};
+  \node[model] (b) at ($(r)+(8mm,-4.5mm)$) {};
+  \node[model] (c) at ($(r)+(16mm, 7.5mm)$) {};
+  \node[model] (d) at ($(r)+(16mm, 1.5mm)$) {};
+  \node[dead]  (e) at ($(r)+(16mm,-2.5mm)$) {};
+  \node[model] (j) at ($(r)+(16mm,-7mm)$) {};
+  \node[model] (f) at ($(r)+(24mm, 9mm)$) {};
+  \node[best]  (g) at ($(r)+(24mm, 3.5mm)$) {};
+  \node[dead]  (h) at ($(r)+(24mm,-1.5mm)$) {};
+  \node[model] (i) at ($(r)+(24mm,-7mm)$) {};
+  \foreach \p/\q in {r/a, r/b, a/c, a/d, b/e, b/j, c/f, d/g, d/h, j/i}
+    \draw[edge] (\p) -- (\q);
+  \node[tiny, left=0.8mm of r] (rl) {baseline};
+  \node[tiny, right=0.8mm of g, text=loop!80!black] (bl) {best};
+  \node[tiny, right=0.8mm of h] (dl) {dead end};
+  \draw[->, draw=black!35, line width=0.4pt] ($(r)+(6mm,-10.5mm)$) -- node[tiny, below=0.3mm] (wl) {waves} ($(r)+(26mm,-10.5mm)$);
+  \node[align=center] (at) at ($(r)+(12mm,16mm)$) {\two{Archive}{a growing tree of models}};
+  \begin{pgfonlayer}{panel}
+    \node[draw=black!50, fill=black!3, rounded corners=3pt, inner sep=2.5mm,
+          fit=(at)(rl)(bl)(dl)(f)(i)(wl)] (arch) {};
+  \end{pgfonlayer}
+
+  \draw[flow] (agents) -- node[lbl, above=1pt] {model.py} (test);
+  \draw[flow] (box)    -- node[lbl, above=1pt] {pick one} (agents);
+  \draw[flow] (test.east) -- node[lbl, above=1pt] {loss} (test.east -| arch.west);
+
+  \draw[back] (arch.south) -- ++(0,-6mm) -| node[lbl, pos=0.25] {next wave branches from these models} (agents.south);
+
+  \node[study, right=13mm of arch, yshift=7.5mm] (A)
+    {\two{Stage A}{do short tests predict long runs?}};
+  \node[study, right=13mm of arch, yshift=-7.5mm] (B)
+    {\two{Stage B}{does the graph structure help?}};
+  \draw[flow, rounded corners=4pt] (arch.east) -- ++(5mm,0) |- (A.west);
+  \draw[flow, rounded corners=4pt] (arch.east) -- ++(5mm,0) |- (B.west);
+
+\end{tikzpicture}
+\end{document}
