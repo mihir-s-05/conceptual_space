@@ -233,16 +233,24 @@ class Worker:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": brief}]
         return messages, self.tool_specs()
 
+    def _charge(self, usage):
+        model = usage.get("model")
+        if model and model not in self.job.response_models:
+            self.job.response_models.append(model)
+        self.c.log_usage(usage, self.plan.id)
+        if usage.get("finish_reason") == "compaction":
+            self.job.usage.setdefault("compactions", []).append(usage)
+        else:
+            self.job.usage["calls"] += 1
+        for k in ("prompt_tokens", "completion_tokens", "cached_tokens", "reasoning_tokens", "seconds"):
+            self.job.usage[k] += usage.get(k, 0) or 0
+
     def query(self, messages, tools):
         self.turn += 1
         reply = self.llm.chat(messages, tools)
-        model = reply.usage.get("model")
-        if model and model not in self.job.response_models:
-            self.job.response_models.append(model)
-        self.c.log_usage(reply.usage, self.plan.id)
-        self.job.usage["calls"] += 1
-        for k in ("prompt_tokens", "completion_tokens", "cached_tokens", "reasoning_tokens", "seconds"):
-            self.job.usage[k] += reply.usage.get(k, 0) or 0
+        if reply.usage.get("compaction"):
+            self._charge(reply.usage["compaction"])
+        self._charge(reply.usage)
         return reply
 
     def _run_native(self, messages, tools):
@@ -273,6 +281,8 @@ class Worker:
             if not self.finished:
                 self.job.error = f"stopped after {self.turn} turns in phase {self.phase}"
         except LLMError as e:
+            if e.compaction:
+                self._charge(e.compaction)
             self.job.error = f"LLM error: {e}"
         if self.job.status == "planned":
             self.job.status = "agent_failure"

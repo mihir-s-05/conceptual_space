@@ -14,7 +14,7 @@ dependencies = [
     "pandas",
     "tokenizers",
     "jsonschema",
-    "openai",
+    "openai>=3.68.0",
     "mini-swe-agent==2.4.6",
 ]
 

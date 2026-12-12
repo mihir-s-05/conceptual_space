@@ -473,7 +473,7 @@ requires-dist = [
     { name = "jsonschema" },
     { name = "mini-swe-agent", specifier = "==2.4.6" },
     { name = "numpy" },
-    { name = "openai" },
+    { name = "openai", specifier = ">=3.68.0" },
     { name = "pandas" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "tokenizers" },

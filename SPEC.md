@@ -65,6 +65,17 @@ the default software repair setup in three ways.
 The `native` option preserves the original worker loop for reproducibility.
 Use a separate matched study to investigate the effect of changing harnesses.
 
+### Context policy
+
+New Terra jobs request `all_turns` reasoning and up to 128,000 output tokens
+per generation. Reasoning and tool arguments share this limit. The client
+counts the next request and calls `/v1/responses/compact` at 256,000 input
+tokens. It keeps the returned window in the current job and checks that the
+next generation has at most 272,000 input tokens. Report compaction usage
+alongside generation usage. Compare only campaigns with the same context policy.
+The December 12 CPU pilot predates this policy and used 32,000 output tokens
+per call, default reasoning context and no compaction.
+
 The three conditions withhold published approaches, examples of alternatives,
 donor code and prior agent results. Only reviewers access the research dossier
 after the wave. For each mechanism, record the earliest equivalent public

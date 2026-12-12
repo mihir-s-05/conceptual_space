@@ -60,7 +60,8 @@ def _case(camp, job, seen):
                harness=camp.config.get("harness", "native"), harness_version=camp.config.get("harness_version"),
                trajectory=job.get("trajectory"),
                model_metadata={k: camp.config.get(k) for k in
-                               ("model", "model_snapshot", "reasoning_effort", "knowledge_cutoff",
+                               ("model", "model_snapshot", "reasoning_effort", "reasoning_context",
+                                "max_output_tokens", "compact_threshold", "knowledge_cutoff",
                                 "snapshot_release", "model_source")},
                response_models=job.get("response_models") or [], proposal_at=job.get("proposal_at"),
                started=job.get("started"), finished=job.get("finished"), code_available=False, missing_files=[])

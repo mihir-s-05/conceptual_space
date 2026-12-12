@@ -93,6 +93,30 @@ The default condition is `formalized`. [GPT-6.1 Terra](https://developers.openai
 runs at high reasoning effort through the OpenAI SDK's Responses API. Both
 harnesses share the same client. The default `llm-ping` uses the same model
 and endpoint. Use `--effort` to override the effort.
+
+### Terra context and cost
+
+New Terra campaigns allow **128,000 output tokens per turn**, including reasoning
+and tool arguments. They set `reasoning.context` to `all_turns` and replay the
+encrypted reasoning items in memory within each job. Each worker starts with
+an independent history. The archived transcript and mini trajectory exclude
+encrypted state. Restarting an interrupted job starts a new conversation.
+
+The client [counts input tokens](https://developers.openai.com/api/reference/resources/responses/subresources/input_tokens/methods/count/)
+before generating, including the tools and replayed history. At **256,000**
+input tokens it calls [OpenAI's standalone compaction endpoint](https://developers.openai.com/api/docs/guides/compaction#standalone-compact-endpoint)
+and uses the entire returned window. If a reply jumps over [Terra's 272,000-token
+pricing threshold](https://developers.openai.com/api/docs/models/gpt-6.1-terra),
+the client compacts the preceding window and appends the latest reply and tool
+results together. It counts again before generating. An oversized first input,
+a failed compaction or a result still over 272,000 stops the job with an error.
+
+Compaction consumes tokens. Job totals include them, and `usage.compactions`
+records the individual passes. The 16-turn limit counts agent generations only.
+These settings are frozen at initialization. Older Terra campaigns without
+these fields keep their original 32,000-token cap, provider-default reasoning
+context and uncompacted history.
+
 For a different model, set `--model`,
 `--model-snapshot`, `--knowledge-cutoff`, `--snapshot-release` and `--model-source`
 at initialization. Missing provenance stays unknown. Primary settings are checked

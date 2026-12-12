@@ -33,7 +33,10 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
     monkeypatch.setattr(Campaign, "evaluate", _checked)
     requests = []
 
-    def offline(model, effort):
+    def offline(model, effort, *, config=None):
+        if config:
+            assert config["max_output_tokens"] == 128000 and config["compact_threshold"] == 256000
+            assert config["reasoning_context"] == "all_turns"
         requests.append((model, effort))
         return ScriptedLLM([_proposal()] * 4, model=model)
 

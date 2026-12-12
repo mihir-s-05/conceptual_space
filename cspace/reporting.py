@@ -42,7 +42,7 @@ CATEGORY = {"ordinary_tuning": "ordinary exploration", "component_switch": "know
 CATEGORIES = list(CATEGORY.values())
 DEPENDENCY_TOOLS = ("query_box", "query_box(reference)")
 MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "harness", "harness_version",
-              "model", "model_snapshot",
+              "model", "model_snapshot", "max_output_tokens", "reasoning_context", "compact_threshold",
               "knowledge_cutoff", "snapshot_release", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
               "max_turns", "max_repairs", "continuation_allowance", "max_params", "eval_time_limit_s")
 
@@ -211,6 +211,9 @@ class CampaignReport:
             "harness": self.cfg.get("harness", "native"), "harness_version": self.cfg.get("harness_version"),
             "model_snapshot": self.cfg.get("model_snapshot"), "knowledge_cutoff": self.cfg.get("knowledge_cutoff"),
             "reasoning_effort": self.cfg.get("reasoning_effort"),
+            "reasoning_context": self.cfg.get("reasoning_context"),
+            "max_output_tokens": self.cfg.get("max_output_tokens"),
+            "compact_threshold": self.cfg.get("compact_threshold"),
             "snapshot_release": self.cfg.get("snapshot_release"), "model_source": self.cfg.get("model_source"),
             "response_models": sorted({m for job in jobs for m in job["response_models"]}),
             "evaluation_mode": self.cfg.get("evaluation_mode", "smoke"),

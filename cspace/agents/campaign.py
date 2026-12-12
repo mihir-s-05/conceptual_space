@@ -256,6 +256,8 @@ class Campaign:
     def log_usage(self, usage: dict, job_id: str):
         prices = self.config.get("prices")
         meta = {"model": usage.get("model"), "reasoning_tokens": usage.get("reasoning_tokens", 0)}
+        if usage.get("finish_reason") == "compaction":
+            meta["operation"] = "compaction"
         cached = usage.get("cached_tokens", 0)
         self.archive.log_cost("inference", usage["prompt_tokens"] - cached, "input_tokens", job_id, meta)
         self.archive.log_cost("inference", cached, "cached_input_tokens", job_id, meta)

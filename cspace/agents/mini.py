@@ -57,8 +57,10 @@ class ResearchModel:
         return {}
 
     def serialize(self):
-        return {"info": {"config": {"model": self.worker.cfg.get("model_snapshot") or self.worker.cfg["model"],
-                                    "reasoning_effort": self.worker.cfg.get("reasoning_effort")}}}
+        cfg = self.worker.cfg
+        settings = {k: cfg[k] for k in ("reasoning_effort", "reasoning_context", "max_output_tokens",
+                                        "compact_threshold") if k in cfg}
+        return {"info": {"config": {"model": cfg.get("model_snapshot") or cfg["model"], **settings}}}
 
     def format_message(self, **kwargs):
         return kwargs

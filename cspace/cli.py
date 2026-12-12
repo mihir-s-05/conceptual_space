@@ -280,13 +280,21 @@ def cmd_ledger(args):
             print(f"{row['ledger']:<15}{row['unit']:<16}{row['total']:>16.4g}  ({row['n']} entries)")
 
 
-def _llm(model, effort):
+def _llm(model, effort, *, config=None):
     from .agents.llm import OpenAIChat, OpenAIResponses
 
     if not os.environ.get("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY is not set in the environment")
-    client = OpenAIResponses if model == TERRA else OpenAIChat
-    return client(model, reasoning_effort=effort)
+    if model != TERRA:
+        return OpenAIChat(model, reasoning_effort=effort)
+    if config is None:
+        return OpenAIResponses(model, reasoning_effort=effort)
+    # A campaign created before these settings were recorded used 32k, the
+    # model's default reasoning context, and no compaction.
+    return OpenAIResponses(model, reasoning_effort=effort,
+                           max_completion_tokens=config.get("max_output_tokens", 32_000),
+                           reasoning_context=config.get("reasoning_context"),
+                           compact_threshold=config.get("compact_threshold"))
 
 
 def cmd_llm_ping(args):
@@ -326,7 +334,7 @@ def cmd_campaign_run(args):
 
     with Campaign(args.name) as camp:
         target = camp.config.get("model_snapshot") or camp.config["model"]
-        camp.run(args.waves, _llm(target, camp.config.get("reasoning_effort")))
+        camp.run(args.waves, _llm(target, camp.config.get("reasoning_effort"), config=camp.config))
 
 
 def cmd_campaign_status(args):
@@ -343,6 +351,9 @@ def cmd_campaign_status(args):
               f"cutoff {cfg.get('knowledge_cutoff') or 'unknown'}, "
               f"next wave {camp._meta_get('next_wave')}")
         ctl = camp._meta_get("control_experiment_id")
+        if cfg.get("compact_threshold"):
+            print(f"max output {cfg['max_output_tokens']:,}, reasoning context {cfg['reasoning_context']}, "
+                  f"compact at {cfg['compact_threshold']:,} input tokens")
         if ctl:
             c = camp.archive.get_experiment(ctl)
             print("baseline control: " + (", ".join(f"@{k['frac']:g} {k['dev_loss']:.4f}" for k in c["checkpoints"])
