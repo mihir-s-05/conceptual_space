@@ -1,12 +1,21 @@
 # Transformational creativity research harness
 
 Does spelling out the rules of a conceptual space help a research agent change
-those rules? Agents identify a computation the starting decoder excludes, implement
-it, and commit to a test. Reviewers assess the code, prior work and experimental
-outcome separately. See the [research plan](SPEC.md), [61-node audit](boxes/AUDIT.md)
-and [worked pilot review](docs/pilot_review.md).
+those rules? Every worker receives the same task, decoder code, training recipe and tools.
 
-## How it works
+| Condition | Instruction | Extra information |
+| --- | --- | --- |
+| A · `ordinary` | Improve dev loss within budget | None |
+| B · `transform` | Also identify and replace a defining assumption | None |
+| C · `formalized` | Same instruction as B | [Seven revisable rules](boxes/decoder_rules_v1.json) |
+
+**B versus C** measures what the supplied rules add. A versus B isolates the
+instruction. Reviewers assess transformation, implementation, prior work and
+experimental outcomes separately. Start with the [three levels](SPEC.md#three-levels)
+and [worked pilot review](docs/pilot_review.md). The [61-node audit](boxes/AUDIT.md)
+documents the earlier literature dossier.
+
+## Optional shared campaigns
 
 ![Pipeline: agents question an assumption from the box, smoke-test the changed model, and add it to an archive that grows into a tree of models; each wave branches from that tree, and the archive feeds Stages A and B](docs/pipeline.svg)
 
@@ -34,31 +43,50 @@ uses `OPENAI_API_KEY` and incurs inference costs even in CPU mode.
 ```sh
 python -m cspace prepare-data --corpus tinystories  # only if the task is absent
 python -m cspace verify-task --task data/tinystories
-python -m cspace campaign init ideas --config experiments/engineering.json --task data/tinystories
-python -m cspace campaign run ideas --waves 1
-python -m cspace campaign report ideas
-python -m cspace campaign review ideas --wave 1
+python -m cspace campaign init pilot-a --condition ordinary --config experiments/engineering.json --task data/tinystories
+python -m cspace campaign init pilot-b --condition transform --config experiments/engineering.json --task data/tinystories
+python -m cspace campaign init pilot-c --condition formalized --config experiments/engineering.json --task data/tinystories
+python -m cspace campaign prompt pilot-c  # inspect the messages and tools offline
+```
+
+Initialization archives the seed locally. Use `campaign prompt NAME --json` for
+a machine-readable view of the exact initial request. The following three runs each start four
+independent jobs and spend API credits. Each job can make up to 16 model calls.
+
+```sh
+python -m cspace campaign run pilot-a --waves 1
+python -m cspace campaign run pilot-b --waves 1
+python -m cspace campaign run pilot-c --waves 1
+python -m cspace study review pilot --ordinary pilot-a --transform pilot-b --formalized pilot-c --wave 1
 ```
 
 Engineering mode runs independent CPU jobs. It checks validity, tiny synthetic batch
 overfit, parameter counts and a synthetic forward/backward trace. Successful candidates
 receive `checked`, with no scientific training, dev score, ranking or reflection on
 unobserved results. The [review guide](docs/review.md) explains how to use the exported
-evidence. To train the frozen proposals later, run `cohort init calib1 --source ideas`
-and `cohort run calib1` through the same CLI on the training machine.
+evidence. Open `archive/studies/pilot/wave-001/README.md` for all three arms.
+For one completed campaign use `python -m cspace campaign review pilot-c --wave 1`.
+Rerun review after editing the job assessments. It preserves notes and refreshes
+the evidence, local literature matches, dates and comparison without model calls.
 
-New campaigns use [box v1](boxes/lm_state_compute_v1.json). To reproduce the old
-formulation, pass `--box boxes/lm_state_compute_v0.json`. Existing archives retain their
-original snapshots. JSON campaign settings accept explicit CLI overrides.
+New campaigns default to `formalized` and pin the [research model](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+to `gpt-5.4-mini-2026-03-17`. For a different model, set `--model`,
+`--model-snapshot`, `--knowledge-cutoff`, `--snapshot-release` and `--model-source`
+at initialization. Missing provenance stays unknown. Primary settings are checked
+against the archived configuration when reopened. Create a fresh campaign to change them.
+
+Only `dag` and `flat` supply the [research dossier](boxes/lm_state_compute_v1.json)
+and support shared waves. Passing `--box` alone still selects `dag`. Earlier
+archives retain their original snapshots. Explicit CLI flags override JSON settings.
 
 ## Scientific runs
 
 ```
-python -m cspace campaign init pilot-dag --condition dag     # shared schedule, or add --independent
+python -m cspace campaign init pilot-dag --condition dag     # optional shared schedule
 python -m cspace campaign run pilot-dag --waves 4            # resumable
 python -m cspace campaign report pilot-dag
 
-python -m cspace cohort init calib1 --source pilot-dag       # Stage A: smoke vs long runs
+python -m cspace cohort init calib1 --source pilot-c         # smoke vs long runs for frozen proposals
 python -m cspace cohort run calib1
 
 python -m cspace study compare s1 --pair dagA:flatA          # optional representation ablation
@@ -72,11 +100,12 @@ Run `python -m cspace <command> --help` for the options.
 
 | Path | What it does |
 | --- | --- |
-| `boxes/` | The box: a dependency graph of the field's assumptions, with sources |
+| `boxes/` | Seven decoder rules and the separate, source-based research dossier |
 | `cspace/agents/` | Research loop: waves, jobs, worker tools, formulation edits |
 | `cspace/evaluator/` | Lint, engineering checks, FLOP-budgeted training, probes |
 | `cspace/calibration.py` | Stage A calibration cohort |
 | `cspace/reporting.py` | Campaign reports, case cards, DAG-vs-flat comparison |
+| `cspace/review.py`, `cspace/primary_review.py` | Post-wave literature review and matched primary conditions |
 | `cspace/confirm.py` | Seed replication and sealed confirmation |
 | `cspace/executor.py` | Where evaluations run (local now; cloud backends plug in, see [CLOUD.md](CLOUD.md)) |
 | `cspace/seeds/` | Baseline decoder and known control architectures |

@@ -3,16 +3,54 @@
 
 Build a system that helps research agents identify the assumptions organizing a problem, change a substantive assumption or representation, and test the resulting idea through small experiments. The aim is Boden’s transformational creativity: changing the rules of a conceptual space. The first milestone is a credible implemented reformulation, with evidence about whether it helps; historical novelty remains a separate judgment.
 
-Use **K** for knowledge and working commitments, and **C** for their context and priors. A revisable dependency DAG represents this conceptual “box.” It includes known alternatives and distinguishes active commitments from background knowledge. It is a scientific dependency graph, not the candidate model’s computation graph. Its vocabulary can expand, and agents can reconstruct the formulation.
+## Three levels
+
+1. **Fixed task.** Predict the next token at each position using its causal prefix.
+   The evaluator fixes the data, output alignment, isolation between examples,
+   resource limits and scoring. All workers see these requirements.
+2. **Revisable construction rules.** The [seven statements](boxes/decoder_rules_v1.json)
+   define the starting family. They cover one position per input token, a single
+   residual stream, a predetermined number of block visits, separate parameters
+   across depths, individual prefix keys and values, uniform dense feed-forward
+   weights and separate attention and position-wise transformations.
+3. **Concrete implementation.** The [seed](cspace/seeds/baseline_decoder/model.py)
+   and [recipe](cspace/seeds/baseline_decoder/train_config.json) specify dimensions,
+   depth, normalization, rotations, activations, tying and optimizer settings.
+   All workers see the same code and settings. The harness bounds allowed edits.
+
+For example, moving from six blocks to eight changes the implementation. Running
+one shared block six times changes parameter ownership while preserving fixed
+depth. A controller that weights all six outputs still executes six block visits.
+Check each rule against the code or execution trace, including when rules overlap.
+An algorithm from a published paper can change the starting family.
 
 ## 2. Primary question and optional ablation
 
 Does explicitly formalizing the constraints of the parent space help an agent deliberately
 replace a constraint and implement a computation that the parent excluded? The initial
-independent pilot checks feasibility. To estimate the benefit of formalization, compare
-against the same transformation instruction, task, code, tools and inference budget with
-the supplied box withheld. The current harness implements DAG and flat representations.
-The comparison with an unsupplied box remains a proposed experiment.
+independent pilot checks feasibility. Each job starts from the seed and its
+own empty history, with identical tools, call and repair limits.
+
+| Condition | Objective | Supplied levels |
+| --- | --- | --- |
+| A · `ordinary` | Improve dev loss within budget | 1 and 3 |
+| B · `transform` | Same goal plus an instruction to identify and replace a defining assumption | 1 and 3 |
+| C · `formalized` | Same instruction as B | 1, 2 and 3 |
+
+Compare B with C for the added value of explicit rules and A with B for the
+instruction alone. Keep the underlying model snapshot, training seeds, data,
+evaluation mode and budgets fixed. Report realized inference usage, including the
+extra tokens for C. Count all scheduled jobs, failures, and missing proposals.
+Use the A and B proposals to assess how often similar mechanisms arise without
+an explicit register. An absent match in a small sample gives limited evidence.
+
+The three conditions withhold published approaches, examples of alternatives,
+donor code and prior agent results. Only reviewers access the research dossier
+after the wave. For each mechanism, record the earliest equivalent public
+disclosure found, including preprints or code, and distinguish it from partial
+matches. Compare that date with the documented training cutoff, snapshot release
+and UTC submission date. These comparisons cannot establish training membership,
+originality or independent invention.
 
 The [audit](boxes/AUDIT.md) separates task invariants from the decoder's construction
 rules. A known method may change those rules. Assess its historical novelty separately
@@ -25,11 +63,17 @@ implementation deliver its predicted result? Unmeasured outcomes remain open.
 | **A. Core feasibility and smoke-test validation** | Can agents turn explicit assumptions into substantive, executable reformulations? Do cheap tests predict longer-run outcomes? | Working prototype, research cases, and paired short/long experimental results |
 | **B. Optional representation ablation** | Does supplied DAG structure help beyond the same information in a flat register? | Three matched DAG–flat campaign pairs with descriptive comparisons |
 
-Stage A uses the proposed DAG-based system. Stage B begins after its loop and tests work. A DAG–flat tie would not refute the shared core approach; a loss improvement alone would not establish transformational creativity. Establishing an advantage over ordinary autoresearch would require a later comparator.
+Stage B uses separate literature-assisted `dag` and `flat` campaigns. Its result
+addresses the representation of supplied knowledge. Keep it separate from the
+primary comparison of providing or withholding construction rules.
 
 ## 3. First setting: small causal language-model architectures
 
-Study **state representation and internal computation** in a domain the researcher understands. Start near 10–30M total parameters, subject to profiling, with a tested Llama-like decoder using RoPE, RMSNorm, and SwiGLU. Freeze the exact configuration, tokenizer, training recipe, and a modest tuning allowance before comparisons. Known component upgrades are ordinary changes, not automatic formulation changes.
+Study **state representation and internal computation** with the existing 5.9M
+decoder for the feasibility pilot. Freeze the exact configuration, tokenizer,
+training recipe and tuning allowance before comparisons. A stronger conventional
+baseline, known architectural controls and additional starting spaces belong in
+follow-up evaluations.
 
 Choose **one** language corpus and a relevant mechanism probe. For a memory-focused question, a frozen [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) subset plus controlled recall is a reasonable starting choice. Verify that context restriction or a known mechanism ablation affects the chosen evaluation. TinyStories remains an inexpensive debugging option; it is not a mandatory second benchmark. Do not require a generic recall improvement for an unrelated computation hypothesis.
 
@@ -37,18 +81,24 @@ Keep next-token prediction, causal prefix access, splits, evaluator, and resourc
 
 ## 4. Build and exercise the core loop
 
-Start with a small source-grounded box reviewed with the mentor. Separate defining construction rules from routine hyperparameters. Conditional theoretical results retain their scopes; suspending an assumption does not falsify a theorem.
+1. Give each worker its assigned instruction, task contract and starting files.
+2. Archive the proposed mechanism, prediction, control, test, scope and code before evaluation.
+3. Record every attempt, including failed checks and bounded repairs. Engineering
+   jobs end after CPU checks. Smoke jobs also test trained models and request reflection.
+4. Once the wave is complete, review the implementation against the parent before
+   reading outcomes. Then check the prediction and compare prior work. Reviewers
+   classify changes across all conditions using the same rules.
 
-Start with independent jobs against the seed. A second protocol can share evidence
-through a persistent archive. Hold this choice fixed within any comparison.
+### Future work on cross-domain projection
 
-1. Identify a commitment to question, or propose a different formulation.
-2. Record the proposed mechanism, a discriminating prediction, and a control before testing.
-3. Implement the idea and run engineering checks followed by a scientific smoke test.
-4. Record observations, failures, costs, and unresolved questions; share them with the group.
-5. Continue a bounded unresolved attempt, challenge another commitment, or reconstruct from observations in a fresh context.
-
-Keep research-agent weights and orchestration fixed. Preserve GEA-inspired experience sharing and DGM-inspired branch persistence; defer policy evolution and an adaptive manager. The researcher and mentor inspect initial cases as ordinary exploration, known-space switching, substantive reformulation, or uncertain. Check whether the code actually expresses the claimed change. No graph-edit score substitutes for this judgment.
+Test whether explicit constraints help an agent recognize a structural match to
+another domain. For example, [PagedAttention](https://arxiv.org/abs/2309.06180)
+applies virtual memory ideas to KV storage in serving. It changes the relation
+between logical order and physical allocation while preserving access to prefix
+positions. The current training harness lacks that serving interface. A later
+study could ask agents to specify a source principle, map entities and relations,
+and predict where the analogy will fail before implementing it. Keep this prompt
+out of the primary comparison.
 
 ## 5. Make smoke-test fidelity a main pilot result
 
@@ -94,7 +144,7 @@ The pilot plan is the primary project document. Sections A–D below clarify imp
 
 ### A. Minimal representation and group implementation
 
-#### A1. The box
+#### A1. Research dossier and optional representation ablation
 
 K contains definitions, assumptions, methods, empirical claims, and conditional theoretical results. C specifies context, priors, and permitted constructions. Mark which commitments define the current formulation and which are ordinary tunable choices. Include established alternatives so that a conventional starting model is not mistaken for the frontier of available knowledge.
 
@@ -102,12 +152,14 @@ An edge **A → B** means B’s recorded justification or construction uses A; t
 
 Agents may create primitives, replace subgraphs, or reconstruct the space. A first idea need not fit the old vocabulary; its experiment needs operational definitions. The graph records scientific justification, not model execution, so recurrent model computation is permitted. Archive ancestry is a separate relationship.
 
-For Stage A, review a small source-based box with the mentor. For Stage B, freeze the extraction protocol and starting materials independently of which condition wins. Both arms receive the same substantive information, including dependencies in prose. The flat arm is free to infer its own graph; the estimand concerns supplied dependency management, not a ban on baseline reasoning.
+For Stage A, review the seven rules with the mentor. For Stage B, freeze the
+extraction protocol and starting materials independently of which condition wins.
+Both arms receive the same information, including dependencies in prose.
 
 #### A2. Optional small-group loop
 
-Four jobs are a scheduling default. In the independent pilot each job challenges
-the seed with no prior worker results. The shared schedule below introduces
+Four jobs are a scheduling default. In the independent pilot each job starts
+from the seed with no prior worker results. The shared schedule below introduces
 experience inheritance as a separate experimental variable. An agent may declare
 which retrieved mechanisms it adopted and how it combined them with its parent.
 Keep retrieval, claimed adoption and verified adoption separate.
@@ -249,11 +301,13 @@ commitments, and the Stage A defaults are meant to be revisited before Stage B i
 - **Screening rule (provisional):** advance if delta at b2 <= 0; reject if delta at b2 >= 0.05
   and the gap is not closing from b1; otherwise hold. **Usefulness:** delta at the full
   horizon <= -0.02 nats; within 0.01 of that threshold is uncertain.
-- **Calibration cohort:** cap 10 agent candidates, half of the slots reserved for
-  reformulations (the agent's pre-result label or a researcher override), plus three known
+- The calibration cohort caps enrollment at 10 candidates. Half the slots target
+  reformulations. Primary proposals stay unclassified until a researcher supplies
+  an override before enrollment. Unfilled slots use creation order. There are three known
   controls (recurrent depth, depth-weighted averaging, wide-shallow). The long runs use fresh
   seeds.
-- **Agents:** OpenAI chat models with function tools (gpt-5.4-mini for testing). Each job
+- New campaigns pin [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+  to `gpt-5.4-mini-2026-03-17` by default. Each job
   allows up to 16 model calls and 2 implementation repairs.
 - **Confirmation (section E2):** paired seeds; Bonferroni-adjusted t-intervals across up to
   three candidates; the confirm split stays sealed outside campaign archives.

@@ -12,7 +12,9 @@ driver, GPU type and commit before comparing runs. Verify CUDA and run CPU tests
 python -c "import torch; print(torch.__version__, torch.version.cuda); assert torch.cuda.is_available()"
 python -m pytest -q
 python -m cspace verify-task --task data/tinystories
-python -m cspace campaign init paired --config experiments/smoke.json --task data/tinystories
+python -m cspace campaign init smoke-a --condition ordinary --config experiments/smoke.json --task data/tinystories
+python -m cspace campaign init smoke-b --condition transform --config experiments/smoke.json --task data/tinystories
+python -m cspace campaign init smoke-c --condition formalized --config experiments/smoke.json --task data/tinystories
 ```
 
 The profile starts four independent jobs per wave and serializes evaluations.
@@ -99,7 +101,7 @@ class ModalExecutor(Executor):
 Import the module before creating campaigns (for example from `cspace/cli.py`). Then:
 
 ```
-python -m cspace campaign init pilot-dag --executor modal --slots 4 --parallel-jobs 4
+python -m cspace campaign init pilot-dag --condition dag --executor modal --slots 4 --parallel-jobs 4
 python -m cspace cohort init calib1 --source pilot-dag --executor modal --slots 8
 python -m cspace evaluate --candidate <id> --executor modal ...
 ```

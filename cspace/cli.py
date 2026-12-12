@@ -428,6 +428,13 @@ def cmd_campaign_review(args):
         print(review_wave(camp, args.wave))
 
 
+def cmd_study_review(args):
+    from .primary_review import review_conditions
+
+    names = {key: getattr(args, key) for key in CONDITIONS}
+    print(review_conditions(args.study, names, args.wave))
+
+
 def cmd_study_compare(args):
     from .reporting import compare
 
@@ -637,6 +644,12 @@ def main(argv=None):
 
     s = sub.add_parser("study", help="compare primary conditions or matched DAG/flat pairs")
     ssub = s.add_subparsers(dest="study_command", required=True)
+    c = ssub.add_parser("review", help="compare mechanisms across three matched, completed primary waves")
+    c.add_argument("study")
+    for condition in CONDITIONS:
+        c.add_argument("--" + condition, required=True, metavar="CAMPAIGN")
+    c.add_argument("--wave", type=int, required=True)
+    c.set_defaults(func=cmd_study_review)
     c = ssub.add_parser("compare", help="matched-pair comparison plus a blinded case pack")
     c.add_argument("study")
     c.add_argument("--pair", action="append", required=True, help="DAG_CAMPAIGN:FLAT_CAMPAIGN (repeatable)")
