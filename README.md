@@ -181,9 +181,10 @@ Run `python -m cspace <command> --help` for the options.
   They may import only torch and a few standard modules, and they must pass causality
   and determinism checks before training. Run untrusted candidates on isolated workers.
   Lint and a subprocess timeout alone do not provide a sandbox.
-- **Budgets** use sampled estimates of registered training FLOPs with a common attention
-  counting convention. Input-dependent work and unregistered operations can be missed.
-  Smoke tests stop early on the same learning-rate schedule as the full run.
+- **Budgets** use [sampled training FLOPs](docs/compute.md) with group-aware convolution
+  gradients and selected pointwise, reduction, softmax and scatter arithmetic.
+  Comparisons and indexed memory operations are reported separately. Input-dependent
+  work can be missed. Smoke tests stop early on the full learning-rate schedule.
 - **Sealed data:** the confirm split is used only through `confirm` with `--split confirm`.
   Agents never see long-run or confirmation results.
 - **GPU safety:** use `--throttle 0.5` to halve sustained load, and `--temp-limit 80` to pause

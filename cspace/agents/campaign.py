@@ -331,7 +331,8 @@ class Campaign:
         def one(r):
             out = {"candidate_id": r["candidate_id"], "status": r["status"]}
             if r.get("profile"):
-                out["synthetic_profile"] = {k: r["profile"][k] for k in ("batch", "length", "step_flops")}
+                out["synthetic_profile"] = {k: r["profile"][k] for k in ("batch", "length", "step_flops", "step_work")
+                                            if k in r["profile"]}
             if r.get("error"):
                 out["error"] = r["error"].splitlines()[0][:300]
             if r.get("params"):

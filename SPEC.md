@@ -266,6 +266,11 @@ Profile known architecture controls and several complete agent episodes before s
 
 Sum input and output usage across all tool-loop calls, including repeated context and repairs; distinguish cached inputs for billing. Record real GPU-hours as well as training FLOPs, inference latency, memory, and processed tokens. Equal FLOPs can entail unequal token exposure; report both.
 
+Use [the same compute convention](docs/compute.md) for the seed, candidates and
+ablations. The original pilot used PyTorch's default convolution backward
+formula. Reprofile archived code before comparing it with new measurements.
+Report non-floating retrieval operations alongside FLOPs and device time.
+
 The rough dense-model estimate 6NT gives 1.08×10^17 FLOPs for N=30M nonembedding dense parameters and T=600M tokens [20]. This N differs from the pilot’s total-parameter scale. The approximation omits some embedding/context-dependent costs and cannot be transferred unchanged to arbitrary recurrent execution. Finishing that estimate in 15–30 minutes would require approximately 120–60 sustained TFLOP/s. It is a throughput requirement, not a hardware-independent runtime prediction. Actual measurements determine the budget.
 
 ### E. Deferred confirmatory design

@@ -17,7 +17,7 @@ import torch
 
 from ..data.loader import TokenStream
 from .candidate import forward_loss
-from .metrics import measure_forward_flops, measure_step_flops
+from .metrics import measure_forward_flops, measure_step_work
 from .pacing import Overheat, Pacer
 
 DEFAULT_RECIPE = dict(lr=2e-3, weight_decay=0.1, beta1=0.9, beta2=0.95, warmup_frac=0.05, min_lr_frac=0.1)
@@ -65,7 +65,7 @@ class Budget:
         return cls(**d)
 
 
-def lr_at(step: int, total_steps: int, recipe: dict) -> float:
+def lr_at(step: float, total_steps: int, recipe: dict) -> float:
     peak, floor = recipe["lr"], recipe["lr"] * recipe["min_lr_frac"]
     warmup = int(recipe["warmup_frac"] * total_steps)
     if step < warmup:
@@ -264,9 +264,14 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
     step_fn = graphed or EagerStep(model, device, ctx, attention_ctx)
     # FLOPs are an accounting convention: always measured under the math kernel,
     # independent of the kernel pinned for execution.
-    flops_per_step = measure_step_flops(model, px, py, ctx)
-    if flops_per_step <= 0:
-        raise RuntimeError("FLOP counter measured zero FLOPs; the model uses no counted operations")
+    def probe():
+        work = measure_step_work(model, px, py, ctx)
+        if work["total_flops"] <= 0:
+            raise RuntimeError("FLOP counter measured zero FLOPs; the model uses no counted operations")
+        return work
+
+    work_history = [[0, probe()]]
+    initial_flops = flops_per_step = work_history[0][1]["total_flops"]
     fwd_flops_per_token = measure_forward_flops(model, px, ctx) / (B * T)
     horizon_steps = max(1, math.ceil(budget.horizon_flops / flops_per_step))
     targets = [f * budget.horizon_flops for f in budget.checkpoint_fracs]
@@ -274,9 +279,8 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
         f"checkpoints at {[round(f, 4) for f in budget.checkpoint_fracs]}, attention kernel {attention_backend}, "
         f"CUDA graph {'on' if graphed else 'off (' + graph_reason + ')'}")
 
-    flops_history = [[0, flops_per_step]]
     checkpoints, loss_trace = [], []
-    cum_flops, step, tokens = 0.0, 0, 0
+    cum_flops, step, tokens = 0, 0, 0
     status, next_ck = "ok", 0
     loss_sum, loss_n = torch.zeros((), device=device), 0
     eval_seconds = 0.0
@@ -287,8 +291,10 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
             saved = restart.restore(model, opt, data_rng, device)
             step, cum_flops = saved["step"], saved["cum_flops"]
             tokens = step * B * T
-            flops_history = saved["flops_history"]
-            flops_per_step = flops_history[-1][1]
+            work_history = saved["work_history"]
+            initial_flops = work_history[0][1]["total_flops"]
+            flops_per_step = work_history[-1][1]["total_flops"]
+            horizon_steps = max(1, math.ceil(budget.horizon_flops / initial_flops))
             checkpoints, loss_trace = saved["checkpoints"], saved["loss_trace"]
             next_ck = len(checkpoints)
             loss_sum, loss_n = saved["loss_sum"].to(device), saved["loss_n"]
@@ -298,7 +304,9 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
     t0 = time.perf_counter()
 
     while next_ck < len(targets):
-        lr = lr_at(step, horizon_steps, recipe)
+        # Use initial-step equivalents so changing per-step work cannot run
+        # through the schedule early. For fixed work this is exactly step.
+        lr = lr_at(cum_flops / initial_flops, horizon_steps, recipe)
         for group in opt.param_groups:
             group["lr"] = lr
         x, y = train.random_batch(B, data_rng)
@@ -319,7 +327,7 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
             status = "overheat"
             break
 
-        if step % 25 == 0 or step >= horizon_steps:
+        if step % 25 == 0 or cum_flops >= budget.horizon_flops:
             mean_loss = (loss_sum / loss_n).item()
             loss_sum.zero_()
             loss_n = 0
@@ -328,11 +336,11 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
                 break
             loss_trace.append([step, cum_flops, mean_loss])
 
-        if remeasure_every and step % remeasure_every == 0 and step < horizon_steps:
-            flops_per_step = measure_step_flops(model, px, py, ctx)
-            flops_history.append([step, flops_per_step])
+        if remeasure_every and step % remeasure_every == 0 and cum_flops < targets[-1]:
+            work_history.append([step, probe()])
+            flops_per_step = work_history[-1][1]["total_flops"]
 
-        while next_ck < len(targets) and (cum_flops >= targets[next_ck] * (1 - 1e-9) or step >= horizon_steps):
+        while next_ck < len(targets) and cum_flops >= targets[next_ck]:
             _sync(device)
             train_seconds = previous_train_seconds + time.perf_counter() - t0 - eval_seconds - pacer.paused_seconds
             e0 = time.perf_counter()
@@ -347,7 +355,7 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
 
         timed_out = time_limit_s is not None and time.perf_counter() - t0 > time_limit_s and next_ck < len(targets)
         if restart and (timed_out or step % save_every == 0 or (checkpoints and checkpoints[-1]["step"] == step)):
-            restart.save(model, opt, data_rng, device, step=step, cum_flops=cum_flops, flops_history=flops_history,
+            restart.save(model, opt, data_rng, device, step=step, cum_flops=cum_flops, work_history=work_history,
                          loss_sum=loss_sum, loss_n=loss_n, checkpoints=checkpoints, loss_trace=loss_trace,
                          train_seconds=previous_train_seconds + time.perf_counter() - t0 - eval_seconds - pacer.paused_seconds,
                          eval_seconds=previous_eval_seconds + eval_seconds)
@@ -366,7 +374,8 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
         tokens_processed=tokens,
         steps=step,
         horizon_steps=horizon_steps,
-        flops_history=flops_history,
+        flops_history=[[start, work["total_flops"]] for start, work in work_history],
+        work_history=work_history,
         fwd_flops_per_token=fwd_flops_per_token,
         peak_mem_bytes=torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
         cuda_graph={"used": graphed is not None, "reason": graph_reason},
