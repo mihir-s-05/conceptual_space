@@ -44,7 +44,8 @@ DEPENDENCY_TOOLS = ("query_box", "query_box(reference)")
 MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "harness", "harness_version",
               "model", "model_snapshot", "max_output_tokens", "reasoning_context", "compact_threshold",
               "knowledge_cutoff", "snapshot_release", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
-              "max_turns", "max_repairs", "continuation_allowance", "max_params", "eval_time_limit_s")
+              "max_turns", "workflow", "max_checks", "max_repairs", "continuation_allowance", "max_params",
+              "eval_time_limit_s")
 
 
 # ---------------------------------------------------------------------------
@@ -169,6 +170,8 @@ class CampaignReport:
                 "final_candidate_id": job.get("final_candidate_id"), "attempts": len(job["candidates"]),
                 "proposal_at": job.get("proposal_at"), "response_models": job.get("response_models", []),
                 "repairs_used": max(0, len(job["candidates"]) - 1),
+                "draft_checks": len(job.get("draft_checks", [])),
+                "draft_failures": sum(d["status"] != "checked" for d in job.get("draft_checks", [])),
                 "final_status": final["status"] if final else None,
                 "final_failure_kind": final["failure_kind"] if final else None,
                 "delta_common": final["delta_common"] if final else None,
@@ -209,6 +212,9 @@ class CampaignReport:
         return {
             "campaign": self.c.name, "condition": self.condition, "model": self.cfg["model"],
             "harness": self.cfg.get("harness", "native"), "harness_version": self.cfg.get("harness_version"),
+            "workflow": self.cfg.get("workflow", "direct"), "max_turns": self.cfg.get("max_turns"),
+            "draft_checks": sum(j["draft_checks"] for j in jobs),
+            "draft_failures": sum(j["draft_failures"] for j in jobs),
             "model_snapshot": self.cfg.get("model_snapshot"), "knowledge_cutoff": self.cfg.get("knowledge_cutoff"),
             "reasoning_effort": self.cfg.get("reasoning_effort"),
             "reasoning_context": self.cfg.get("reasoning_context"),
@@ -362,6 +368,8 @@ def summary_markdown(s):
              else f"Agent categories {s['categories']}")
     access = ("Each worker starts independently from the same decoder with no literature retrieval." if primary
               else f"Workers made {d['formulation_reads']} formulation reads and {d['retrievals_before_results']} graph queries.")
+    if s["workflow"] == "autonomous":
+        access += f" Agents ran {s['draft_checks']} CPU draft checks, of which {s['draft_failures']} failed."
     if s["evaluation_mode"] == "engineering":
         return "\n".join([
             f"# CPU engineering checks for `{s['campaign']}` ({s['condition']})", "",

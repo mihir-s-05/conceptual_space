@@ -24,13 +24,17 @@ def _checked(camp, candidate_id, purpose, log):
 def _proposal():
     p = {k: k for k in ("commitment", "change", "mechanism", "control", "prediction", "test", "scope")}
     p["mechanism"] = "shared recurrent block with per-position halting"
-    return "submit_proposal", dict(proposal=p, model_py="# mock implementation")
+    return [("record_hypothesis", p), ("write_model", {"model_py": "# mock implementation"}),
+            ("run_checks", {}), ("submit_experiment", {})]
 
 
 def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
     monkeypatch.setattr(campaign, "CAMPAIGNS_DIR", tmp_path)
     monkeypatch.setattr(primary_review, "STUDIES_DIR", tmp_path / "studies")
     monkeypatch.setattr(Campaign, "evaluate", _checked)
+    monkeypatch.setattr(Campaign, "check_draft", lambda self, bundle: dict(
+        status="checked", device="cpu", started=0, finished=1, evaluator_version=evaluator_version(),
+        task_hash=self.task.task_hash, checks={"passed": True}))
     requests = []
 
     def offline(model, effort, *, config=None):
@@ -38,7 +42,7 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
             assert config["max_output_tokens"] == 128000 and config["compact_threshold"] == 256000
             assert config["reasoning_context"] == "all_turns"
         requests.append((model, effort))
-        return ScriptedLLM([_proposal()] * 4, model=model)
+        return ScriptedLLM(_proposal() * 4, model=model)
 
     monkeypatch.setattr(cli, "_llm", offline)
     rules = list(json.loads(RULES.read_text()).values())
@@ -60,13 +64,15 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
             assert camp.config["model_snapshot"] == "gpt-6.1-terra"
             assert camp.config["reasoning_effort"] == "high"
             assert camp.config["harness"] == "mini" and camp.config["harness_version"] == MINI_VERSION
+            assert camp.config["workflow"] == "autonomous" and camp.config["max_turns"] == 50
             jobs = camp.jobs(1)
             assert len(jobs) == 4
             for j in jobs:
                 assert j["status"] == "completed" and not j["retrievals"]
                 assert j["response_models"] == [DEFAULT_SNAPSHOT]
                 proposal = camp.archive.get_candidate(j["final_candidate_id"])
-                assert datetime.fromisoformat(j["proposal_at"]) == datetime.fromtimestamp(proposal["created"], timezone.utc)
+                assert datetime.fromisoformat(j["proposal_at"]) <= datetime.fromtimestamp(proposal["created"], timezone.utc)
+                assert j["usage"]["calls"] == 4 and len(j["draft_checks"]) == 1
                 sent = json.loads(camp.archive.get_bytes(j["transcript"]))[:2]
                 assert sent == request["messages"]
                 assert json.loads(camp.archive.get_bytes(j["tool_schema"])) == request["tools"]
@@ -154,6 +160,8 @@ def test_primary_settings(tmp_path, tiny_task):
         Campaign.create("wrong", condition="dag", harness="mini", **common)
     with pytest.raises(ValueError, match="max_turns"):
         Campaign.create("unbounded", max_turns=0, **common)
+    with pytest.raises(ValueError, match="max_checks"):
+        Campaign.create("unchecked", max_checks=0, **common)
     with pytest.raises(ValueError, match="conflicts"):
         Campaign.create("cutoff", knowledge_cutoff="2019-03-01", **common)
     for day in ("2025-02-29", "20261002", "2026-05-15"):

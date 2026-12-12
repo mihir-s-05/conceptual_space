@@ -75,8 +75,9 @@ class ResearchModel:
             return [{"role": "user", "content": "Respond with a tool call."}]
         observations = [out for out in outputs if out]
         if self.worker.finished:
+            status = "Submitted" if self.worker.job.final_candidate_id else "NoSubmission"
             observations.append({"role": "exit", "content": self.worker.job.status,
-                                 "extra": {"exit_status": "Submitted",
+                                 "extra": {"exit_status": status,
                                            "submission": self.worker.job.final_candidate_id}})
         return observations
 
@@ -91,7 +92,10 @@ class ResearchEnvironment:
         return {}
 
     def serialize(self):
-        return {"info": {"config": {"environment": "cspace", "tool_schema": self.worker.job.tool_schema}}}
+        cfg = self.worker.cfg
+        return {"info": {"config": {"environment": "cspace", "tool_schema": self.worker.job.tool_schema,
+                                    "workflow": cfg.get("workflow", "direct"),
+                                    "max_checks": cfg.get("max_checks") if self.worker.workspace else None}}}
 
     def execute(self, action, cwd=""):
         if self.worker.finished:

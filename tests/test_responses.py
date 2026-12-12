@@ -116,7 +116,9 @@ def test_mini_uses_terra_responses_for_every_turn(requests, tmp_path, tiny_task,
             for path, body in (first, second):
                 assert path == "/v1/responses" and body["reasoning"] == {"effort": "high", "context": "all_turns"}
                 assert body["model"] == "gpt-6.1-terra"
-                assert [t["name"] for t in body["tools"]] == ["submit_proposal"]
+                assert {t["name"] for t in body["tools"]} == {
+                    "inspect_model", "record_hypothesis", "write_model", "edit_model", "run_checks",
+                    "profile_model", "restore_draft", "submit_experiment"}
                 assert all("extra" not in m for m in body["input"])
             assert first[1]["input"] == expected["messages"]
             items = second[1]["input"]

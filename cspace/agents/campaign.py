@@ -49,8 +49,10 @@ DEFAULT_CONFIG = dict(
     smoke_fracs=[0.05, 0.1],         # smoke checkpoints (fractions of the horizon)
     eval_tokens=1 << 19,
     seeds={"init": 0, "data": 0},
-    max_turns=16,                    # LLM calls per job
-    max_repairs=2,                   # implementation repairs per job
+    max_turns=50,                    # LLM calls per job
+    workflow=None,                   # autonomous for primary conditions, direct for dag/flat
+    max_checks=5,                    # CPU draft runs shared by main and ablation
+    max_repairs=2,                   # direct workflow only
     continuation_allowance=2,
     eval_time_limit_s=1800.0,
     max_params=60_000_000,
@@ -105,6 +107,7 @@ class JobRecord:
     experiments: dict = field(default_factory=dict)  # candidate id -> experiment id
     proposal: dict | None = None
     proposal_at: str | None = None
+    draft_checks: list = field(default_factory=list)
     response_models: list = field(default_factory=list)
     change_type: str | None = None
     summary: dict | None = None    # observations shown to the agent
@@ -289,6 +292,14 @@ class Campaign:
             + (f", dev loss {record['checkpoints'][-1]['dev_loss']:.4f}" if record.get("checkpoints") else "")
             + (f" ({first_line(record.get('error'))})" if record.get("error") else ""))
         return record
+
+    def check_draft(self, bundle):
+        """Use the same isolated executor, without creating a candidate or training on the task."""
+        from ..executor import build_request
+
+        settings = dict(self.config, device="cpu", evaluation_mode="engineering")
+        request = build_request(bundle, settings["task"], settings, self.budget, settings["seeds"])
+        return self.executor.run(request)
 
     def control(self, log=print):
         """Seed baseline at the campaign's smoke budget and seeds (run once, then cached)."""
@@ -534,7 +545,14 @@ class Campaign:
         for wave in range(start, start + waves):
             plans = self.plan_wave(wave)
             log(f"=== wave {wave}: " + ", ".join(f"{p.mode}<-{p.research_parent_id}" for p in plans))
-            done = {j["plan"]["id"] for j in self.jobs(wave) if j["status"] != "planned"}
+            # An interrupted autonomous job may have spent its checks or already launched
+            # training. Preserve its committed hypothesis and never grant a fresh budget.
+            existing = self.jobs(wave)
+            for job in existing:
+                if self.config.get("workflow") == "autonomous" and job["status"] == "planned" and job["proposal"]:
+                    job.update(status="agent_failure", error="interrupted after hypothesis commitment")
+                    self.save_job(JobRecord(**job))
+            done = {j["plan"]["id"] for j in existing if j["status"] != "planned"}
             todo = [p for p in plans if p.id not in done]
             parallel = max(1, int(self.config.get("parallel_jobs", 1)))
             if parallel == 1:

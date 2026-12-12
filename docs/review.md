@@ -205,6 +205,14 @@ submitted attempt if no final ID exists. Check `attempt_history` and exported
 source for changes during repairs. Use `missing_code` for unavailable code.
 A failed check cannot settle the historical question.
 
+For autonomous jobs, `proposal_at` marks the recorded hypothesis. Compare
+that proposal with the final model and with the intermediate sources listed in
+`draft_checks`. Each checked revision has a target, turn, bundle hash and
+`result_file` with the CPU diagnostics. Some jobs have a hypothesis and failed
+drafts but no final submission. Keep these jobs when measuring implementation
+success. Count each job once even if the agent tested several versions. A
+trained experiment can still have a missing reflection if the turn budget ran out.
+
 For a complete comparison, the earliest **recorded** exact public date determines
 the class. All dates use YYYY-MM-DD. The three independent `relations` report
 before, same_day, after or unknown against the configured knowledge cutoff,

@@ -34,6 +34,7 @@ def _check_wave(camps, wave):
             if not job.get("tool_schema") or not job.get("transcript"):
                 raise ValueError(f"missing initial request evidence for {camp.name}/{job['plan']['id']}")
             tools.add(job["tool_schema"])
+            versions.update(d["evaluator_version"] for d in job.get("draft_checks", []) if d.get("evaluator_version"))
             messages = json.loads(camp.archive.get_bytes(job["transcript"]))[:2]
             if requests.setdefault(arm, messages) != messages:
                 raise ValueError(f"initial messages changed within {camp.name}")
@@ -70,6 +71,8 @@ def review_conditions(study, names, wave, campaigns_root=None, out_root=None):
                 rows.append(dict(condition=arm, campaign=camp.name, job=case["job"], status=case["status"],
                                  harness=camp.config.get("harness", "native"),
                                  harness_version=camp.config.get("harness_version"),
+                                 workflow=camp.config.get("workflow", "direct"),
+                                 draft_checks=len(job.get("draft_checks", [])),
                                  candidate=case["candidate"], review=notes, mechanism=case["mechanism"],
                                  proposal=job["proposal"], temporal_class=case["temporal_class"],
                                  implementation_hash=implementation_hash(candidate) if candidate else None,

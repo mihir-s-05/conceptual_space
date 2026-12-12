@@ -51,6 +51,7 @@ def _case(camp, job, seen):
                             smoke_status=(camp.meta(attempt) or {}).get("smoke_status")))
     row = dict(job=plan["id"], status=job.get("status"), candidate=cid, attempts=attempts,
                final_candidate_id=job.get("final_candidate_id"), attempt_history=history,
+               workflow=camp.config.get("workflow", "direct"), draft_checks=job.get("draft_checks", []),
                error=job.get("error"), proposal=prop, research_parent=pid, code_base=cand.get("code_base_id"),
                retrieved_donors=cand.get("donor_ids") or [], declared_transfers=prop.get("transfers", []),
                implementation_hash=key, same_source_and_config=list(seen[key]) if key else [],
@@ -77,6 +78,27 @@ def _case(camp, job, seen):
 
 
 def _export_code(camp, case, out, lines):
+    for draft in case["draft_checks"]:
+        stem = f"{case['job']}.check-{draft['check']}"
+        for name, digest in draft["files"].items():
+            if name not in ("model.py", "train_config.json"):
+                continue
+            path = out / f"{stem}.{name}.txt"
+            try:
+                data = camp.archive.get_bytes(digest)
+            except (FileNotFoundError, RuntimeError):
+                case["missing_files"].append(path.name)
+                continue
+            path.write_bytes(data)
+            lines.append(f"- [{draft['target']} draft {draft['check']} {name}]({path.name})")
+        path = out / f"{stem}.result.json"
+        try:
+            data = camp.archive.get_bytes(draft["result"])
+        except (FileNotFoundError, RuntimeError):
+            case["missing_files"].append(path.name)
+        else:
+            path.write_bytes(data)
+            draft["result_file"] = path.name
     for cid in dict.fromkeys([case["candidate"], *case["attempts"], case["code_base"],
                               case["research_parent"], case["ablation"], *case["retrieved_donors"]]):
         if not cid:
@@ -197,7 +219,8 @@ def review_wave(camp, wave=None):
             lines += ["", "No reviewable candidate code. See evidence.json for job details."]
         notes, error = _assessment(out / f"{jid}.json", case["candidate"])
         row = synthesize(case, notes, error)
-        row.update(harness=case["harness"], harness_version=case["harness_version"], trajectory=case["trajectory"])
+        row.update(harness=case["harness"], harness_version=case["harness_version"], trajectory=case["trajectory"],
+                   workflow=case["workflow"], draft_checks=case["draft_checks"])
         row["literature_leads"] = literature_leads(dossier, row["queries"])
         leads += [f"## [{jid}]({jid}.json)", "", _literal(row["mechanism"] or "No proposal"), ""]
         for hit in row["literature_leads"]:

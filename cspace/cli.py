@@ -321,7 +321,8 @@ def cmd_campaign_init(args):
                  **{key: getattr(args, key) for key in dates},
                  box=args.box, task=args.task, horizon_flops=args.horizon_flops,
                  smoke_fracs=list(_fracs(args.smoke_fracs)) if args.smoke_fracs else None,
-                 max_turns=args.max_turns, parallel_jobs=args.parallel_jobs, **_hardware(args),
+                 max_turns=args.max_turns, workflow=args.workflow, max_checks=args.max_checks,
+                 parallel_jobs=args.parallel_jobs, **_hardware(args),
                  evaluation_mode=args.evaluation_mode, independent=args.independent)
     overrides.update({k: v for k, v in flags.items() if v is not None})
     with Campaign.create(args.name, **overrides) as camp:
@@ -350,6 +351,9 @@ def cmd_campaign_status(args):
               f"effort {cfg.get('reasoning_effort') or 'provider default'}, "
               f"cutoff {cfg.get('knowledge_cutoff') or 'unknown'}, "
               f"next wave {camp._meta_get('next_wave')}")
+        workflow = cfg.get("workflow", "direct")
+        print(f"workflow {workflow}, up to {cfg['max_turns']} turns per job"
+              + (f", {cfg['max_checks']} CPU draft checks" if workflow == "autonomous" else ""))
         ctl = camp._meta_get("control_experiment_id")
         if cfg.get("compact_threshold"):
             print(f"max output {cfg['max_output_tokens']:,}, reasoning context {cfg['reasoning_context']}, "
@@ -636,7 +640,10 @@ def main(argv=None):
     c.add_argument("--task")
     c.add_argument("--horizon-flops", type=float)
     c.add_argument("--smoke-fracs", help="comma-separated fractions of the horizon")
-    c.add_argument("--max-turns", type=int)
+    c.add_argument("--max-turns", type=int, help="maximum model calls per job (default 50)")
+    c.add_argument("--workflow", choices=["autonomous", "direct"],
+                   help="primary campaigns default to autonomous drafting and CPU feedback")
+    c.add_argument("--max-checks", type=int, help="CPU draft evaluations per autonomous job (default 5)")
     add_hardware_args(c)
     c.add_argument("--parallel-jobs", type=int, help="jobs of a wave run concurrently (default 1)")
     c.set_defaults(func=cmd_campaign_init)

@@ -43,8 +43,13 @@ def configure_harness(cfg):
         if not primary:
             raise ValueError("mini supports only ordinary, transform and formalized campaigns")
         cfg["harness_version"] = MINI_VERSION
-    if int(cfg["max_turns"]) <= 0:
-        raise ValueError("max_turns must be positive")
+    if cfg["workflow"] is None:
+        cfg["workflow"] = "autonomous" if primary else "direct"
+    if cfg["workflow"] not in ("direct", "autonomous") or (not primary and cfg["workflow"] != "direct"):
+        raise ValueError("workflow must be direct, or autonomous for an independent primary condition")
+    for field in ("max_turns", "max_checks"):
+        if type(cfg[field]) is not int or cfg[field] <= 0:
+            raise ValueError(f"{field} must be a positive integer")
 
 
 def configure_model(cfg):

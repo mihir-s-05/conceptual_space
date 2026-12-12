@@ -54,15 +54,19 @@ the default software repair setup in three ways.
 
 1. The campaign supplies the system and user messages. The model adapter calls
    the same inference client in every condition and logs actual usage. We use
-   the campaign's call and repair limits and disable mini's separate dollar cap.
-2. The environment accepts structured proposals, code and smoke reflections
-   through the existing worker. It gives no shell access. Every submitted attempt
-   is archived before evaluation. Only implementation failures allow repairs.
+   the campaign's call and check limits and disable mini's separate dollar cap.
+2. Each independent job has a private workspace with no shell. The hypothesis
+   is locked before implementation. Agents may inspect, edit, test, profile and
+   restore drafts before committing one passing implementation and an optional
+   matched ablation. A change in code or recipe requires a passing check on that
+   version. Draft checks use synthetic inputs on CPU. They never reveal task scores.
 3. The campaign schedules independent jobs and owns evaluation, archiving and
    review. Each mini job records its upstream trajectory, the common transcript
    and the tool schema. The archive omits encrypted reasoning replay data.
 
 The `native` option preserves the original worker loop for reproducibility.
+The `direct` workflow preserves the earlier combined proposal and implementation
+call with up to two repairs. Both choices are frozen per campaign.
 Use a separate matched study to investigate the effect of changing harnesses.
 
 ### Context policy
@@ -114,9 +118,12 @@ Keep next-token prediction, causal prefix access, splits, evaluator, and resourc
 ## 4. Build and exercise the core loop
 
 1. Give each worker its assigned instruction, task contract and starting files.
-2. Archive the proposed mechanism, prediction, control, test, scope and code before evaluation.
-3. Record every attempt, including failed checks and bounded repairs. Engineering
-   jobs end after CPU checks. Smoke jobs also test trained models and request reflection.
+2. Timestamp the proposed mechanism, prediction, control, test and scope before
+   the first draft. Archive the code and results of each check separately.
+3. Count each scheduled job once. Drafts are development history and are ineligible
+   for calibration. Engineering jobs reuse the selected CPU check. Smoke jobs
+   freeze the selected code before training, allow read-only results inspection
+   and require reflection. Count missing reflections separately from recorded results.
 4. Once the wave is complete, review the implementation against the parent before
    reading outcomes. Then check the prediction and compare prior work. Reviewers
    classify changes across all conditions using the same rules.
@@ -343,6 +350,7 @@ commitments, and the Stage A defaults are meant to be revisited before Stage B i
   as the snapshot ID with a June 1, 2026 knowledge cutoff. Use the
   [October 26, 2026 public release](https://developers.openai.com/api/docs/changelog)
   as the release boundary. No separate date-stamped snapshot is listed. Each job
-  allows up to 16 model calls and 2 implementation repairs.
+  allows up to 50 model calls by default. Primary jobs share five CPU checks
+  between the main model and any ablation, with no retries after submission.
 - **Confirmation (section E2):** paired seeds; Bonferroni-adjusted t-intervals across up to
   three candidates; the confirm split stays sealed outside campaign archives.

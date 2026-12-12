@@ -1,0 +1,271 @@
+"""Private, job-local drafting tools. Only a frozen submission can expose task results."""
+
+import json
+import tempfile
+from datetime import UTC, datetime
+
+from ..evaluator.train import resolve_recipe
+
+TARGET = {"type": "string", "enum": ["main", "ablation"], "description": "Defaults to main."}
+POSITIVE = {"type": "integer", "minimum": 1}
+TEXT = {"type": "string", "minLength": 1}
+
+
+def _args(required=(), **properties):
+    return {"type": "object", "properties": properties, "required": list(required), "additionalProperties": False}
+
+
+class Workspace:
+    def __init__(self, worker):
+        if not worker.seed_only:
+            raise ValueError("autonomous drafting requires an independent seed job")
+        self.w = worker
+        self.job = worker.job
+        self.archive = worker.c.archive
+        files = self.archive.get_candidate(worker.c.seed_id)["files"]
+        self.seed = self.archive.get_bytes(files["model.py"]).decode("utf-8")
+        self.seed_recipe = (
+            json.loads(self.archive.get_bytes(files["train_config.json"])) if "train_config.json" in files else {}
+        )
+        self.recipe = self.seed_recipe
+        self.source = {}
+        self.versions = []
+        self.ablation_notes = f"Ablation control for independent job {worker.plan.id}."
+        self.handlers = {}
+
+    def tools(self, submit, reflect):
+        tools = []
+
+        def expose(name, description, schema, method):
+            self.handlers[name] = method
+            tools.append(
+                {"type": "function", "function": {"name": name, "description": description, "parameters": schema}}
+            )
+
+        fields = submit["properties"]
+        hypothesis = {k: {**spec, "pattern": r"\S"} for k, spec in fields["proposal"]["properties"].items()}
+        hypothesis["change"]["description"] = "What you plan to change."
+        expose(
+            "inspect_model",
+            "Read source and recipe. Optional inclusive line range, numbered from 1. Defaults to main.",
+            _args(target={"type": "string", "enum": ["seed", "main", "ablation"]}, start=POSITIVE, end=POSITIVE),
+            self.inspect,
+        )
+        expose(
+            "record_hypothesis",
+            "Commit one testable proposal before drafting. It cannot be changed.",
+            _args(hypothesis.keys(), **hypothesis),
+            self.commit,
+        )
+        expose(
+            "write_model",
+            "Replace model.py. Optional main train_config replaces recipe overrides for both models.",
+            _args(["model_py"], target=TARGET, model_py=TEXT, train_config=fields["train_config"]),
+            self.write,
+        )
+        expose(
+            "edit_model",
+            "Replace one unique exact string. First edit starts from the seed for main, or main for ablation.",
+            _args(["find", "replace"], target=TARGET, find=TEXT, replace={"type": "string"}),
+            self.write,
+        )
+        expose(
+            "run_checks",
+            "Run isolated CPU engineering checks on one draft. No task metrics. Returns a check number.",
+            _args(target=TARGET),
+            self.check,
+        )
+        expose(
+            "profile_model",
+            "Inspect the current passing check's synthetic step, parameters and module trace. No rerun.",
+            _args(target=TARGET),
+            self.profile,
+        )
+        expose(
+            "restore_draft",
+            "Restore a previous check by number, including its shared training recipe.",
+            _args(["check"], check=POSITIVE),
+            self.restore,
+        )
+        expose(
+            "submit_experiment",
+            "Freeze the passing main draft. Set include_ablation=true for a checked matched control.",
+            _args(include_ablation={"type": "boolean"}),
+            self.submit,
+        )
+        if not self.w.c.engineering:
+            expose(
+                "inspect_results",
+                "After submission, inspect training trace, costs, checkpoints and probes for one model.",
+                _args(target=TARGET),
+                self.results,
+            )
+            expose(
+                "record_reflection",
+                "After submission, interpret the evidence and end the job.",
+                reflect,
+                self.w._reflect,
+            )
+        return tools
+
+    def budget_message(self):
+        left = self.w.cfg["max_turns"] - self.w.turn
+        return f"Turns left: {left}. CPU checks left: {self.remaining}. Phase: {self.w.phase}."
+
+    @property
+    def remaining(self):
+        return self.w.cfg["max_checks"] - len(self.job.draft_checks)
+
+    def inspect(self, args):
+        target = args.get("target", "main")
+        source = self.seed if target == "seed" else self.source.get(target)
+        if source is None:
+            if target == "ablation":
+                return "ERROR: no ablation yet."
+            source = self.seed
+        lines = source.splitlines()
+        start, end = args.get("start", 1), min(args.get("end", len(lines)), len(lines))
+        if start > end:
+            return f"ERROR: invalid line range for {len(lines)} lines."
+        recipe = self.seed_recipe if target == "seed" else self.recipe
+        return json.dumps(
+            {
+                "lines": len(lines),
+                "train_config": recipe,
+                "start": start,
+                "passing": bool(self.checked(target)),
+                "source": "\n".join(lines[start - 1 : end]),
+            }
+        )
+
+    def commit(self, args):
+        if self.job.proposal:
+            return "ERROR: hypothesis already locked."
+        self.job.proposal = args
+        self.job.proposal_at = datetime.now(UTC).isoformat()
+        self.w.c.save_job(self.job)
+        return "Hypothesis locked. Build your main draft with write_model or edit_model."
+
+    def write(self, args):
+        target = args.get("target", "main")
+        if target == "ablation" and "train_config" in args:
+            return "ERROR: the ablation shares the main recipe."
+        if "model_py" in args:
+            source = args["model_py"]
+        else:
+            base = self.source.get(target, self.seed if target == "main" else self.source.get("main"))
+            if base is None or base.count(args["find"]) != 1:
+                return "ERROR: find must occur exactly once. Inspect the source or use write_model."
+            source = base.replace(args["find"], args["replace"], 1)
+        if not source.strip():
+            return "ERROR: empty source."
+        if "train_config" in args:
+            self.recipe = resolve_recipe(args["train_config"])
+        self.source[target] = source
+        return f"Saved {target} ({len(source.splitlines())} lines). Check the current version before submission."
+
+    def restore(self, args):
+        if args["check"] > len(self.versions):
+            return "ERROR: unknown check number."
+        target, source, self.recipe, result = self.versions[args["check"] - 1]
+        self.source[target] = source
+        return f"Restored {target} and shared recipe. Check status: {result['status']}."
+
+    def checked(self, target):
+        for name, source, recipe, result in reversed(self.versions):
+            if (
+                name == target
+                and source == self.source.get(target)
+                and recipe == self.recipe
+                and result["status"] == "checked"
+            ):
+                return result
+        return None
+
+    def check(self, args):
+        target = args.get("target", "main")
+        if target not in self.source:
+            return f"ERROR: write a {target} draft first."
+        if self.checked(target):
+            return "Already passed. Use profile_model or submit_experiment."
+        if not self.remaining:
+            return "ERROR: no checks left. Restore a passing version or submit a checked main alone."
+        notes = self.w._notes({"proposal": self.job.proposal}) if target == "main" else self.ablation_notes
+        with tempfile.TemporaryDirectory(prefix="cspace_draft_") as tmp:
+            bundle = self.w._write_bundle(tmp, self.source[target], self.recipe, notes)
+            digest, files = self.archive.put_bundle(bundle)
+            try:
+                result = self.w.c.check_draft(bundle)
+                if result.get("bundle_hash") not in (None, digest):
+                    raise ValueError("draft hash mismatch")
+                if result["status"] == "checked" and (
+                    result.get("checkpoints")
+                    or result.get("device") != "cpu"
+                    or not (result.get("checks") or {}).get("passed")
+                ):
+                    raise ValueError("expected CPU engineering checks only")
+                result["bundle_hash"] = digest
+            except Exception as exc:  # noqa: BLE001 - a failed executor request still consumes a check
+                result = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
+        number = len(self.versions) + 1
+        self.versions.append((target, self.source[target], self.recipe, result))
+        self.job.draft_checks.append(
+            {
+                "check": number,
+                "turn": self.w.turn,
+                "target": target,
+                "bundle_hash": digest,
+                "files": files,
+                "status": result["status"],
+                "evaluator_version": result.get("evaluator_version"),
+                "result": self.archive.put_bytes(json.dumps(result).encode("utf-8")),
+            }
+        )
+        self.w.c.save_job(self.job)
+        feedback = {k: result.get(k) for k in ("status", "checks", "error", "params")}
+        feedback.update(check=number, target=target, step_flops=(result.get("profile") or {}).get("step_flops"))
+        if result.get("log_tail") and result["status"] != "checked":
+            feedback["log_tail"] = result["log_tail"][-2000:]
+        if not self.remaining and not any(
+            t == "main" and r["status"] == "checked" for t, _, _, r in self.versions
+        ):
+            self.job.status = "implementation_failure"
+            self.job.error = "CPU check budget exhausted without a passing main draft"
+            self.w.finished = True
+        return json.dumps(feedback)
+
+    def profile(self, args):
+        result = self.checked(args.get("target", "main"))
+        if not result:
+            return "ERROR: run_checks must pass for this version first."
+        return json.dumps({k: result.get(k) for k in ("params", "profile", "recipe")})
+
+    def submit(self, args):
+        if not self.checked("main"):
+            return "ERROR: run_checks must pass on the current main draft."
+        submission = {"proposal": self.job.proposal, "model_py": self.source["main"], "train_config": self.recipe}
+        if args.get("include_ablation"):
+            if not self.checked("ablation"):
+                return "ERROR: run_checks must pass on the ablation with the current recipe."
+            submission["ablation_model_py"] = self.source["ablation"]
+        return self.w._submit(submission)
+
+    def results(self, args):
+        cid = self.job.ablation_candidate_id if args.get("target") == "ablation" else self.job.final_candidate_id
+        if cid not in self.job.experiments:
+            return "ERROR: no such experiment."
+        result = self.archive.get_experiment(self.job.experiments[cid])
+        return json.dumps(
+            {k: result.get(k) for k in ("status", "error", "costs", "loss_trace", "checkpoints", "probes")}
+        )
+
+    def run(self, name, args):
+        if name in ("record_reflection", "inspect_results"):
+            if self.w.phase != "reflect":
+                return "ERROR: submit_experiment first."
+        elif name != "inspect_model":
+            if self.w.phase != "propose":
+                return "ERROR: experiment frozen. Inspect results or record_reflection."
+            if name != "record_hypothesis" and not self.job.proposal:
+                return "ERROR: record_hypothesis first."
+        return self.handlers[name](args)

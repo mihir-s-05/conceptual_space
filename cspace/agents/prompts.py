@@ -60,11 +60,22 @@ def seed_brief(model_py, train_config=None, register=None):
     return "\n\n".join(parts)
 
 
-def system_prompt(condition, task, budget, max_params) -> str:
+def system_prompt(condition, task, budget, max_params, *, workspace=None) -> str:
     if condition in CONDITIONS:
         goal = "Improve the starting small causal language model to reduce dev loss under the shared compute budget."
         if condition != "ordinary":
             goal += "\n" + TRANSFORM_INSTRUCTION
+        if workspace:
+            return f"""You are a research agent. Every reply must be a tool call.
+
+{goal}
+
+{contract(task, budget, max_params)}
+
+You have up to {workspace["max_turns"]} model calls. Manage your own investigation and finish early when ready.
+Inspect the seed as needed. Consider alternatives and choose one testable idea. Use record_hypothesis once to lock the intended change, mechanism, prediction and control before implementation.
+Use write_model or edit_model to build and revise your draft. Use run_checks to test it. You have {workspace["max_checks"]} CPU checks total across the main model and optional ablation. Review diagnostics, inspect the synthetic profile if useful and correct problems. Checks cannot tell you whether dev loss improved.
+Call submit_experiment once when satisfied. Only passing versions may be submitted. If including an ablation, disable only the proposed mechanism and check it separately. Both use the same recipe. Submission freezes the code and ends editing."""
         return f"""You are a research agent. Every reply must be a tool call.
 
 {goal}

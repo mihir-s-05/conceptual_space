@@ -51,7 +51,7 @@ python -m cspace campaign prompt pilot-c  # inspect the messages and tools offli
 
 Initialization archives the seed locally. Use `campaign prompt NAME --json` for
 a machine-readable view of the worker messages and tools before API formatting. The following three runs each start four
-independent jobs and spend API credits. Each job can make up to 16 model calls.
+independent jobs and spend API credits. Each job can make up to 50 model calls.
 
 ```sh
 python -m cspace campaign run pilot-a --waves 1
@@ -74,15 +74,32 @@ the evidence, local literature matches, dates and comparison without model calls
 New `ordinary`, `transform` and `formalized` campaigns use
 [mini-SWE-agent 2.4.6](https://pypi.org/project/mini-swe-agent/2.4.6/) by default.
 Each job gets a fresh upstream `DefaultAgent`. The [adapters](cspace/agents/mini.py)
-connect it to our prompts, model client and research tools. Engineering exposes
-only `submit_proposal`. Smoke adds `record_reflection`. The agent has no Bash
-tool or file browser. The evaluator still executes submitted Python, so use
-isolated evaluation workers.
+connect it to our prompts, model client and [private workspace](cspace/agents/workspace.py).
+The agent chooses its next action within two limits. Each job gets up to **50
+model turns** and **5 CPU draft checks** by default. A job can finish early.
 
-To reproduce the earlier loop, pass `--harness native` to `campaign init`.
-Existing campaigns without a harness field and the `dag` and `flat` experiments
-keep the native loop. `campaign status` shows the selection. Use the same harness
-and version for every condition in a study. The review checks both.
+1. `inspect_model` reads the seed or a private draft. `record_hypothesis` locks
+   a single proposal, prediction and control before any draft can run.
+2. `write_model` replaces the source. `edit_model` makes a unique text
+   replacement. `run_checks` tests one revision with the configured executor on
+   CPU. The optional ablation shares the recipe and check budget. `profile_model`
+   reads the synthetic trace for a passing draft. `restore_draft` recovers an
+   earlier checked version. Reading or restoring a version costs no extra checks.
+3. `submit_experiment` freezes a passing main draft and an optional checked
+   ablation. Engineering mode reuses the CPU result and ends. Smoke mode runs
+   the frozen experiment. The agent can then use `inspect_results` and finishes
+   with `record_reflection`. Seeing a training result closes editing for that job.
+
+There is no Bash tool, file browser or access to other jobs. The evaluator
+executes Python during draft checks as well as final evaluation. Run both on
+isolated workers. The local subprocess alone is insufficient for untrusted code.
+
+Set `--max-turns` and `--max-checks` at initialization. Use `--workflow direct
+--max-turns 16` for the earlier submission procedure. The choice of loop
+(`--harness mini` or `--harness native`) is independent of the workflow.
+Existing campaigns retain their frozen settings. The `dag` and `flat` experiments
+use the native loop and direct submissions. Check settings with `campaign status`.
+Matched studies require the same loop, workflow and budgets in all three arms.
 
 After a run, inspect the conversation with `python -m cspace campaign job pilot-c j001_0 --transcript`.
 Use `--trajectory` instead to export mini's JSON with the action history,
@@ -112,7 +129,7 @@ results together. It counts again before generating. An oversized first input,
 a failed compaction or a result still over 272,000 stops the job with an error.
 
 Compaction consumes tokens. Job totals include them, and `usage.compactions`
-records the individual passes. The 16-turn limit counts agent generations only.
+records the individual passes. The 50-turn limit counts agent generations only.
 These settings are frozen at initialization. Older Terra campaigns without
 these fields keep their original 32,000-token cap, provider-default reasoning
 context and uncompacted history.

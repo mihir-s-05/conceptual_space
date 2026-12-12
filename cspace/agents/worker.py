@@ -1,8 +1,7 @@
 """One research job: a tool-using conversation with a worker model.
 
-Flow: information tools (read from the wave's frozen snapshot) -> submit_proposal
-(commitment recorded before any result) -> engineering checks + smoke test
-(bounded repairs on implementation failure) -> record_reflection.
+Independent agents can work in a private draft workspace before final submission.
+Older campaigns keep their original direct submission and repair protocol.
 """
 
 import json
@@ -20,6 +19,7 @@ from .campaign import JobRecord
 from .llm import LLMError
 from .protocol import CONDITIONS
 from .space_ops import PATCH_SCHEMA, PatchError, apply_patch, query, render_dag
+from .workspace import Workspace
 from ..archive.store import RecordInvalid
 from ..box import validate_space
 
@@ -110,6 +110,7 @@ class Worker:
         self.finished = False
         self.last_candidate = None
         self.candidate_space_sid = None
+        self.workspace = Workspace(self) if self.cfg.get("workflow") == "autonomous" else None
 
     # ---- tool definitions --------------------------------------------------
     def tool_specs(self):
@@ -168,6 +169,10 @@ class Worker:
         else:
             submit["properties"]["register_revision"] = {"type": "string", "description": "Optional complete revised register for your branch."}
             reflect["properties"]["register_revision"] = {"type": "string", "description": "Optional post-result revision of your branch register."}
+        if self.workspace:
+            tools = self.workspace.tools(submit, reflect)
+            self.schemas = {t["function"]["name"]: t["function"]["parameters"] for t in tools}
+            return tools
         if self.c.engineering:
             self.schemas = {"submit_proposal": submit}
             tools.append(_fn("submit_proposal", "Commit the implementation for CPU checks. Success ends this job.", submit))
@@ -219,8 +224,15 @@ class Worker:
     # ---- main loop ---------------------------------------------------------
     def initial_request(self):
         """Build exactly the messages and tools sent on the first call."""
-        system = prompts.system_prompt(self.cond, self.c.task, self.c.budget, int(self.cfg["max_params"]))
-        if self.c.engineering:
+        system = prompts.system_prompt(self.cond, self.c.task, self.c.budget, int(self.cfg["max_params"]),
+                                       workspace=self.cfg if self.workspace else None)
+        if self.workspace and self.c.engineering:
+            system += "\nENGINEERING ONLY. Submission ends this job. There is no corpus training or dev evaluation."
+        elif self.workspace:
+            system += ("\nReserve a turn after submission for record_reflection. You may inspect_results first. "
+                       "Separate observations from interpretation, compare with your prediction, classify the "
+                       "evidence, and state the next unresolved question. There is no retraining after submission.")
+        elif self.c.engineering:
             system += ("\nENGINEERING ONLY. The smoke test and mechanism probes above are future experiments. "
                        "Commit a prediction and implementation. This job ends after CPU checks or exhausted repairs. "
                        "No training results are available. Do not interpret a check as evidence for your mechanism.")
@@ -251,6 +263,9 @@ class Worker:
         if reply.usage.get("compaction"):
             self._charge(reply.usage["compaction"])
         self._charge(reply.usage)
+        if self.workspace and any(call.name in ("record_hypothesis", "run_checks", "submit_experiment")
+                                  for call in reply.tool_calls):
+            self.job.transcript = self.c.archive.put_bytes(json.dumps([*messages, reply.raw_message]).encode("utf-8"))
         return reply
 
     def _run_native(self, messages, tools):
@@ -284,6 +299,8 @@ class Worker:
             if e.compaction:
                 self._charge(e.compaction)
             self.job.error = f"LLM error: {e}"
+        if self.workspace and not self.finished and self.job.status == "completed":
+            self.job.status = "agent_failure"  # the experiment exists, but the required reflection is missing
         if self.job.status == "planned":
             self.job.status = "agent_failure"
         self.job.finished = time.time()
@@ -291,6 +308,12 @@ class Worker:
         return self.job
 
     def _handle(self, call):
+        out = self._dispatch(call)
+        if self.workspace and not self.finished:
+            return out + "\n" + self.workspace.budget_message()
+        return out
+
+    def _dispatch(self, call):
         try:
             args = json.loads(call.arguments or "{}")
         except json.JSONDecodeError as e:
@@ -300,7 +323,7 @@ class Worker:
         handler = {"list_archive": self._list_archive, "read_candidate": self._read_candidate,
                    "read_formulation": self._read_formulation, "query_box": self._query_box,
                    "submit_proposal": self._submit, "record_reflection": self._reflect}.get(call.name)
-        if (handler is None or (call.name == "query_box" and self.cond != "dag")
+        if ((handler is None and not self.workspace) or (call.name == "query_box" and self.cond != "dag")
                 or (self.seed_only and call.name not in self.schemas)):
             return f"ERROR: unknown tool {call.name!r}."
         if call.name in self.schemas:
@@ -308,9 +331,14 @@ class Worker:
             if errors:
                 return "ERROR: invalid arguments: " + "; ".join(e.message for e in errors[:5])
         try:
+            if self.workspace:
+                return self.workspace.run(call.name, args)
             return handler(args)
         except Exception as e:  # keep the job alive; report the problem to the agent and the log
             self.log(f"    tool {call.name} raised {type(e).__name__}: {e}")
+            if self.workspace and self.phase == "submitted":
+                self.finished = True
+                self.job.error = f"Submission failed: {type(e).__name__}: {e}"
             return f"ERROR: {type(e).__name__}: {e}"
 
     # ---- information tools -------------------------------------------------
@@ -391,6 +419,21 @@ class Worker:
             (d / "NOTES.md").write_text(notes, encoding="utf-8", newline="\n")
         return d
 
+    def _notes(self, args):
+        notes = (args.get("notes") or "") + "\n\n## Proposal\n" + json.dumps(args["proposal"], indent=1)
+        if self.cfg.get("independent"):
+            notes += f"\n\nIndependent job {self.plan.id}"
+        return notes
+
+    def _evaluate_final(self, candidate, purpose, target):
+        if self.workspace:
+            check = self.workspace.checked(target)
+            if not check or check["bundle_hash"] != candidate["bundle_hash"]:
+                raise ValueError("frozen bundle differs from the checked draft")
+            if self.c.engineering:
+                return self.c.archive.add_experiment(check, candidate["id"], purpose=purpose)
+        return self.c.evaluate(candidate["id"], purpose=purpose, log=self.log)
+
     def _submit(self, args):
         if self.phase != "propose":
             return "ERROR: you already have results; call record_reflection."
@@ -402,10 +445,7 @@ class Worker:
         for transfer in p.get("transfers", []):
             if transfer["donor"] not in self.donors:
                 return "ERROR: transfers must identify a non-parent donor read from this wave's snapshot."
-        notes = (args.get("notes") or "") + "\n\n## Proposal\n" + json.dumps(p, indent=1)
-        if self.cfg.get("independent"):
-            # Independently generated identical submissions are valid observations.
-            notes += f"\n\nIndependent job {self.plan.id}"
+        notes = self._notes(args)
         parent = self.plan.research_parent_id
         code_base = self.last_candidate or parent
         with tempfile.TemporaryDirectory(prefix="cspace_sub_") as tmp:
@@ -420,8 +460,10 @@ class Worker:
                         "(this did not use a repair).")
             ablation = None
             if args.get("ablation_model_py"):
-                abl_dir = self._write_bundle(Path(tmp) / "ablation", args["ablation_model_py"], args.get("train_config"),
-                                             f"Ablation control for {rec['id']} (job {self.plan.id}).")
+                abl_notes = (self.workspace.ablation_notes if self.workspace else
+                             f"Ablation control for {rec['id']} (job {self.plan.id}).")
+                abl_dir = self._write_bundle(Path(tmp) / "ablation", args["ablation_model_py"],
+                                             args.get("train_config"), abl_notes)
                 ablation, _ = self.c.archive.add_candidate(abl_dir, action_mode="control", research_parent_id=rec["id"],
                                                            code_base_id=rec["id"], origin_id=self.plan.origin_id,
                                                            evidence_snapshot_id=self.plan.evidence_snapshot_id,
@@ -431,7 +473,8 @@ class Worker:
         self.c.record_candidate(cid, self.plan.id, self.plan.wave, self.plan.origin_id, change_type, sid, register)
         self.job.candidates.append(cid)
         self.job.proposal, self.job.change_type = p, change_type
-        self.job.proposal_at = datetime.fromtimestamp(rec["created"], timezone.utc).isoformat()
+        if not self.workspace:
+            self.job.proposal_at = datetime.fromtimestamp(rec["created"], timezone.utc).isoformat()
         self.job.space_report = report
         self.candidate_space_sid = sid
         self.last_candidate = cid
@@ -439,12 +482,17 @@ class Worker:
         self.log(f"    submitted {cid}{label}: {p['change'][:100]}")
 
         purpose = "engineering" if self.c.engineering else "smoke"
-        result = self.c.evaluate(cid, purpose=f"{purpose} {self.plan.id}", log=self.log)
+        if self.workspace:
+            self.phase = "submitted"
+            self.c.save_job(self.job)
+        result = self._evaluate_final(rec, f"{purpose} {self.plan.id}", "main")
         self.c.record_smoke(cid, result)
         self.job.experiments[cid] = result["id"]
         self.job.final_candidate_id = cid
+        if self.workspace:
+            self.c.save_job(self.job)
         if result["status"] in FAILED:
-            if self.repairs_left > 0:
+            if not self.workspace and self.repairs_left > 0:
                 self.repairs_left -= 1
                 return prompts.repair_message(result.get("error") or result["status"], result.get("checks"),
                                               result.get("log_tail", ""), self.repairs_left)
@@ -454,16 +502,19 @@ class Worker:
                 self.finished = True
                 return "CPU checks failed. No scientific evaluation."
             self.phase = "reflect"
-            return ("Repairs exhausted; the implementation failed.\n"
+            failure = "The frozen experiment failed." if self.workspace else "Repairs exhausted; the implementation failed."
+            return (failure + "\n"
                     + prompts.result_message(self.job.summary, allow_followup=not self.seed_only)
                     + "\nYour evidence_class is recorded as an implementation failure regardless of what you choose.")
         ab_result = None
         if ablation is not None:
             self.c.record_candidate(ablation["id"], self.plan.id, self.plan.wave, self.plan.origin_id, "ablation", sid, register)
-            ab_result = self.c.evaluate(ablation["id"], purpose=f"ablation {self.plan.id}", log=self.log)
+            ab_result = self._evaluate_final(ablation, f"ablation {self.plan.id}", "ablation")
             self.c.record_smoke(ablation["id"], ab_result)
             self.job.experiments[ablation["id"]] = ab_result["id"]
             self.job.ablation_candidate_id = ablation["id"]
+            if self.workspace:
+                self.c.save_job(self.job)
         self.job.summary = self.c.summarize(result, ab_result)
         self.job.status = "completed"
         if self.c.engineering:
