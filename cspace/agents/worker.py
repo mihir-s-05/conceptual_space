@@ -233,39 +233,49 @@ class Worker:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": brief}]
         return messages, self.tool_specs()
 
+    def query(self, messages, tools):
+        self.turn += 1
+        reply = self.llm.chat(messages, tools)
+        model = reply.usage.get("model")
+        if model and model not in self.job.response_models:
+            self.job.response_models.append(model)
+        self.c.log_usage(reply.usage, self.plan.id)
+        self.job.usage["calls"] += 1
+        for k in ("prompt_tokens", "completion_tokens", "cached_tokens", "reasoning_tokens", "seconds"):
+            self.job.usage[k] += reply.usage.get(k, 0) or 0
+        return reply
+
+    def _run_native(self, messages, tools):
+        while self.turn < int(self.cfg["max_turns"]) and not self.finished:
+            reply = self.query(messages, tools)
+            messages.append(reply.raw_message)
+            if not reply.tool_calls:
+                messages.append({"role": "user", "content": "Respond with a tool call."})
+                continue
+            for call in reply.tool_calls:
+                if self.finished:
+                    break
+                out = self._handle(call)
+                messages.append({"role": "tool", "tool_call_id": call.id, "content": out})
+
     def run(self) -> JobRecord:
         self.job.started = time.time()
         messages, tools = self.initial_request()
         self.job.tool_schema = self.c.archive.put_bytes(json.dumps(tools).encode("utf-8"))
-        usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0, "reasoning_tokens": 0,
-                 "seconds": 0.0}
+        self.job.usage = dict(calls=0, prompt_tokens=0, completion_tokens=0, cached_tokens=0,
+                              reasoning_tokens=0, seconds=0.0)
         try:
-            while self.turn < int(self.cfg["max_turns"]) and not self.finished:
-                self.turn += 1
-                reply = self.llm.chat(messages, tools)
-                model = reply.usage.get("model")
-                if model and model not in self.job.response_models:
-                    self.job.response_models.append(model)
-                self.c.log_usage(reply.usage, self.plan.id)
-                usage["calls"] += 1
-                for k in ("prompt_tokens", "completion_tokens", "cached_tokens", "reasoning_tokens", "seconds"):
-                    usage[k] += reply.usage.get(k, 0) or 0
-                messages.append(reply.raw_message)
-                if not reply.tool_calls:
-                    messages.append({"role": "user", "content": "Respond with a tool call."})
-                    continue
-                for call in reply.tool_calls:
-                    if self.finished:
-                        break
-                    out = self._handle(call)
-                    messages.append({"role": "tool", "tool_call_id": call.id, "content": out})
+            if self.cfg.get("harness") == "mini":
+                from .mini import run_agent
+                run_agent(self, messages, tools)
+            else:
+                self._run_native(messages, tools)
             if not self.finished:
                 self.job.error = f"stopped after {self.turn} turns in phase {self.phase}"
         except LLMError as e:
             self.job.error = f"LLM error: {e}"
         if self.job.status == "planned":
             self.job.status = "agent_failure"
-        self.job.usage = usage
         self.job.finished = time.time()
         self.job.transcript = self.c.archive.put_bytes(json.dumps(messages).encode("utf-8"))
         return self.job

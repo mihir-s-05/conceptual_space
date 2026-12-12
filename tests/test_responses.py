@@ -6,6 +6,7 @@ import openai
 import pytest
 
 from cspace import cli
+from cspace.agents.campaign import Campaign
 from cspace.agents.llm import LLMError, OpenAIChat
 
 # The SDK requires a client of the same type as its own transport.
@@ -74,6 +75,30 @@ def test_terra_tool_roundtrip(requests):
     assert body["input"][3] == {"type": "function_call_output", "call_id": "call_1", "output": "repair"}
     llm.chat(messages[:1], tools)
     assert requests[2][1]["input"] == messages[:1]  # another worker cannot inherit tool history
+
+
+def test_mini_uses_terra_responses_for_every_turn(requests, tmp_path, tiny_task):
+    # The mock returns an unsupported "answer" tool, so each worker needs a second turn.
+    with Campaign.create("mini", root=tmp_path, task=str(tiny_task), condition="ordinary",
+                         evaluation_mode="engineering", max_turns=2) as camp:
+        expected = camp.primary_request()
+        camp.run(1, cli._llm(camp.config["model_snapshot"], camp.config["reasoning_effort"]))
+        assert len(requests) == 8
+        for i, job in enumerate(camp.jobs(1)):
+            first, second = requests[2*i:2*i+2]
+            for path, body in (first, second):
+                assert path == "/v1/responses" and body["reasoning"] == {"effort": "high"}
+                assert body["model"] == "gpt-6.1-terra"
+                assert [t["name"] for t in body["tools"]] == ["submit_proposal"]
+                assert all("extra" not in m for m in body["input"])
+            assert first[1]["input"] == expected["messages"]
+            items = second[1]["input"]
+            assert items[2]["encrypted_content"] == "opaque"
+            assert items[3]["call_id"] == items[4]["call_id"] == f"call_{2*i+1}"
+            assert items[4]["type"] == "function_call_output" and "unknown tool" in items[4]["output"]
+            for key in ("transcript", "trajectory"):
+                assert b"opaque" not in camp.archive.get_bytes(job[key])
+            assert job["usage"]["calls"] == 2 and job["usage"]["reasoning_tokens"] == 40
 
 
 def test_terra_does_not_fall_back_after_api_error(requests, monkeypatch):

@@ -38,11 +38,32 @@ own empty history, with identical tools, call and repair limits.
 | C · `formalized` | Same instruction as B | 1, 2 and 3 |
 
 Compare B with C for the added value of explicit rules and A with B for the
-instruction alone. Keep the underlying model snapshot, training seeds, data,
+instruction alone. Keep the harness, tool schemas, model snapshot, training seeds, data,
 evaluation mode and budgets fixed. Report realized inference usage, including the
 extra tokens for C. Count all scheduled jobs, failures, and missing proposals.
 Use the A and B proposals to assess how often similar mechanisms arise without
 an explicit register. An absent match in a small sample gives limited evidence.
+
+### Agent implementation
+
+The baseline uses [mini-SWE-agent 2.4.6](https://pypi.org/project/mini-swe-agent/2.4.6/)
+with the upstream `DefaultAgent` loop and custom [model and environment adapters](cspace/agents/mini.py).
+The [v2 interfaces](https://mini-swe-agent.com/latest/advanced/v2_migration/)
+let us supply the exact condition prompts and research tools. This differs from
+the default software repair setup in three ways.
+
+1. The campaign supplies the system and user messages. The model adapter calls
+   the same inference client in every condition and logs actual usage. We use
+   the campaign's call and repair limits and disable mini's separate dollar cap.
+2. The environment accepts structured proposals, code and smoke reflections
+   through the existing worker. It gives no shell access. Every submitted attempt
+   is archived before evaluation. Only implementation failures allow repairs.
+3. The campaign schedules independent jobs and owns evaluation, archiving and
+   review. Each mini job records its upstream trajectory, the common transcript
+   and the tool schema. The archive omits encrypted reasoning replay data.
+
+The `native` option preserves the original worker loop for reproducibility.
+Use a separate matched study to investigate the effect of changing harnesses.
 
 The three conditions withhold published approaches, examples of alternatives,
 donor code and prior agent results. Only reviewers access the research dossier

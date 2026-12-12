@@ -69,11 +69,30 @@ For one completed campaign use `python -m cspace campaign review pilot-c --wave 
 Rerun review after editing the job assessments. It preserves notes and refreshes
 the evidence, local literature matches, dates and comparison without model calls.
 
-New campaigns default to `formalized` with [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
-at high reasoning effort. The repo's Python scheduler and worker loop call the OpenAI
-Responses API for Terra. The API handles model inference and tool selection, while the
-local harness validates calls, executes tools and records the evidence. The default
-`llm-ping` uses the same model and endpoint. Use `--effort` to override the effort.
+## Research agent baseline
+
+New `ordinary`, `transform` and `formalized` campaigns use
+[mini-SWE-agent 2.4.6](https://pypi.org/project/mini-swe-agent/2.4.6/) by default.
+Each job gets a fresh upstream `DefaultAgent`. The [adapters](cspace/agents/mini.py)
+connect it to our prompts, model client and research tools. Engineering exposes
+only `submit_proposal`. Smoke adds `record_reflection`. The agent has no Bash
+tool or file browser. The evaluator still executes submitted Python, so use
+isolated evaluation workers.
+
+To reproduce the earlier loop, pass `--harness native` to `campaign init`.
+Existing campaigns without a harness field and the `dag` and `flat` experiments
+keep the native loop. `campaign status` shows the selection. Use the same harness
+and version for every condition in a study. The review checks both.
+
+After a run, inspect the conversation with `python -m cspace campaign job pilot-c j001_0 --transcript`.
+Use `--trajectory` instead to export mini's JSON with the action history,
+turn limit, version and exit status. Use the campaign ledger for token usage
+and costs. Mini's own dollar counter is disabled.
+
+The default condition is `formalized`. [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
+runs at high reasoning effort through the OpenAI SDK's Responses API. Both
+harnesses share the same client. The default `llm-ping` uses the same model
+and endpoint. Use `--effort` to override the effort.
 For a different model, set `--model`,
 `--model-snapshot`, `--knowledge-cutoff`, `--snapshot-release` and `--model-source`
 at initialization. Missing provenance stays unknown. Primary settings are checked

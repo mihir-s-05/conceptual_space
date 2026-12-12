@@ -26,7 +26,7 @@ from ..hashing import canonical_json, sha256_bytes
 from ..paths import ARCHIVE_DIR, BOX_DIR, SEEDS_DIR
 from ..results import by_frac, first_line
 from ..task import open_task, record_task
-from .protocol import CONDITIONS, DEFAULT_MODEL, configure_model, configure_primary
+from .protocol import CONDITIONS, DEFAULT_MODEL, configure_harness, configure_model, configure_primary
 from .space_ops import render_flat, space_id
 
 CAMPAIGNS_DIR = ARCHIVE_DIR / "campaigns"
@@ -36,6 +36,7 @@ DEFAULT_CONFIG = dict(
     evaluation_mode="smoke",
     independent=False,
     condition="formalized",
+    harness=None,
     model=DEFAULT_MODEL,
     model_snapshot=None,             # actual API target if pinned
     knowledge_cutoff=None,
@@ -112,6 +113,7 @@ class JobRecord:
     space_report: dict | None = None
     usage: dict = field(default_factory=dict)
     transcript: str | None = None  # archive object hash of the full message history
+    trajectory: str | None = None  # upstream mini-SWE-agent trajectory, when used
     tool_schema: str | None = None  # archive object hash of the accompanying tool definitions
     error: str | None = None
     started: float | None = None
@@ -150,6 +152,7 @@ class Campaign:
             cfg["condition"] = "dag"
         if cfg["condition"] not in (*CONDITIONS, "dag", "flat"):
             raise ValueError(f"unknown campaign condition {cfg['condition']!r}")
+        configure_harness(cfg)
         configure_model(cfg)
         if cfg["evaluation_mode"] not in ("smoke", "engineering"):
             raise ValueError("evaluation_mode must be smoke or engineering")
@@ -521,6 +524,9 @@ class Campaign:
     def run(self, waves: int, llm, log=print):
         from .worker import Worker
 
+        if self.config.get("harness") == "mini":
+            from .mini import check_version
+            check_version(self.config)
         self.control(log=log)
         start = int(self._meta_get("next_wave", "1"))
         for wave in range(start, start + waves):

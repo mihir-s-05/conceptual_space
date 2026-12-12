@@ -9,7 +9,8 @@ import pytest
 
 from conftest import write_bundle
 from cspace.agents.campaign import JobPlan
-from cspace.agents.llm import ScriptedLLM, ToolCall
+from cspace.agents.llm import LLMError, Reply, ScriptedLLM, ToolCall
+from cspace.agents.protocol import MINI_VERSION
 from cspace.agents.worker import Worker
 from cspace.archive.store import Archive
 
@@ -46,9 +47,11 @@ def make_worker(campaign, condition, script):
     return Worker(campaign, ScriptedLLM(script), plan)
 
 
+@pytest.mark.parametrize("harness", ["mini", "native"])
 @pytest.mark.parametrize("engineering", [True, False])
-def test_worker_payload_and_repair(campaign, engineering):
+def test_worker_payload_and_repair(campaign, engineering, harness):
     campaign.engineering = engineering
+    campaign.config.update(harness=harness, harness_version=MINI_VERSION, model="scripted")
     payloads = {}
     for condition in CONDITIONS:
         campaign.evaluate = Mock(side_effect=[dict(id="bad", status="invalid", error="bad model"),
@@ -76,6 +79,18 @@ def test_worker_payload_and_repair(campaign, engineering):
             assert candidate["proposal"] == PROPOSAL
             assert candidate["research_parent_id"] == campaign.seed_id and candidate["donor_ids"] == []
         assert len(turns) == (2 if engineering else 3)
+        assert job.usage["calls"] == len(turns)
+        assert campaign.log_usage.call_count == len(payloads) * len(turns)
+        assert all("extra" not in m for sent, _ in turns for m in sent)
+        if harness == "mini":
+            trajectory = json.loads(campaign.archive.get_bytes(job.trajectory))
+            info = trajectory["info"]
+            assert info["mini_version"] == MINI_VERSION
+            assert info["config"]["agent_type"] == "minisweagent.agents.default.DefaultAgent"
+            assert info["exit_status"] == "Submitted" and info["submission"] == job.final_candidate_id
+            assert info["model_stats"]["api_calls"] == len(turns)
+        else:
+            assert job.trajectory is None
         assert (job.reflection is None) == engineering
 
     campaign.get_snapshot.assert_not_called()
@@ -113,6 +128,36 @@ def test_unadvertised_calls_and_fields_rejected(campaign, condition):
         args = {"model_py": "# test", "proposal": PROPOSAL, **extra}
         assert "invalid arguments" in worker._handle(ToolCall("id", "submit_proposal", json.dumps(args)))
     campaign.record_candidate.assert_not_called()
+
+
+def test_mini_limits_and_rejects_other_tools(campaign):
+    campaign.config.update(harness="mini", harness_version=MINI_VERSION, model="scripted", max_turns=2)
+    campaign.formulation_of.return_value = None, "Literal {{ name }} and {% print 2 %}\n"
+    worker = make_worker(campaign, "formalized", [("bash", {"command": "pwd"}), ("read_candidate", {})])
+    expected, _ = worker.initial_request()
+    job = worker.run()
+    transcript = json.loads(campaign.archive.get_bytes(job.transcript))
+    assert transcript[:2] == expected
+    assert "unknown tool 'bash'" in transcript[3]["content"]
+    assert "unknown tool 'read_candidate'" in transcript[5]["content"]
+    assert job.status == "agent_failure" and job.usage["calls"] == 2
+    assert "after 2 turns" in job.error and not job.retrievals
+    assert json.loads(campaign.archive.get_bytes(job.trajectory))["info"]["exit_status"] == "LimitsExceeded"
+    campaign.record_candidate.assert_not_called()
+
+
+def test_mini_failure_preserves_history(campaign):
+    campaign.config.update(harness="mini", harness_version=MINI_VERSION, model="scripted")
+    worker = make_worker(campaign, "ordinary", [])
+    worker.llm = Mock()
+    worker.llm.chat.side_effect = [
+        Reply("text", [], {}, {"role": "assistant", "content": "text"}), LLMError("offline")]
+    job = worker.run()
+    assert job.status == "agent_failure" and "offline" in job.error
+    assert job.usage["calls"] == 1 and worker.llm.chat.call_count == 2
+    transcript = json.loads(campaign.archive.get_bytes(job.transcript))
+    assert transcript[-1] == {"role": "user", "content": "Respond with a tool call."}
+    assert json.loads(campaign.archive.get_bytes(job.trajectory))["info"]["exit_status"] == "LLMError"
 
 
 def test_seed_job_preconditions(campaign):

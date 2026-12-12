@@ -11,7 +11,7 @@ from pathlib import Path
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # must precede CUDA init
 
 from .paths import DATA_DIR, SEEDS_DIR  # noqa: E402
-from .agents.protocol import CONDITIONS, DEFAULT_MODEL, TERRA  # noqa: E402
+from .agents.protocol import CONDITIONS, DEFAULT_MODEL, HARNESSES, TERRA  # noqa: E402
 
 BASELINE_DIR = SEEDS_DIR / "baseline_decoder"
 
@@ -309,7 +309,7 @@ def cmd_campaign_init(args):
     elif args.model_snapshot and args.model_snapshot != overrides.get("model_snapshot"):
         for key in dates[1:]:
             overrides.pop(key, None)
-    flags = dict(condition=args.condition, model=args.model, reasoning_effort=args.effort,
+    flags = dict(condition=args.condition, harness=args.harness, model=args.model, reasoning_effort=args.effort,
                  **{key: getattr(args, key) for key in dates},
                  box=args.box, task=args.task, horizon_flops=args.horizon_flops,
                  smoke_fracs=list(_fracs(args.smoke_fracs)) if args.smoke_fracs else None,
@@ -334,7 +334,11 @@ def cmd_campaign_status(args):
 
     with Campaign(args.name) as camp:
         cfg = camp.config
-        print(f"campaign {args.name}: condition {cfg['condition']}, model {cfg.get('model_snapshot') or cfg['model']}, "
+        harness = cfg.get("harness", "native")
+        if cfg.get("harness_version"):
+            harness += " " + cfg["harness_version"]
+        print(f"campaign {args.name}: condition {cfg['condition']}, harness {harness}, "
+              f"model {cfg.get('model_snapshot') or cfg['model']}, "
               f"effort {cfg.get('reasoning_effort') or 'provider default'}, "
               f"cutoff {cfg.get('knowledge_cutoff') or 'unknown'}, "
               f"next wave {camp._meta_get('next_wave')}")
@@ -377,7 +381,11 @@ def cmd_campaign_job(args):
         job = next((j for j in camp.jobs() if j["plan"]["id"] == args.job), None)
         if job is None:
             sys.exit(f"unknown job {args.job}")
-        if args.transcript and job.get("transcript"):
+        if args.trajectory:
+            if not job.get("trajectory"):
+                sys.exit(f"no mini-SWE-agent trajectory for {args.job}")
+            print(camp.archive.get_bytes(job["trajectory"]).decode("utf-8"))
+        elif args.transcript and job.get("transcript"):
             for m in json.loads(camp.archive.get_bytes(job["transcript"])):
                 body = m.get("content") or json.dumps(m.get("tool_calls"), indent=1)
                 print(f"--- {m['role']}\n{body}\n")
@@ -600,6 +608,8 @@ def main(argv=None):
     c.add_argument("name")
     c.add_argument("--condition", choices=[*CONDITIONS, "dag", "flat"],
                    help="default formalized. The three primary conditions always use independent jobs.")
+    c.add_argument("--harness", choices=HARNESSES,
+                   help="mini-SWE-agent for primary campaigns by default, native for dag and flat")
     c.add_argument("--config", help="JSON campaign settings. Explicit CLI flags take precedence.")
     c.add_argument("--evaluation-mode", choices=["smoke", "engineering"],
                    help="engineering runs independent CPU checks without scientific training")
@@ -633,7 +643,9 @@ def main(argv=None):
     c = csub.add_parser("job", help="show a job record or its transcript")
     c.add_argument("name")
     c.add_argument("job")
-    c.add_argument("--transcript", action="store_true")
+    view = c.add_mutually_exclusive_group()
+    view.add_argument("--transcript", action="store_true")
+    view.add_argument("--trajectory", action="store_true", help="emit the upstream mini-SWE-agent trajectory as JSON")
     c.set_defaults(func=cmd_campaign_job)
     c = csub.add_parser("report", help="case ledger, case cards (full and condition-neutral), summary")
     c.add_argument("name")

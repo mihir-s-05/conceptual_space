@@ -41,7 +41,8 @@ CATEGORY = {"ordinary_tuning": "ordinary exploration", "component_switch": "know
             "formulation_change": "substantive reformulation", "uncertain": "uncertain"}
 CATEGORIES = list(CATEGORY.values())
 DEPENDENCY_TOOLS = ("query_box", "query_box(reference)")
-MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "model", "model_snapshot",
+MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "harness", "harness_version",
+              "model", "model_snapshot",
               "knowledge_cutoff", "snapshot_release", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
               "max_turns", "max_repairs", "continuation_allowance", "max_params", "eval_time_limit_s")
 
@@ -207,6 +208,7 @@ class CampaignReport:
         best = min((j for j in valid if j["delta_common"] is not None), key=lambda j: j["delta_common"], default=None)
         return {
             "campaign": self.c.name, "condition": self.condition, "model": self.cfg["model"],
+            "harness": self.cfg.get("harness", "native"), "harness_version": self.cfg.get("harness_version"),
             "model_snapshot": self.cfg.get("model_snapshot"), "knowledge_cutoff": self.cfg.get("knowledge_cutoff"),
             "reasoning_effort": self.cfg.get("reasoning_effort"),
             "snapshot_release": self.cfg.get("snapshot_release"), "model_source": self.cfg.get("model_source"),

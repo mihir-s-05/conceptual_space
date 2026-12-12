@@ -7,6 +7,8 @@ from ..hashing import canonical_json, sha256_bytes
 from ..paths import BOX_DIR
 
 CONDITIONS = ("ordinary", "transform", "formalized")
+HARNESSES = ("mini", "native")
+MINI_VERSION = "2.4.6"
 TRANSFORM_INSTRUCTION = "Identify a defining assumption of the starting model and replace it in your implementation."
 RULES = BOX_DIR / "decoder_rules_v1.json"
 TERRA = "gpt-6.1-terra"
@@ -23,6 +25,20 @@ def model_effort(model, effort):
     if model == TERRA and effort is None:
         return TERRA_EFFORT
     return effort
+
+
+def configure_harness(cfg):
+    primary = cfg["condition"] in CONDITIONS
+    if cfg["harness"] is None:
+        cfg["harness"] = "mini" if primary else "native"
+    if cfg["harness"] not in HARNESSES:
+        raise ValueError(f"unknown harness {cfg['harness']!r}")
+    if cfg["harness"] == "mini":
+        if not primary:
+            raise ValueError("mini supports only ordinary, transform and formalized campaigns")
+        cfg["harness_version"] = MINI_VERSION
+    if int(cfg["max_turns"]) <= 0:
+        raise ValueError("max_turns must be positive")
 
 
 def configure_model(cfg):

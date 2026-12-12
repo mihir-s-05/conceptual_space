@@ -9,7 +9,7 @@ from cspace import cli, primary_review
 from cspace.agents import campaign
 from cspace.agents.campaign import Campaign
 from cspace.agents.llm import ScriptedLLM
-from cspace.agents.protocol import CONDITIONS, DEFAULT_SNAPSHOT, RULES
+from cspace.agents.protocol import CONDITIONS, DEFAULT_SNAPSHOT, MINI_VERSION, RULES
 from cspace.calibration import Cohort
 from cspace.evaluator.version import evaluator_version
 from cspace.reporting import CampaignReport
@@ -56,6 +56,7 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
             assert camp.config["snapshot_release"] == "2026-10-26"
             assert camp.config["model_snapshot"] == "gpt-6.1-terra"
             assert camp.config["reasoning_effort"] == "high"
+            assert camp.config["harness"] == "mini" and camp.config["harness_version"] == MINI_VERSION
             jobs = camp.jobs(1)
             assert len(jobs) == 4
             for j in jobs:
@@ -70,9 +71,15 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
                 assert "arXiv" not in str(sent) and "Mixture-of-Recursions" not in str(sent)
                 assert sent == messages.setdefault(condition, sent)
             report = CampaignReport(camp).write()
+            assert report["summary"]["harness_version"] == MINI_VERSION
             assert report["summary"]["response_models"] == [DEFAULT_SNAPSHOT]
             assert report["summary"]["dependency_use"]["formulation_edited"] == 0
     assert requests == [(DEFAULT_SNAPSHOT, "high")] * 3
+    capsys.readouterr()
+    cli.main(["campaign", "job", "ordinary", "j001_0", "--trajectory"])
+    trajectory = json.loads(capsys.readouterr().out)
+    assert trajectory["info"]["mini_version"] == MINI_VERSION
+    assert trajectory["messages"][:2] == messages["ordinary"]
     assert messages["ordinary"][1] == messages["transform"][1]
     assert messages["transform"][0] == messages["formalized"][0]
     assert messages["formalized"][1]["content"].startswith(messages["transform"][1]["content"])
@@ -82,6 +89,7 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
     out = tmp_path / "studies/pilot/wave-001"
     rows = json.loads((out / "comparison.json").read_text())
     assert len(rows) == 12 and len(rows[-1]["same_implementation"]) == 8
+    assert all(r["harness"] == "mini" and r["harness_version"] == MINI_VERSION for r in rows)
     assert all(row["ordinary_control_match"] is None for row in rows)
     notes = out / rows[-1]["review"]
     review = json.loads(notes.read_text())
@@ -98,6 +106,13 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
         camp.run(1, offline(DEFAULT_SNAPSHOT, "high"))
     with pytest.raises(ValueError, match="max_turns"):
         cli.main([*args, "--transform", "other"])
+    cli.main(["campaign", "init", "original", "--condition", "transform", "--task", str(tiny_task),
+              "--evaluation-mode", "engineering", "--harness", "native"])
+    cli.main(["campaign", "run", "original"])
+    with pytest.raises(SystemExit, match="no mini-SWE-agent trajectory"):
+        cli.main(["campaign", "job", "original", "j001_0", "--trajectory"])
+    with pytest.raises(ValueError, match="differ in harness"):
+        cli.main([*args, "--transform", "original"])
     with Cohort.create("reviewed", root=tmp_path / "cohorts", campaigns_root=str(tmp_path), sources=["ordinary"],
                        controls=[], task=str(tiny_task)) as cohort:
         agents = [m for m in cohort.enroll() if m["provenance"] == "agent"]
@@ -132,6 +147,10 @@ def test_primary_settings(tmp_path, tiny_task):
         Campaign("custom", root=tmp_path)
     with pytest.raises(ValueError, match="literature box"):
         Campaign.create("leak", condition="ordinary", box="no.json", **common)
+    with pytest.raises(ValueError, match="mini supports only"):
+        Campaign.create("wrong", condition="dag", harness="mini", **common)
+    with pytest.raises(ValueError, match="max_turns"):
+        Campaign.create("unbounded", max_turns=0, **common)
     with pytest.raises(ValueError, match="conflicts"):
         Campaign.create("cutoff", knowledge_cutoff="2019-03-01", **common)
     for day in ("2025-02-29", "20261002", "2026-05-15"):

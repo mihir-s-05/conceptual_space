@@ -57,6 +57,8 @@ def _case(camp, job, seen):
                engineering_passed=(exp.get("checks") or {}).get("passed"), profile=exp.get("profile"),
                evaluation_status=exp.get("status"), results=job.get("summary"),
                ablation=job.get("ablation_candidate_id"), condition=camp.config.get("condition"),
+               harness=camp.config.get("harness", "native"), harness_version=camp.config.get("harness_version"),
+               trajectory=job.get("trajectory"),
                model_metadata={k: camp.config.get(k) for k in
                                ("model", "model_snapshot", "reasoning_effort", "knowledge_cutoff",
                                 "snapshot_release", "model_source")},
@@ -194,6 +196,7 @@ def review_wave(camp, wave=None):
             lines += ["", "No reviewable candidate code. See evidence.json for job details."]
         notes, error = _assessment(out / f"{jid}.json", case["candidate"])
         row = synthesize(case, notes, error)
+        row.update(harness=case["harness"], harness_version=case["harness_version"], trajectory=case["trajectory"])
         row["literature_leads"] = literature_leads(dossier, row["queries"])
         leads += [f"## [{jid}]({jid}.json)", "", _literal(row["mechanism"] or "No proposal"), ""]
         for hit in row["literature_leads"]:

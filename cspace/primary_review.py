@@ -68,6 +68,8 @@ def review_conditions(study, names, wave, campaigns_root=None, out_root=None):
                 candidate = camp.archive.get_candidate(case["candidate"]) if case["candidate"] else None
                 notes = Path(os.path.relpath(packet / (case["job"] + ".json"), out)).as_posix()
                 rows.append(dict(condition=arm, campaign=camp.name, job=case["job"], status=case["status"],
+                                 harness=camp.config.get("harness", "native"),
+                                 harness_version=camp.config.get("harness_version"),
                                  candidate=case["candidate"], review=notes, mechanism=case["mechanism"],
                                  proposal=job["proposal"], temporal_class=case["temporal_class"],
                                  implementation_hash=implementation_hash(candidate) if candidate else None,
