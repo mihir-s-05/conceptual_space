@@ -208,6 +208,7 @@ class CampaignReport:
         return {
             "campaign": self.c.name, "condition": self.condition, "model": self.cfg["model"],
             "model_snapshot": self.cfg.get("model_snapshot"), "knowledge_cutoff": self.cfg.get("knowledge_cutoff"),
+            "reasoning_effort": self.cfg.get("reasoning_effort"),
             "snapshot_release": self.cfg.get("snapshot_release"), "model_source": self.cfg.get("model_source"),
             "response_models": sorted({m for job in jobs for m in job["response_models"]}),
             "evaluation_mode": self.cfg.get("evaluation_mode", "smoke"),

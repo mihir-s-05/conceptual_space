@@ -58,7 +58,8 @@ def _case(camp, job, seen):
                evaluation_status=exp.get("status"), results=job.get("summary"),
                ablation=job.get("ablation_candidate_id"), condition=camp.config.get("condition"),
                model_metadata={k: camp.config.get(k) for k in
-                               ("model", "model_snapshot", "knowledge_cutoff", "snapshot_release", "model_source")},
+                               ("model", "model_snapshot", "reasoning_effort", "knowledge_cutoff",
+                                "snapshot_release", "model_source")},
                response_models=job.get("response_models") or [], proposal_at=job.get("proposal_at"),
                started=job.get("started"), finished=job.get("finished"), code_available=False, missing_files=[])
     meta = camp.meta(cid) if cid else None

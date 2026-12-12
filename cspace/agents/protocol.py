@@ -9,20 +9,35 @@ from ..paths import BOX_DIR
 CONDITIONS = ("ordinary", "transform", "formalized")
 TRANSFORM_INSTRUCTION = "Identify a defining assumption of the starting model and replace it in your implementation."
 RULES = BOX_DIR / "decoder_rules_v1.json"
-DEFAULT_MODEL = "gpt-5.4-mini"
-DEFAULT_SNAPSHOT = "gpt-5.4-mini-2026-03-17"
+TERRA = "gpt-6.1-terra"
+DEFAULT_MODEL = TERRA
+DEFAULT_SNAPSHOT = TERRA  # The only published snapshot ID has no date suffix.
+TERRA_EFFORT = "high"
+_MODELS = {
+    TERRA: (DEFAULT_SNAPSHOT, "2026-06-01", "2026-10-26"),
+    "gpt-5.4-mini": ("gpt-5.4-mini-2026-03-17", "2025-08-31", "2026-03-17"),
+}
+
+
+def model_effort(model, effort):
+    if model == TERRA and effort is None:
+        return TERRA_EFFORT
+    return effort
 
 
 def configure_model(cfg):
     """Resolve the request once. Never apply one model's dates to an unknown model."""
-    if cfg["model"] in (DEFAULT_MODEL, DEFAULT_SNAPSHOT):
-        known = dict(model_snapshot=DEFAULT_SNAPSHOT, knowledge_cutoff="2025-08-31",
-                     snapshot_release="2026-03-17",
-                     model_source="https://developers.openai.com/api/docs/models/gpt-5.4-mini")
+    for alias, (snapshot, cutoff, release) in _MODELS.items():
+        if cfg["model"] not in (alias, snapshot):
+            continue
+        known = dict(model_snapshot=snapshot, knowledge_cutoff=cutoff, snapshot_release=release,
+                     model_source=f"https://developers.openai.com/api/docs/models/{alias}")
         for key, value in known.items():
             if cfg[key] is not None and cfg[key] != value:
-                raise ValueError(f"{key} conflicts with the documented {DEFAULT_SNAPSHOT} settings")
+                raise ValueError(f"{key} conflicts with the documented {snapshot} settings")
             cfg[key] = value
+        break
+    cfg["reasoning_effort"] = model_effort(cfg["model_snapshot"] or cfg["model"], cfg["reasoning_effort"])
     for key in ("model", "model_snapshot", "model_source"):
         value = cfg[key]
         if value is not None and (not isinstance(value, str) or not value.strip()):

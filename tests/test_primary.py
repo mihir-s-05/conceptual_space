@@ -34,7 +34,7 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
     requests = []
 
     def offline(model, effort):
-        requests.append(model)
+        requests.append((model, effort))
         return ScriptedLLM([_proposal()] * 4, model=model)
 
     monkeypatch.setattr(cli, "_llm", offline)
@@ -52,7 +52,10 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
         with Campaign(condition) as camp:
             assert camp.config["box"] is None and camp._meta_get("reference_space_id") is None
             assert camp.db.execute("SELECT count(*) FROM spaces").fetchone()[0] == 0
-            assert camp.config["knowledge_cutoff"] == "2025-08-31" and camp.config["independent"]
+            assert camp.config["knowledge_cutoff"] == "2026-06-01" and camp.config["independent"]
+            assert camp.config["snapshot_release"] == "2026-10-26"
+            assert camp.config["model_snapshot"] == "gpt-6.1-terra"
+            assert camp.config["reasoning_effort"] == "high"
             jobs = camp.jobs(1)
             assert len(jobs) == 4
             for j in jobs:
@@ -69,7 +72,7 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
             report = CampaignReport(camp).write()
             assert report["summary"]["response_models"] == [DEFAULT_SNAPSHOT]
             assert report["summary"]["dependency_use"]["formulation_edited"] == 0
-    assert requests == [DEFAULT_SNAPSHOT] * 3
+    assert requests == [(DEFAULT_SNAPSHOT, "high")] * 3
     assert messages["ordinary"][1] == messages["transform"][1]
     assert messages["transform"][0] == messages["formalized"][0]
     assert messages["formalized"][1]["content"].startswith(messages["transform"][1]["content"])
@@ -92,7 +95,7 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
         cli.main([*args, "--transform", "ordinary"])
     with Campaign.create("other", condition="transform", task=str(tiny_task),
                          evaluation_mode="engineering", max_turns=2) as camp:
-        camp.run(1, offline(DEFAULT_SNAPSHOT, None))
+        camp.run(1, offline(DEFAULT_SNAPSHOT, "high"))
     with pytest.raises(ValueError, match="max_turns"):
         cli.main([*args, "--transform", "other"])
     with Cohort.create("reviewed", root=tmp_path / "cohorts", campaigns_root=str(tmp_path), sources=["ordinary"],
@@ -113,8 +116,15 @@ def test_primary_settings(tmp_path, tiny_task):
     common = dict(task=str(tiny_task), root=tmp_path)
     with Campaign.create("custom", model="different", **common) as camp:
         assert camp.config["condition"] == "formalized"
+        assert camp.config["reasoning_effort"] is None
         assert not any(camp.config[k] for k in ("model_snapshot", "snapshot_release", "knowledge_cutoff", "model_source"))
         path = camp.dir / "campaign.json"
+    with Campaign.create("old", model="gpt-5.4-mini", **common) as camp:
+        assert camp.config["model_snapshot"] == "gpt-5.4-mini-2026-03-17"
+        assert camp.config["knowledge_cutoff"] == "2025-08-31"
+        assert camp.config["reasoning_effort"] is None
+    with Campaign.create("override", reasoning_effort="medium", **common) as camp:
+        assert camp.config["reasoning_effort"] == "medium"
     cfg = json.loads(path.read_text())
     cfg["condition"] = "ordinary"
     path.write_text(json.dumps(cfg))

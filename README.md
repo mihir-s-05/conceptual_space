@@ -50,7 +50,7 @@ python -m cspace campaign prompt pilot-c  # inspect the messages and tools offli
 ```
 
 Initialization archives the seed locally. Use `campaign prompt NAME --json` for
-a machine-readable view of the exact initial request. The following three runs each start four
+a machine-readable view of the worker messages and tools before API formatting. The following three runs each start four
 independent jobs and spend API credits. Each job can make up to 16 model calls.
 
 ```sh
@@ -69,8 +69,12 @@ For one completed campaign use `python -m cspace campaign review pilot-c --wave 
 Rerun review after editing the job assessments. It preserves notes and refreshes
 the evidence, local literature matches, dates and comparison without model calls.
 
-New campaigns default to `formalized` and pin the [research model](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
-to `gpt-5.4-mini-2026-03-17`. For a different model, set `--model`,
+New campaigns default to `formalized` with [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
+at high reasoning effort. The repo's Python scheduler and worker loop call the OpenAI
+Responses API for Terra. The API handles model inference and tool selection, while the
+local harness validates calls, executes tools and records the evidence. The default
+`llm-ping` uses the same model and endpoint. Use `--effort` to override the effort.
+For a different model, set `--model`,
 `--model-snapshot`, `--knowledge-cutoff`, `--snapshot-release` and `--model-source`
 at initialization. Missing provenance stays unknown. Primary settings are checked
 against the archived configuration when reopened. Create a fresh campaign to change them.

@@ -306,8 +306,11 @@ commitments, and the Stage A defaults are meant to be revisited before Stage B i
   an override before enrollment. Unfilled slots use creation order. There are three known
   controls (recurrent depth, depth-weighted averaging, wide-shallow). The long runs use fresh
   seeds.
-- New campaigns pin [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
-  to `gpt-5.4-mini-2026-03-17` by default. Each job
+- New campaigns use [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
+  with high reasoning effort through the Responses API. OpenAI lists `gpt-6.1-terra`
+  as the snapshot ID with a June 1, 2026 knowledge cutoff. Use the
+  [October 26, 2026 public release](https://developers.openai.com/api/docs/changelog)
+  as the release boundary. No separate date-stamped snapshot is listed. Each job
   allows up to 16 model calls and 2 implementation repairs.
 - **Confirmation (section E2):** paired seeds; Bonferroni-adjusted t-intervals across up to
   three candidates; the confirm split stays sealed outside campaign archives.

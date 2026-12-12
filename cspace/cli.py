@@ -11,7 +11,7 @@ from pathlib import Path
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # must precede CUDA init
 
 from .paths import DATA_DIR, SEEDS_DIR  # noqa: E402
-from .agents.protocol import CONDITIONS  # noqa: E402
+from .agents.protocol import CONDITIONS, DEFAULT_MODEL, TERRA  # noqa: E402
 
 BASELINE_DIR = SEEDS_DIR / "baseline_decoder"
 
@@ -281,11 +281,12 @@ def cmd_ledger(args):
 
 
 def _llm(model, effort):
-    from .agents.llm import OpenAIChat
+    from .agents.llm import OpenAIChat, OpenAIResponses
 
     if not os.environ.get("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY is not set in the environment")
-    return OpenAIChat(model, reasoning_effort=effort)
+    client = OpenAIResponses if model == TERRA else OpenAIChat
+    return client(model, reasoning_effort=effort)
 
 
 def cmd_llm_ping(args):
@@ -334,6 +335,7 @@ def cmd_campaign_status(args):
     with Campaign(args.name) as camp:
         cfg = camp.config
         print(f"campaign {args.name}: condition {cfg['condition']}, model {cfg.get('model_snapshot') or cfg['model']}, "
+              f"effort {cfg.get('reasoning_effort') or 'provider default'}, "
               f"cutoff {cfg.get('knowledge_cutoff') or 'unknown'}, "
               f"next wave {camp._meta_get('next_wave')}")
         ctl = camp._meta_get("control_experiment_id")
@@ -588,7 +590,7 @@ def main(argv=None):
     b.set_defaults(func=cmd_box)
 
     s = sub.add_parser("llm-ping", help="check the OpenAI key and a model with one tool call")
-    s.add_argument("--model", default="gpt-5.4-mini")
+    s.add_argument("--model", default=DEFAULT_MODEL)
     s.add_argument("--effort")
     s.set_defaults(func=cmd_llm_ping)
 
