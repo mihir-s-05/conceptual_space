@@ -1,0 +1,9 @@
+{
+  "condition": "dag",
+  "evaluation_mode": "engineering",
+  "independent": true,
+  "device": "cpu",
+  "max_turns": 16,
+  "max_repairs": 2,
+  "parallel_jobs": 1
+}

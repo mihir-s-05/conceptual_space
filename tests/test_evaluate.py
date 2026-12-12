@@ -25,6 +25,23 @@ def test_task_identity_and_integrity(tiny_task):
     assert task.task_hash != digest
 
 
+def test_isolated_paths_and_lock(tmp_path, tiny_baseline, tiny_task, monkeypatch):
+    from cspace.evaluator import runner
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(runner, "HOME", tmp_path)
+    lock = tmp_path / "archive" / "evaluator_lock.json"
+    lock.parent.mkdir()
+    lock.write_text('{"version":"old","files":{}}')
+    request = dict(bundle_dir=tiny_baseline.name, task_dir=tiny_task.name, budget=BUDGET, device="cpu",
+                   engineering_only=True)
+    blocked = runner.run_isolated(request, timeout_s=120, stream_output=False)
+    assert "evaluator source differs" in blocked["error"]
+    lock.unlink()
+    result = runner.run_isolated(request, timeout_s=120, stream_output=False)
+    assert result["status"] == "checked", result.get("error")
+
+
 def _eval(bundle, task, **kw):
     kw.setdefault("budget", BUDGET)
     return evaluate_bundle(bundle, task, device="cpu", enforce_lock=False, log=lambda m: None, **kw)

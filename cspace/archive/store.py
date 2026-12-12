@@ -3,9 +3,9 @@
 objects/      content-addressed blobs (sha256), immutable
 archive.sqlite  index of bundles, candidates, experiments, and cost ledgers
 
-Candidates are identified by their bundle hash, so exact code/configuration
-duplicates collapse into one candidate. Failed and incomplete experiments are
-stored like successful ones.
+The candidate bundle hash includes notes and provenance. Calibration separately
+deduplicates exact source and recipe matches. Failed and incomplete experiments
+are stored like successful ones.
 """
 
 import json

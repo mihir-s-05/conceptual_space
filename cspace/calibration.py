@@ -31,6 +31,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 from .archive import Archive
+from .hashing import implementation_hash
 from .frozen import apply_overrides, read_frozen, spec_hash, write_frozen
 from .paths import ARCHIVE_DIR, SEEDS_DIR
 from .results import deltas_vs, first_line
@@ -170,16 +171,19 @@ class Cohort:
         self.archive = Archive(self.dir / "archive")
         self.db = self.archive.db
         self.db.executescript(_SQL)
-        from .task import load_task
+        from .task import open_task
 
-        self.task = load_task(self.spec["task"])
+        self.task = open_task(self.spec)
+        if self.spec.get("bundled_baseline"):
+            self.spec["baseline"] = str(SEEDS_DIR / "baseline_decoder")
+        self.spec["controls"] = [str(_control_path(c)) for c in self.spec["controls"]]
 
     @classmethod
     def create(cls, name, root=None, **overrides):
-        from .task import default_task_dir
+        from .task import default_task_dir, record_task
 
         spec = apply_overrides(DEFAULT_SPEC, overrides)
-        spec["task"] = spec["task"] or str(default_task_dir())
+        record_task(spec, spec["task"] or default_task_dir())
         if not spec["sources"] and not spec["controls"]:
             raise ValueError("a cohort needs at least one source campaign or control")
         b1, b2 = spec["smoke_fracs"] if len(spec["smoke_fracs"]) == 2 else (0, 0)
@@ -187,7 +191,10 @@ class Cohort:
             raise ValueError("smoke_fracs must be two increasing fractions (b1, b2)")
         if max(spec["long_fracs"]) != 1.0:
             raise ValueError("long_fracs must end at 1.0 (the full horizon)")
-        spec["controls"] = [str(_control_path(c)) for c in spec["controls"]]
+        if spec["baseline"] == DEFAULT_SPEC["baseline"]:
+            spec.update(baseline="baseline_decoder", bundled_baseline=True)
+        paths = [_control_path(c) for c in spec["controls"]]
+        spec["controls"] = [p.name if p.parent == SEEDS_DIR / "controls" else str(p) for p in paths]
         spec["created"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         write_frozen(Path(root or COHORTS_DIR) / name / "cohort.json", spec)
         return cls(name, root)
@@ -255,8 +262,10 @@ class Cohort:
                 continue
             stratum = self.spec["stratum_overrides"].get(r["id"]) or (
                 "reformulation" if r["change_type"] == "formulation_change" else "ordinary")
+            candidate = camp.archive.get_candidate(r["id"])
             eligible.append(dict(source=camp.name, source_candidate_id=r["id"], change_type=r["change_type"],
-                                 stratum=stratum, bundle_hash=camp.archive.get_candidate(r["id"])["bundle_hash"]))
+                                 stratum=stratum, bundle_hash=candidate["bundle_hash"],
+                                 implementation_hash=implementation_hash(candidate)))
         return eligible, invalid
 
     def enroll(self, log=print):
@@ -269,8 +278,8 @@ class Cohort:
                 eligible, bad = self._eligible(camp)
                 invalid += bad
                 for c in eligible:  # exact duplicates across sources count once
-                    if c["bundle_hash"] not in seen:
-                        seen.add(c["bundle_hash"])
+                    if c["implementation_hash"] not in seen:
+                        seen.add(c["implementation_hash"])
                         pool.append(c)
             cap = int(self.spec["cap"])
             n_ref = round(cap * float(self.spec["reform_quota"]))

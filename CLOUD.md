@@ -1,5 +1,45 @@
 # Running evaluations on cloud GPUs or a cluster
 
+## First run on a lab workstation
+
+If the full checkout can run on the workstation, use the existing local executor.
+Install the lab's CUDA-compatible PyTorch first in a separate Python 3.12 environment.
+Run `python -m pip install -e ".[dev]"` there. The uv lock selects CPU PyTorch for
+verification, so keep it separate from the CUDA environment. Record the actual packages,
+driver, GPU type and commit before comparing runs. Verify CUDA and run CPU tests first.
+
+```sh
+python -c "import torch; print(torch.__version__, torch.version.cuda); assert torch.cuda.is_available()"
+python -m pytest -q
+python -m cspace verify-task --task data/tinystories
+python -m cspace campaign init paired --config experiments/smoke.json --task data/tinystories
+```
+
+The profile starts four independent jobs per wave and serializes evaluations.
+It does not reserve hardware. Only launch a campaign after checking its API budget.
+To reuse already submitted proposals, transfer the completed campaign directory
+and frozen task, then create a cohort with `--source` instead of generating new designs.
+Set `CSPACE_HOME` to the parent of `archive/` and `data/` before invoking Python.
+Tasks below this root are relocatable. Explicit external paths and legacy archives
+may still name their original machine. Copy SQLite archives only while idle.
+
+## Resuming a single development evaluation
+
+```sh
+python -m cspace evaluate --bundle cspace/seeds/baseline_decoder --device cuda --task data/tinystories --state-path runs/baseline.pt --save-every 200 --horizon-flops 5.5e15 --checkpoints 0.05,0.1,1
+```
+
+After interruption repeat the same command with `--resume`. A fresh run refuses
+to overwrite an existing state file. The trainer writes atomically at the interval,
+evaluation checkpoints and graceful timeouts. An abrupt stop can lose work since the
+last save. Resume checks model, recipe, budget, seeds, task, evaluator and runtime.
+Only load trusted local state. Packed requests and sealed evaluations cannot use this
+feature. Per-process peak memory and pacing describe the current invocation. Elapsed
+training and evaluation time include earlier saved work, so avoid summing the two
+attempts as independent measurements. Verify CUDA replay on the lab machine.
+
+## Remote executor option
+
 Everything that trains a model goes through `cspace.executor`. To use remote GPUs,
 write one `Executor` subclass that moves a packed request to the remote machine and
 brings the result back. The rest is already in place:
@@ -21,9 +61,10 @@ receives only model bundles (a few KB each) and needs no keys.
 1. This repository, at the same commit. Results carry the evaluator version, and
    `freeze-evaluator` locks it.
 2. The same Python dependencies (`pip install -e .`).
-3. The prepared task. Run `python -m cspace prepare-data --corpus tinystories` there.
-   The task is found by content hash, so it must match the local one. `find_task`
-   refuses a mismatch.
+3. Copy the exact prepared task directory, including tokenizer, manifest and token files.
+   Run `python -m cspace verify-task` at both ends. Task identity includes the declared
+   file hashes and settings, excluding preparation time. Older archive hashes that
+   included the timestamp may differ. Keep old runs separate from new comparisons.
 
 The remote entry point is either of:
 

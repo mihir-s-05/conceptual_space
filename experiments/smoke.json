@@ -1,0 +1,11 @@
+{
+  "condition": "dag",
+  "evaluation_mode": "smoke",
+  "independent": true,
+  "device": "cuda",
+  "horizon_flops": 5500000000000000,
+  "smoke_fracs": [0.05, 0.1],
+  "seeds": {"init": 0, "data": 0},
+  "executor": {"kind": "local", "slots": 1},
+  "parallel_jobs": 1
+}

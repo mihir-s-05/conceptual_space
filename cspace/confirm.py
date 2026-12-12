@@ -26,6 +26,7 @@ from pathlib import Path
 from .archive import Archive
 from .frozen import apply_overrides, read_frozen, write_frozen
 from .paths import ARCHIVE_DIR
+from .task import open_task, record_task
 
 CONFIRM_DIR = ARCHIVE_DIR / "confirmations"
 DEFAULT_SPEC = dict(
@@ -93,6 +94,7 @@ class Confirmation:
         if not (self.dir / "confirmation.json").is_file():
             raise FileNotFoundError(f"confirmation {name!r} not found in {self.dir.parent}")
         self.spec, self.spec_hash = read_frozen(self.dir / "confirmation.json")
+        open_task(self.spec)
         self.archive = Archive(self.dir / "archive")
         self.db = self.archive.db
         self.db.executescript("CREATE TABLE IF NOT EXISTS runs (member TEXT NOT NULL, seed INTEGER NOT NULL, "
@@ -113,6 +115,8 @@ class Confirmation:
         if (d / "confirmation.json").exists():
             raise FileExistsError(f"confirmation {name!r} already exists")
         with Campaign(spec["campaign"], root=spec["campaigns_root"]) as camp:
+            if camp.engineering:
+                raise ValueError("engineering-only proposals need a scientific evaluation before confirmation")
             candidates = []
             for c in spec["candidates"]:
                 cid = camp.incumbent() if c == "incumbent" else c
@@ -123,7 +127,8 @@ class Confirmation:
                 if cid not in candidates:
                     candidates.append(cid)
             cfg = camp.config
-            spec.update(candidates=candidates, baseline=camp.seed_id, task=cfg["task"], max_params=cfg["max_params"],
+            record_task(spec, cfg["task"])
+            spec.update(candidates=candidates, baseline=camp.seed_id, max_params=cfg["max_params"],
                         horizon_flops=spec["horizon_flops"] or cfg["horizon_flops"],
                         eval_tokens=spec["eval_tokens"] or cfg["eval_tokens"],
                         created=time.strftime("%Y-%m-%dT%H:%M:%S"))

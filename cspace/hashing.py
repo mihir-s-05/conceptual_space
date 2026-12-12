@@ -34,3 +34,8 @@ def bundle_manifest(bundle_dir) -> dict:
 
 def bundle_hash(manifest: dict) -> str:
     return sha256_bytes(canonical_json(manifest))
+
+
+def implementation_hash(candidate: dict) -> str:
+    """Exact code and recipe identity, independent of proposal prose and job ID."""
+    return bundle_hash({k: candidate["files"].get(k) for k in ("model.py", "train_config.json")})

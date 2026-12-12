@@ -36,6 +36,14 @@ PROPOSAL = {
         "control": {"type": "string", "description": "What the comparison is (baseline control, and ablation if submitted)."},
         "test": {"type": "string", "description": "What the smoke test measures and how you will read it."},
         "scope": {"type": "string", "description": "The regime the claim is about."},
+        "transfers": {
+            "type": "array",
+            "description": "If combining branches, read each donor first. Describe the adopted mechanism or evidence "
+                           "and how you reconcile it with the parent. Omit references used only for background.",
+            "items": {"type": "object", "required": ["donor", "adopted", "integration"],
+                      "properties": {k: {"type": "string", "minLength": 1}
+                                     for k in ("donor", "adopted", "integration")}},
+        },
     },
 }
 FOLLOWUP = {
@@ -131,6 +139,10 @@ class Worker:
         else:
             submit["properties"]["register_revision"] = {"type": "string", "description": "Optional complete revised register for your branch."}
             reflect["properties"]["register_revision"] = {"type": "string", "description": "Optional post-result revision of your branch register."}
+        if self.c.engineering:
+            self.schemas = {"submit_proposal": submit}
+            tools.append(_fn("submit_proposal", "Commit the implementation for CPU checks. Success ends this job.", submit))
+            return tools
         self.schemas = {"submit_proposal": submit, "record_reflection": reflect}
         tools.append(_fn("submit_proposal", "Commit your proposal and implementation; runs checks and the smoke test.", submit))
         tools.append(_fn("record_reflection", "After results: record observations, interpretation, evidence class, "
@@ -171,6 +183,10 @@ class Worker:
     def run(self) -> JobRecord:
         self.job.started = time.time()
         system = prompts.system_prompt(self.cond, self.c.task, self.c.budget, int(self.cfg["max_params"]))
+        if self.c.engineering:
+            system += ("\nENGINEERING ONLY. The smoke test and mechanism probes above are future experiments. "
+                       "Commit a prediction and implementation. This job ends after CPU checks or exhausted repairs. "
+                       "No training results are available. Do not interpret a check as evidence for your mechanism.")
         brief = prompts.job_brief(self.plan.mode,
                                   self.c.render_bulletin(self.snapshot, self.plan.mode == "reconstruction"),
                                   self._parent_block(), self._formulation_block(), self.plan.followup, self.plan.wave)
@@ -191,6 +207,8 @@ class Worker:
                     messages.append({"role": "user", "content": "Respond with a tool call."})
                     continue
                 for call in reply.tool_calls:
+                    if self.finished:
+                        break
                     out = self._handle(call)
                     messages.append({"role": "tool", "tool_call_id": call.id, "content": out})
             if not self.finished:
@@ -295,11 +313,11 @@ class Worker:
     def _write_bundle(self, directory, model_py, train_config, notes):
         d = Path(directory)
         d.mkdir(parents=True, exist_ok=True)
-        (d / "model.py").write_text(model_py, encoding="utf-8")
+        (d / "model.py").write_text(model_py, encoding="utf-8", newline="\n")
         if train_config:
-            (d / "train_config.json").write_text(json.dumps(train_config, indent=1), encoding="utf-8")
+            (d / "train_config.json").write_text(json.dumps(train_config, indent=1), encoding="utf-8", newline="\n")
         if notes:
-            (d / "NOTES.md").write_text(notes, encoding="utf-8")
+            (d / "NOTES.md").write_text(notes, encoding="utf-8", newline="\n")
         return d
 
     def _submit(self, args):
@@ -310,7 +328,13 @@ class Worker:
         except PatchError as e:
             return f"ERROR: formulation change rejected: {e}. Fix space_patch/new_formulation and resubmit."
         p = args["proposal"]
+        for transfer in p.get("transfers", []):
+            if transfer["donor"] not in self.donors:
+                return "ERROR: transfers must identify a non-parent donor read from this wave's snapshot."
         notes = (args.get("notes") or "") + "\n\n## Proposal\n" + json.dumps(p, indent=1)
+        if self.cfg.get("independent"):
+            # Independently generated identical submissions are valid observations.
+            notes += f"\n\nIndependent job {self.plan.id}"
         parent = self.plan.research_parent_id
         code_base = self.last_candidate or parent
         with tempfile.TemporaryDirectory(prefix="cspace_sub_") as tmp:
@@ -340,7 +364,8 @@ class Worker:
         self.last_candidate = cid
         self.log(f"    submitted {cid} ({args['change_type']}): {p['change'][:100]}")
 
-        result = self.c.evaluate(cid, purpose=f"smoke {self.plan.id}", log=self.log)
+        purpose = "engineering" if self.c.engineering else "smoke"
+        result = self.c.evaluate(cid, purpose=f"{purpose} {self.plan.id}", log=self.log)
         self.c.record_smoke(cid, result)
         self.job.experiments[cid] = result["id"]
         self.job.final_candidate_id = cid
@@ -351,6 +376,9 @@ class Worker:
                                               result.get("log_tail", ""), self.repairs_left)
             self.job.status = "implementation_failure"
             self.job.summary = self.c.summarize(result)
+            if self.c.engineering:
+                self.finished = True
+                return "CPU checks failed. No scientific evaluation."
             self.phase = "reflect"
             return ("Repairs exhausted; the implementation failed.\n" + prompts.result_message(self.job.summary)
                     + "\nYour evidence_class is recorded as an implementation failure regardless of what you choose.")
@@ -363,6 +391,9 @@ class Worker:
             self.job.ablation_candidate_id = ablation["id"]
         self.job.summary = self.c.summarize(result, ab_result)
         self.job.status = "completed"
+        if self.c.engineering:
+            self.finished = True
+            return "CPU checks complete. No scientific evaluation."
         self.phase = "reflect"
         return prompts.result_message(self.job.summary)
 

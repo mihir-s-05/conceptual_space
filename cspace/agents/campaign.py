@@ -23,13 +23,15 @@ from ..archive import Archive
 from ..hashing import canonical_json, sha256_bytes
 from ..paths import ARCHIVE_DIR, BOX_DIR, SEEDS_DIR
 from ..results import by_frac, first_line
-from ..task import load_task
+from ..task import open_task, record_task
 from .space_ops import render_flat, space_id
 
 CAMPAIGNS_DIR = ARCHIVE_DIR / "campaigns"
 DEFAULT_BOX = BOX_DIR / "lm_state_compute_v1.json"
 
 DEFAULT_CONFIG = dict(
+    evaluation_mode="smoke",
+    independent=False,
     condition="dag",                 # "dag" or "flat"
     model="gpt-5.4-mini",
     reasoning_effort=None,           # e.g. "low" | "medium" | "high" for reasoning models
@@ -113,10 +115,14 @@ class Campaign:
         if not (self.dir / "campaign.json").is_file():
             raise FileNotFoundError(f"campaign {name!r} not found in {self.dir.parent}; run `campaign init` first")
         self.config = json.loads((self.dir / "campaign.json").read_text(encoding="utf-8"))
+        self.task = open_task(self.config)
         self.archive = Archive(self.dir / "archive")
         self.db = self.archive.db
         self.db.executescript(_SQL)
-        self.task = load_task(self.config["task"])
+
+    @property
+    def engineering(self):
+        return self.config.get("evaluation_mode") == "engineering"
 
     # ---- creation ----------------------------------------------------------
     @classmethod
@@ -127,7 +133,11 @@ class Campaign:
         cfg = apply_overrides(DEFAULT_CONFIG, overrides)
         if cfg["condition"] not in ("dag", "flat"):
             raise ValueError("condition must be 'dag' or 'flat'")
-        cfg["task"] = cfg["task"] or str(default_task_dir())
+        if cfg["evaluation_mode"] not in ("smoke", "engineering"):
+            raise ValueError("evaluation_mode must be smoke or engineering")
+        if cfg["evaluation_mode"] == "engineering":
+            cfg.update(device="cpu", independent=True)
+        record_task(cfg, cfg["task"] or default_task_dir())
         d = Path(root or CAMPAIGNS_DIR) / name
         if (d / "campaign.json").exists():
             raise FileExistsError(f"campaign {name!r} already exists")
@@ -136,6 +146,8 @@ class Campaign:
         from ..box import validate_space
 
         validate_space(box)
+        if cfg["box"] == str(DEFAULT_BOX):
+            cfg["box"] = "boxes/" + DEFAULT_BOX.name
         cfg["box_hash"] = sha256_bytes(canonical_json(box))
         cfg["created"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         (d / "campaign.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
@@ -235,7 +247,7 @@ class Campaign:
         record = self.archive.add_experiment(result, candidate_id, purpose=purpose)
         log(f"    {candidate_id}: {record['status']}"
             + (f", dev loss {record['checkpoints'][-1]['dev_loss']:.4f}" if record.get("checkpoints") else "")
-            + (f" ({first_line(record.get('error'))})" if record["status"] != "ok" else ""))
+            + (f" ({first_line(record.get('error'))})" if record.get("error") else ""))
         return record
 
     def control(self, log=print):
@@ -245,18 +257,19 @@ class Campaign:
         eid = self._meta_get("control_experiment_id")
         if eid:
             cached = self.archive.get_experiment(eid)
-            if cached.get("evaluator_version") == evaluator_version():
+            expected = "checked" if self.engineering else "ok"
+            if (cached.get("evaluator_version") == evaluator_version() and cached.get("status") == expected
+                    and cached.get("task_hash") == self.task.task_hash):
                 return cached
             log(f"baseline control {eid} was measured by evaluator {cached.get('evaluator_version')}, "
                 f"current is {evaluator_version()}; re-running it")
         log("running baseline control ...")
         record = self.evaluate(self.seed_id, "control", log=log)
-        if record["status"] != "ok":
+        if record["status"] != ("checked" if self.engineering else "ok"):
             raise RuntimeError(f"baseline control failed: {record.get('error')}")
+        self.record_smoke(self.seed_id, record)
         with self.db:
             self._meta_set("control_experiment_id", record["id"])
-            self.db.execute("UPDATE candidate_meta SET smoke_experiment_id = ?, smoke_status = 'ok', smoke_loss = ? "
-                            "WHERE candidate_id = ?", (record["id"], record["checkpoints"][-1]["dev_loss"], self.seed_id))
         return record
 
     def summarize(self, record, ablation=None):
@@ -266,6 +279,8 @@ class Campaign:
 
         def one(r):
             out = {"candidate_id": r["candidate_id"], "status": r["status"]}
+            if r.get("profile"):
+                out["synthetic_profile"] = {k: r["profile"][k] for k in ("batch", "length", "step_flops")}
             if r.get("error"):
                 out["error"] = r["error"].splitlines()[0][:300]
             if r.get("params"):
@@ -301,10 +316,10 @@ class Campaign:
 
     def build_snapshot(self, wave) -> tuple:
         control = self.control()
-        entries = [{"candidate_id": self.seed_id, "wave": 0, "mode": "seed", "parent": None, "status": "ok",
+        entries = [{"candidate_id": self.seed_id, "wave": 0, "mode": "seed", "parent": None, "status": control["status"],
                     "observations": self.summarize(control), "change_type": "seed",
                     "interpretation": "Starting formulation (baseline control)."}]
-        for job in self.jobs():
+        for job in ([] if self.config.get("independent") else self.jobs()):
             if job["status"] == "planned" or job["plan"]["wave"] >= wave:
                 continue
             entries.append({
@@ -379,6 +394,12 @@ class Campaign:
         if existing:
             return [JobPlan(**j["plan"]) for j in existing]
         snap_id, _ = self.build_snapshot(wave)
+        if self.config.get("independent"):
+            plans = [JobPlan(f"j{wave:03d}_{slot}", wave, slot, "challenge", self._new_origin(wave, slot),
+                             self.seed_id, snap_id, note="independent baseline challenge") for slot in range(4)]
+            for plan in plans:
+                self.save_job(JobRecord(plan=asdict(plan)))
+            return plans
         incumbent = self.incumbent()
         plans = []
 

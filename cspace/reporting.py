@@ -39,8 +39,8 @@ STUDIES_DIR = ARCHIVE_DIR / "studies"
 CATEGORY = {"ordinary_tuning": "ordinary exploration", "component_switch": "known-space switch",
             "formulation_change": "substantive reformulation", "uncertain": "uncertain"}
 CATEGORIES = list(CATEGORY.values())
-DEPENDENCY_TOOLS = ("read_formulation", "query_box", "query_box(reference)")
-MATCH_KEYS = ("task", "box_hash", "model", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
+DEPENDENCY_TOOLS = ("query_box", "query_box(reference)")
+MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "model", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
               "max_turns", "max_repairs", "continuation_allowance", "max_params", "eval_time_limit_s")
 
 
@@ -49,7 +49,7 @@ def failure_kind(exp):
     if exp is None:
         return "missing"
     status = exp.get("status")
-    if status == "ok":
+    if status in ("ok", "checked"):
         return None
     err = exp.get("error") or ""
     if status == "invalid":
@@ -86,7 +86,8 @@ class CampaignReport:
         self.c = camp
         self.cfg = camp.config
         self.condition = self.cfg["condition"]
-        self.control = camp.control(log=lambda m: None)
+        # Reporting a historical campaign must never re-train its baseline.
+        self.control = camp.archive.get_experiment(camp._meta_get("control_experiment_id")) or {}
         self.base = by_frac(self.control)
         self.common = round(max(self.cfg["smoke_fracs"]), 6)   # common training-compute checkpoint
         self.base_probes = _probe_summary(self.control.get("probes"))
@@ -169,6 +170,8 @@ class CampaignReport:
                 "copy_gain_delta": final["copy_gain_delta"] if final else None,
                 "late_position_loss_delta": final["late_position_loss_delta"] if final else None,
                 "dependency_retrievals_before_results": len(dep),
+                "formulation_reads_before_results": sum(r["tool"] == "read_formulation" and r.get("phase") == "propose"
+                                                        for r in job["retrievals"]),
                 "dependency_targets": sorted({str(r["target"]) for r in dep}),
                 "formulation_edited": bool(job.get("final_candidate_id")) and self._formulation_edited(
                     job["final_candidate_id"], p["research_parent_id"]),
@@ -188,7 +191,7 @@ class CampaignReport:
     def summary(self, ledger, jobs, delta=0.02):
         attempts = [r for r in ledger if r["role"] != "ablation"]
         finals = [j for j in jobs if j["final_candidate_id"]]
-        valid = [j for j in finals if j["final_status"] == "ok"]
+        valid = [j for j in finals if j["final_status"] in ("ok", "checked")]
         deltas = [j["delta_common"] for j in valid if j["delta_common"] is not None]
         ledg = {(r["ledger"], r["unit"]): r["total"] for r in self.c.archive.ledger_summary()}
         fail_kinds = {}
@@ -196,9 +199,10 @@ class CampaignReport:
             if r["failure_kind"]:
                 fail_kinds[r["failure_kind"]] = fail_kinds.get(r["failure_kind"], 0) + 1
         challenges = [j for j in jobs if j["mode"] == "challenge"]
-        best = min(valid, key=lambda j: j["delta_common"], default=None) if deltas else None
+        best = min((j for j in valid if j["delta_common"] is not None), key=lambda j: j["delta_common"], default=None)
         return {
             "campaign": self.c.name, "condition": self.condition, "model": self.cfg["model"],
+            "evaluation_mode": self.cfg.get("evaluation_mode", "smoke"),
             "waves_completed": int(self.c._meta_get("next_wave", "1")) - 1,
             "common_checkpoint_frac": self.common,
             "baseline_dev_loss_common": self.base[self.common]["dev_loss"] if self.common in self.base else None,
@@ -206,7 +210,7 @@ class CampaignReport:
                      for s in ("completed", "implementation_failure", "agent_failure")},
             "jobs_by_mode": {m: sum(j["mode"] == m for j in jobs) for m in ("challenge", "continuation", "reconstruction")},
             "candidates_submitted": len(attempts), "ablations": sum(r["role"] == "ablation" for r in ledger),
-            "attempt_failures": fail_kinds, "attempts_valid": sum(r["status"] == "ok" for r in attempts),
+            "attempt_failures": fail_kinds, "attempts_valid": sum(r["status"] in ("ok", "checked") for r in attempts),
             "repairs_used": sum(j["repairs_used"] for j in jobs),
             "final_valid": len(valid), "final_total": len(finals),
             "categories": {c: sum(j["category"] == c for j in finals) for c in CATEGORIES},
@@ -219,6 +223,7 @@ class CampaignReport:
                                  for k in ("supported", "contradicted", "inconclusive", "implementation_failure")},
             "dependency_use": {
                 "challenge_jobs": len(challenges),
+                "formulation_reads": sum(j["formulation_reads_before_results"] for j in jobs),
                 "with_retrieval_before_results": sum(j["dependency_retrievals_before_results"] > 0 for j in challenges),
                 "retrievals_before_results": sum(j["dependency_retrievals_before_results"] for j in jobs),
                 "formulation_edited": sum(bool(j["formulation_edited"]) for j in jobs),
@@ -267,7 +272,10 @@ class CampaignReport:
         impl = [f"{jrow['attempts']} attempt(s), {jrow['repairs_used']} repair(s)",
                 f"final run {jrow['final_status'] or '-'}" + (f" ({jrow['final_failure_kind']})"
                                                                if jrow["final_failure_kind"] else "")]
-        if s.get("params_total"):
+        if s.get("synthetic_profile"):
+            impl.append(f"{s['params_total']:,} parameters, synthetic batch of one "
+                        f"{s['synthetic_profile']['step_flops'] / 1e9:.3g} GFLOP")
+        elif s.get("params_total"):
             impl.append(f"{s['params_total'] / 1e6:.2f}M params, {s.get('gflops_per_train_step')} GFLOP/step "
                         f"(baseline {self._baseline_gflops()})")
         lines.append("- **Implementation evidence:** " + "; ".join(impl))
@@ -278,7 +286,7 @@ class CampaignReport:
             outs.append(f"copy-probe gain vs baseline {f(jrow['copy_gain_delta'])}")
         if jrow["late_position_loss_delta"] is not None:
             outs.append(f"late-position loss vs baseline {f(jrow['late_position_loss_delta'])}")
-        lines.append("- **Outcomes:** " + "; ".join(outs))
+        lines.append("- **Outcomes:** " + ("unmeasured (CPU checks only)" if self.c.engineering else "; ".join(outs)))
         if refl.get("interpretation"):
             lines.append(f"- **Agent interpretation** ({refl.get('evidence_class')}): {refl['interpretation'].strip()}")
         if not neutral:
@@ -293,12 +301,8 @@ class CampaignReport:
 
     def representation_terms(self):
         """Strings that would reveal the arm in a neutral card: box node ids and DAG tool vocabulary."""
-        from .box import load_space
-
-        try:
-            nodes = [n["id"] for n in load_space(self.cfg["box"])["nodes"]]
-        except Exception:
-            nodes = []
+        ref = self.c.get_space(self.c._meta_get("reference_space_id"))
+        nodes = [n["id"] for n in ref["nodes"]] if ref else []
         return [n for n in nodes if len(n) > 3] + ["query_box", "space_patch", "DAG", "dependency graph",
                                                    "register_revision", "suspend"]
 
@@ -338,6 +342,13 @@ def summary_markdown(s):
     c = s["costs"]
     d = s["dependency_use"]
     best = s["best"]
+    if s["evaluation_mode"] == "engineering":
+        return "\n".join([
+            f"# CPU engineering checks for `{s['campaign']}`", "",
+            f"{s['final_valid']} of {s['final_total']} final submissions passed. Job counts were {s['jobs']}.",
+            f"Workers made {d['formulation_reads']} formulation reads and {d['retrievals_before_results']} graph queries.",
+            "Mechanism fidelity, historical novelty and predictive performance require separate assessment.",
+            "No scientific training or ranking took place.", ""])
     lines = [f"# Campaign `{s['campaign']}` ({s['condition']}, {s['model']})", "",
              f"- waves completed: {s['waves_completed']}; jobs {s['jobs']}; by mode {s['jobs_by_mode']}",
              f"- candidates submitted {s['candidates_submitted']} ({s['attempts_valid']} valid), ablations "
@@ -399,7 +410,7 @@ PAIR_METRICS = [  # (label, getter, better: "lower" | "higher" | None, format)
     ("median delta at common checkpoint", lambda s: s["median_delta_common"], "lower", "loss"),
     ("substantive reformulations (agent label)", lambda s: s["categories"]["substantive reformulation"], None, "count"),
     ("known-space switches (agent label)", lambda s: s["categories"]["known-space switch"], None, "count"),
-    ("challenge jobs using dependencies before results", lambda s: s["dependency_use"]["with_retrieval_before_results"], None, "count"),
+    ("challenge jobs querying the graph before results", lambda s: s["dependency_use"]["with_retrieval_before_results"], None, "count"),
     ("jobs with formulation edits", lambda s: s["dependency_use"]["formulation_edited"], None, "count"),
     ("supported findings (agent)", lambda s: s["evidence_classes"]["supported"], None, "count"),
     ("input tokens (uncached)", lambda s: s["costs"]["input_tokens"], "lower", "count"),
@@ -415,6 +426,8 @@ def check_match(dag_cfg, flat_cfg):
     problems = []
     if dag_cfg["condition"] != "dag" or flat_cfg["condition"] != "flat":
         problems.append(f"conditions are {dag_cfg['condition']}/{flat_cfg['condition']}, expected dag/flat")
+    if not dag_cfg.get("task_hash") and dag_cfg.get("task") != flat_cfg.get("task"):
+        problems.append("task paths differ")
     for k in MATCH_KEYS:
         if dag_cfg.get(k) != flat_cfg.get(k):
             problems.append(f"{k}: {dag_cfg.get(k)!r} vs {flat_cfg.get(k)!r}")
@@ -432,6 +445,8 @@ def compare(study, pairs, campaigns_root=None, out_root=None, delta=0.02, seed=0
         arms = {}
         for arm, name in (("dag", dag_name), ("flat", flat_name)):
             with Campaign(name, root=campaigns_root) as camp:
+                if camp.engineering:
+                    raise ValueError("study comparison requires trained campaigns")
                 rep = CampaignReport(camp).write(delta=delta)
                 arms[arm] = {"name": name, "config": camp.config, "summary": rep["summary"]}
                 evaluators |= {r["evaluator_version"] for r in rep["ledger"] if r["evaluator_version"]}

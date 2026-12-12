@@ -93,6 +93,51 @@ def test_patch_semantics():
     assert "[decoder]" in render_dag(BOX) and "This relies on fixed_depth together with kv_memory" in render_flat(BOX)
 
 
+def test_engineering_independent_jobs(tmp_path, tiny_task, monkeypatch):
+    from cspace.calibration import Cohort
+    from cspace.reporting import CampaignReport
+    from cspace.review import review_wave
+    from cspace import paths
+
+    monkeypatch.setattr(paths, "HOME", tmp_path)
+    with Campaign.create("ideas", root=tmp_path, task=str(tiny_task), evaluation_mode="engineering") as camp:
+        assert camp.config["independent"] and camp.config["device"] == "cpu"
+        assert str(tmp_path) not in (camp.dir / "campaign.json").read_text()
+        identical = proposal(tiny_baseline_source(), patch=False)
+        camp.run(1, ScriptedLLM([("submit_proposal", identical)] * 4))
+        jobs = camp.jobs()
+        assert len({job["final_candidate_id"] for job in jobs}) == 4
+        assert all(job["status"] == "completed" and job["reflection"] is None for job in jobs)
+        for exp in camp.archive.list_experiments():
+            assert exp["status"] == "checked" and exp["device"] == "cpu"
+            assert exp["profile"]["step_flops"] > 0
+            assert not exp["checkpoints"] and not exp["costs"] and exp["final"] is None
+        assert not camp.valid_states()
+        for plan in camp.plan_wave(2):
+            assert plan.research_parent_id == camp.seed_id
+            assert len(camp.get_snapshot(plan.evidence_snapshot_id)["entries"]) == 1
+        monkeypatch.setattr(camp, "control", lambda **kw: pytest.fail("report launched training"))
+        summary = CampaignReport(camp).write()["summary"]
+        assert summary["final_valid"] == 4 and summary["best"] is None
+        assert summary["baseline_dev_loss_common"] is None
+        with pytest.raises(ValueError, match="completed wave"):
+            review_wave(camp, 2)
+        out = review_wave(camp)
+        cases = json.loads((out / "evidence.json").read_text())
+        assert cases[1]["same_source_and_config"] == [cases[0]["candidate"]]
+        assert cases[0]["profile"]["modules"]["blocks.0"]["calls"] == 1
+        notes = out / "j001_0.json"
+        notes.write_text('{"reviewer": "human"}')
+        review_wave(camp)
+        assert json.loads(notes.read_text()) == {"reviewer": "human"}
+    with Cohort.create("cohort", root=tmp_path, sources=["ideas"], campaigns_root=str(tmp_path),
+                       controls=[], task=str(tiny_task)) as cohort:
+        assert len([m for m in cohort.enroll() if m["provenance"] == "agent"]) == 1
+    (tiny_task / "task.json").write_text('{"corpus":"changed"}')
+    with pytest.raises(ValueError, match="task manifest changed"):
+        Campaign("ideas", root=tmp_path)
+
+
 def test_wave_end_to_end(campaign):
     log = []
     campaign.run(1, ScriptedLLM(make_script()), log=log.append)
@@ -136,3 +181,16 @@ def test_wave_end_to_end(campaign):
     assert all(s["last_expanded_wave"] >= 1 for s in states.values())
     assert states[plans[2].research_parent_id]["last_expanded_wave"] == 2
     assert plans[3].mode == "reconstruction" and plans[3].research_parent_id is None
+
+    from cspace.agents.worker import Worker
+    from cspace.review import review_wave
+
+    rows = json.loads((review_wave(campaign) / "evidence.json").read_text())
+    assert rows[1]["from_parent"]["fixed_depth"]["after"]["status"] == "suspended"
+    worker = Worker(campaign, ScriptedLLM([]), plans[1], log.append)
+    donor = next(j["final_candidate_id"] for j in jobs if j["final_candidate_id"] != plans[1].research_parent_id)
+    args = proposal(tiny_baseline_source(), patch=False)
+    args["proposal"]["transfers"] = [{"donor": donor, "adopted": "loop", "integration": "share weights"}]
+    assert "non-parent donor" in worker._submit(args)
+    worker._read_candidate({"candidate_id": donor})
+    assert donor in worker.donors

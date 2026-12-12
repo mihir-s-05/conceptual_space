@@ -5,12 +5,25 @@ Build a system that helps research agents identify the assumptions organizing a 
 
 Use **K** for knowledge and working commitments, and **C** for their context and priors. A revisable dependency DAG represents this conceptual “box.” It includes known alternatives and distinguishes active commitments from background knowledge. It is a scientific dependency graph, not the candidate model’s computation graph. Its vocabulary can expand, and agents can reconstruct the formulation.
 
-## 2. Two questions, one implementation
+## 2. Primary question and optional ablation
+
+Does explicitly formalizing the constraints of the parent space help an agent deliberately
+replace a constraint and implement a computation that the parent excluded? The initial
+independent pilot checks feasibility. To estimate the benefit of formalization, compare
+against the same transformation instruction, task, code, tools and inference budget with
+the supplied box withheld. The current harness implements DAG and flat representations.
+The comparison with an unsupplied box remains a proposed experiment.
+
+The [audit](boxes/AUDIT.md) separates task invariants from the decoder's construction
+rules. A known method may change those rules. Assess its historical novelty separately
+after freezing the proposal. The [review protocol](docs/review.md) records two gaps.
+First, did the code realize the proposed transformation? Second, did a faithful
+implementation deliver its predicted result? Unmeasured outcomes remain open.
 
 | Stage | Question | Deliverable |
 | --- | --- | --- |
 | **A. Core feasibility and smoke-test validation** | Can agents turn explicit assumptions into substantive, executable reformulations? Do cheap tests predict longer-run outcomes? | Working prototype, research cases, and paired short/long experimental results |
-| **B. Exploratory representation comparison** | Does supplied DAG structure help beyond the same information in a flat register? | Three matched DAG–flat campaign pairs with descriptive comparisons |
+| **B. Optional representation ablation** | Does supplied DAG structure help beyond the same information in a flat register? | Three matched DAG–flat campaign pairs with descriptive comparisons |
 
 Stage A uses the proposed DAG-based system. Stage B begins after its loop and tests work. A DAG–flat tie would not refute the shared core approach; a loss improvement alone would not establish transformational creativity. Establishing an advantage over ordinary autoresearch would require a later comparator.
 
@@ -26,7 +39,8 @@ Keep next-token prediction, causal prefix access, splits, evaluator, and resourc
 
 Start with a small source-grounded box reviewed with the mentor. Separate defining construction rules from routine hyperparameters. Conditional theoretical results retain their scopes; suspending an assumption does not falsify a theorem.
 
-Use a small agent group, shared evidence, and a persistent archive:
+Start with independent jobs against the seed. A second protocol can share evidence
+through a persistent archive. Hold this choice fixed within any comparison.
 
 1. Identify a commitment to question, or propose a different formulation.
 2. Record the proposed mechanism, a discriminating prediction, and a control before testing.
@@ -90,7 +104,13 @@ Agents may create primitives, replace subgraphs, or reconstruct the space. A fir
 
 For Stage A, review a small source-based box with the mentor. For Stage B, freeze the extraction protocol and starting materials independently of which condition wins. Both arms receive the same substantive information, including dependencies in prose. The flat arm is free to infer its own graph; the estimand concerns supplied dependency management, not a ban on baseline reasoning.
 
-#### A2. Small-group loop
+#### A2. Optional small-group loop
+
+Four jobs are a scheduling default. In the independent pilot each job challenges
+the seed with no prior worker results. The shared schedule below introduces
+experience inheritance as a separate experimental variable. An agent may declare
+which retrieved mechanisms it adopted and how it combined them with its parent.
+Keep retrieval, claimed adoption and verified adoption separate.
 
 Use four interchangeable job slots per wave: two challenges, one reconstruction, and one continuation or fallback challenge. Freeze a wave-start evidence snapshot; results become shared next wave. Pool observations, failures, and reusable components without forcing consensus [3, 4]. Reconstruction initially receives observations and the task contract, with interpretations, candidate code, and formulations available through logged retrieval [5].
 
@@ -224,7 +244,7 @@ commitments, and the Stage A defaults are meant to be revisited before Stage B i
   smaller than the spec's 10–30M because of the available GPU. FineWeb-Edu preparation is
   supported but has not been profiled.
 - **Smoke checkpoints:** b1 = 0.05 and b2 = 0.1 of a 5.5e15-FLOP horizon (about 20 tokens per
-  parameter for the baseline). FLOPs are counted as executed, identically on CPU and GPU.
+  parameter for the baseline). The counter estimates registered operations on probe batches.
 - **Mechanism probes:** in-context copying at several delays, and dev loss by context position.
 - **Screening rule (provisional):** advance if delta at b2 <= 0; reject if delta at b2 >= 0.05
   and the gap is not closing from b1; otherwise hold. **Usefulness:** delta at the full

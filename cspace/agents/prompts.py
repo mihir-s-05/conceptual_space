@@ -25,7 +25,7 @@ def contract(task, budget, max_params) -> str:
 - Allowed imports: {", ".join(sorted(ALLOWED_IMPORTS))}. No file/network access, no reseeding, no assigning attributes of imported modules, no torch.load/save.
 - Must pass engineering checks: causality (changing tokens after t never changes logits at <= t, including through gradients), predictions independent of how many tokens follow, no coupling across batch rows, no state carried between eval-mode calls, finite gradients, can overfit a tiny batch, deterministic initialization under a fixed seed. At most {max_params:,} parameters.
 - Optional train_config.json keys and bounds: {bounds}. Batch size, schedule shape (warmup then cosine), data, and gradient clipping (1.0) are fixed.
-- Compute is charged in training FLOPs as actually executed (recurrence and extra passes cost more). Every candidate gets the same FLOP budget, so a costlier model trains for fewer steps.
+- The evaluator estimates training FLOPs from registered operations on a probe batch. Dense work still counts when its outputs are masked. A costlier step generally means fewer steps under the shared budget.
 - Smoke test: the learning-rate schedule spans a horizon of {budget['horizon_flops']:.3g} FLOPs; the smoke test stops at fractions {budget['checkpoint_fracs']} of it and reports dev loss at each, alongside the seed baseline trained identically (same data order and init seed). Small-scale, early-training evidence: a weak early result can be inconclusive rather than negative.
 - Mechanism probes are reported for the trained model and the baseline: "copy" (a random token sequence shown twice; copy_gain = loss on the first copy minus loss on the second, at several delays; measures in-context retrieval) and "position_loss" (dev loss by context-position bucket; falling loss at later positions means longer context is used). Use them in your predictions where relevant."""
 
@@ -39,9 +39,9 @@ SYSTEM = """You are a research agent in a small group studying causal language-m
 RESEARCH PROCEDURE
 1. Identify a commitment of the current formulation to question, or propose a different formulation.
 2. Before any result exists, commit: the commitment, the proposed change, the mechanism you expect, a discriminating prediction (a result that would distinguish your mechanism from ordinary tuning or extra compute), the control, the test, and the scope of the claim.
-3. Implement it. You may also submit an ablation model that disables only the proposed mechanism; it is trained identically and serves as the mechanism control.
+3. Implement it. You may combine an inherited design with evidence or mechanisms from another archived branch. Read the donor and declare what you actually adopted in proposal.transfers. You may also submit an ablation model that disables only the proposed mechanism.
 4. After results, reflect honestly: separate observations from interpretation, classify the evidence as supported, contradicted, or inconclusive, and state the next unresolved question.
-Label your change type honestly: ordinary_tuning, component_switch (swapping in a known component under unchanged rules), formulation_change (changes a defining representation or construction rule), or uncertain. No label is rewarded; dishonest labels make the study useless. Rediscovering a known architecture is fine if you say so.
+Label your change type honestly: ordinary_tuning, component_switch (swapping in a known component under unchanged rules), formulation_change (changes a defining representation or construction rule), or uncertain. For a formulation change, identify what the parent's rules excluded and how the implementation makes it possible. A known method may transform this parent. Report any known precedent separately. No label is rewarded.
 
 {representation}"""
 

@@ -134,6 +134,16 @@ def cmd_seed_archive(args):
     print(f"{'added' if created else 'already present'}: {record['id']}")
 
 
+def cmd_verify_task(args):
+    from .task import load_task
+
+    task = load_task(args.task or _default_task_dir())
+    bad = task.verify()
+    if bad:
+        sys.exit("missing or mismatched task files: " + ", ".join(bad))
+    print(f"{task.corpus} verified {task.task_hash}")
+
+
 def cmd_check(args):
     from .evaluator.candidate import load_candidate_module
     from .evaluator.checks import run_checks
@@ -163,6 +173,12 @@ def _run_evaluation(bundle_dir, task_dir, split, budget, seeds, args):
     request = dict(bundle_dir=str(bundle_dir), task_dir=str(task_dir), split=split, budget=budget,
                    seeds=seeds, device=args.device, allow_sealed=getattr(args, "allow_sealed", False),
                    time_limit_s=args.time_limit, throttle=args.throttle, temp_limit_c=args.temp_limit)
+    if getattr(args, "state_path", None) or getattr(args, "resume", False):
+        if not args.state_path or args.split != "dev" or args.save_every < 1:
+            sys.exit("use --state-path with a dev run and a positive --save-every")
+        if (_executor_spec(args) or {}).get("kind", "local") != "local":
+            sys.exit("restart checkpoints are local to the training machine")
+        request.update(state_path=str(Path(args.state_path).resolve()), resume=args.resume, save_every=args.save_every)
     if args.no_isolate:
         from .evaluator.evaluate import evaluate_bundle
 
@@ -283,10 +299,14 @@ def cmd_llm_ping(args):
 def cmd_campaign_init(args):
     from .agents.campaign import Campaign
 
-    with Campaign.create(args.name, condition=args.condition, model=args.model, reasoning_effort=args.effort,
-                         box=args.box, task=args.task, horizon_flops=args.horizon_flops,
-                         smoke_fracs=list(_fracs(args.smoke_fracs)) if args.smoke_fracs else None,
-                         max_turns=args.max_turns, parallel_jobs=args.parallel_jobs, **_hardware(args)) as camp:
+    overrides = json.loads(Path(args.config).read_text(encoding="utf-8")) if args.config else {}
+    flags = dict(condition=args.condition, model=args.model, reasoning_effort=args.effort,
+                 box=args.box, task=args.task, horizon_flops=args.horizon_flops,
+                 smoke_fracs=list(_fracs(args.smoke_fracs)) if args.smoke_fracs else None,
+                 max_turns=args.max_turns, parallel_jobs=args.parallel_jobs, **_hardware(args),
+                 evaluation_mode=args.evaluation_mode, independent=args.independent)
+    overrides.update({k: v for k, v in flags.items() if v is not None})
+    with Campaign.create(args.name, **overrides) as camp:
         print(f"created campaign {args.name} in {camp.dir}")
         print(json.dumps(camp.config, indent=2))
 
@@ -308,7 +328,8 @@ def cmd_campaign_status(args):
         ctl = camp._meta_get("control_experiment_id")
         if ctl:
             c = camp.archive.get_experiment(ctl)
-            print("baseline control: " + ", ".join(f"@{k['frac']:g} {k['dev_loss']:.4f}" for k in c["checkpoints"]))
+            print("baseline control: " + (", ".join(f"@{k['frac']:g} {k['dev_loss']:.4f}" for k in c["checkpoints"])
+                                          or c["status"]))
         for job in camp.jobs():
             p = job["plan"]
             cks = (job.get("summary") or {}).get("checkpoints") or []
@@ -373,6 +394,14 @@ def cmd_campaign_report(args):
     rep = report_campaign(args.name, delta=args.delta)
     print((rep["dir"] / "summary.md").read_text(encoding="utf-8"))
     print(f"wrote ledger, jobs, case cards and summary to {rep['dir']}")
+
+
+def cmd_campaign_review(args):
+    from .agents.campaign import Campaign
+    from .review import review_wave
+
+    with Campaign(args.name) as camp:
+        print(review_wave(camp, args.wave))
 
 
 def cmd_study_compare(args):
@@ -456,6 +485,10 @@ def main(argv=None):
     s.add_argument("--batch", type=int, default=32)
     s.set_defaults(func=cmd_prepare_data)
 
+    s = sub.add_parser("verify-task", help="verify tokenizer and split files against task.json")
+    s.add_argument("--task")
+    s.set_defaults(func=cmd_verify_task)
+
     s = sub.add_parser("profile", help="measure baseline throughput at several sizes (synthetic tokens)")
     s.add_argument("--vocab", type=int, default=4096)
     s.add_argument("--context", type=int, default=512)
@@ -490,6 +523,9 @@ def main(argv=None):
     s.add_argument("--seed-init", type=int, default=0)
     s.add_argument("--seed-data", type=int, default=0)
     s.add_argument("--purpose")
+    s.add_argument("--state-path", help="local dev run restart file, saved atomically")
+    s.add_argument("--save-every", type=int, default=200, help="steps between restart saves")
+    s.add_argument("--resume", action="store_true", help="restore --state-path using the same experiment settings")
     s.add_argument("--notes")
     add_run_args(s)
     s.set_defaults(func=cmd_evaluate)
@@ -529,7 +565,12 @@ def main(argv=None):
     csub = s.add_subparsers(dest="campaign_command", required=True)
     c = csub.add_parser("init", help="create a campaign (own archive, seeded with the baseline)")
     c.add_argument("name")
-    c.add_argument("--condition", choices=["dag", "flat"], default="dag")
+    c.add_argument("--condition", choices=["dag", "flat"])
+    c.add_argument("--config", help="JSON campaign settings. Explicit CLI flags take precedence.")
+    c.add_argument("--evaluation-mode", choices=["smoke", "engineering"],
+                   help="engineering runs independent CPU checks without scientific training")
+    c.add_argument("--independent", action="store_true", default=None,
+                   help="all four jobs challenge the seed with no history from previous jobs")
     c.add_argument("--model")
     c.add_argument("--effort", help="reasoning effort for reasoning models")
     c.add_argument("--box")
@@ -556,6 +597,10 @@ def main(argv=None):
     c.add_argument("name")
     c.add_argument("--delta", type=float, default=0.02, help="improvement threshold in nats for counting")
     c.set_defaults(func=cmd_campaign_report)
+    c = csub.add_parser("review", help="export a finished wave for mechanism and prior-work review")
+    c.add_argument("name")
+    c.add_argument("--wave", type=int, help="default is the last finished wave")
+    c.set_defaults(func=cmd_campaign_review)
 
     s = sub.add_parser("study", help="Stage B: compare matched DAG/flat campaign pairs")
     ssub = s.add_subparsers(dest="study_command", required=True)
