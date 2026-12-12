@@ -1,11 +1,10 @@
-"""Prompt text for research workers. Both conditions receive identical rules,
-challenge prompts, and commitment requirements; only the representation section
-and the available formulation operations differ."""
+"""Prompt text for independent seed experiments and legacy research waves."""
 
 import json
 
 from ..evaluator.lint import ALLOWED_IMPORTS
 from ..evaluator.train import RECIPE_BOUNDS
+from .protocol import CONDITIONS, TRANSFORM_INSTRUCTION
 
 QUESTION = (
     "How should a small causal language model organize its hidden state and allocate its internal "
@@ -52,7 +51,28 @@ REPRESENTATION_FLAT = """REPRESENTATION: ASSUMPTION REGISTER
 The formulation is a written register of assumptions and background knowledge, with dependency relationships stated in prose. Reference register entries in your proposal and, if your change revises the formulation, include register_revision: the complete revised register text for your branch. You may introduce new concepts even if they do not fit the existing vocabulary, and you may organize the register however helps you reason."""
 
 
+def seed_brief(model_py, train_config=None, register=None):
+    parts = ["Starting model.py:\n```python\n" + model_py + "\n```"]
+    if train_config:
+        parts.append("train_config.json: " + train_config)
+    if register:
+        parts.append(register)
+    return "\n\n".join(parts)
+
+
 def system_prompt(condition, task, budget, max_params) -> str:
+    if condition in CONDITIONS:
+        goal = "Improve the starting small causal language model to reduce dev loss under the shared compute budget."
+        if condition != "ordinary":
+            goal += "\n" + TRANSFORM_INSTRUCTION
+        return f"""You are a research agent. Every reply must be a tool call.
+
+{goal}
+
+{contract(task, budget, max_params)}
+
+Before seeing results, call submit_proposal with your implementation and proposal. Describe the intended improvement, what you changed, why it should work, a checkable prediction, the control, how to interpret the test, and the scope of your claim. You may include an ablation that disables only the proposed mechanism.
+If training results are returned, call record_reflection. Separate observations from interpretation, compare with your prediction, classify the evidence, and state the next unresolved question."""
     rep = REPRESENTATION_DAG if condition == "dag" else REPRESENTATION_FLAT
     return SYSTEM.format(question=QUESTION, contract=contract(task, budget, max_params), representation=rep)
 
@@ -88,10 +108,11 @@ def job_brief(mode, bulletin_text, parent_block, formulation_block, followup=Non
     return "\n".join(parts)
 
 
-def result_message(summary: dict) -> str:
+def result_message(summary: dict, *, allow_followup=True) -> str:
     return ("SMOKE TEST RESULT (observations from the evaluator)\n" + json.dumps(summary, indent=1) +
             "\n\nNow call record_reflection. Compare with your committed prediction. Observations first, then "
-            "interpretation. Propose a follow-up only if a specific, cheap, informative test remains.")
+            "interpretation." + (" Propose a follow-up only if a specific, cheap, informative test remains."
+                                 if allow_followup else ""))
 
 
 def repair_message(error: str, checks: dict | None, log_tail: str, repairs_left: int) -> str:

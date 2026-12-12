@@ -39,7 +39,7 @@ package-dir = {"cspace.boxes" = "boxes"}
 [tool.setuptools.package-data]
 cspace = ["schemas/*.json", "seeds/*/*.py", "seeds/*/*.json", "seeds/*/*.md",
           "seeds/controls/*/*.py", "seeds/controls/*/*.json", "seeds/controls/*/*.md"]
-"cspace.boxes" = ["lm_state_compute_v*.json"]
+"cspace.boxes" = ["lm_state_compute_v*.json", "decoder_rules_v*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

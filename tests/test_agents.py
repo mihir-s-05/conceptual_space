@@ -100,7 +100,7 @@ def test_engineering_independent_jobs(tmp_path, tiny_task, monkeypatch):
     from cspace import paths
 
     monkeypatch.setattr(paths, "HOME", tmp_path)
-    with Campaign.create("ideas", root=tmp_path, task=str(tiny_task), evaluation_mode="engineering") as camp:
+    with Campaign.create("ideas", root=tmp_path, condition="dag", task=str(tiny_task), evaluation_mode="engineering") as camp:
         assert camp.config["independent"] and camp.config["device"] == "cpu"
         assert str(tmp_path) not in (camp.dir / "campaign.json").read_text()
         identical = proposal(tiny_baseline_source(), patch=False)

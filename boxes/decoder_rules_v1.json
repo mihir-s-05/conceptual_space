@@ -1,0 +1,9 @@
+{
+  "c.token_granularity": "Each input token has one corresponding internal sequence position throughout the network.",
+  "c.single_stream": "One persistent residual stream carries the state from one block to the next.",
+  "c.fixed_depth": "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+  "c.unshared": "Blocks at different depths own distinct sets of transformation parameters.",
+  "c.kv_memory": "Each position can address the keys and values of individual positions throughout its causal prefix.",
+  "c.dense_ffn": "Within a block, every position uses the same full set of feed-forward weights.",
+  "c.mixing": "Each block moves information across positions through causal attention, followed by a separate position-wise transformation."
+}

@@ -260,8 +260,10 @@ class Cohort:
             if not (exp and (exp.get("checks") or {}).get("passed")):
                 invalid.append(r["id"])
                 continue
-            stratum = self.spec["stratum_overrides"].get(r["id"]) or (
-                "reformulation" if r["change_type"] == "formulation_change" else "ordinary")
+            stratum = self.spec["stratum_overrides"].get(r["id"])
+            if not stratum:
+                stratum = ("unclassified" if not r["change_type"] else
+                           "reformulation" if r["change_type"] == "formulation_change" else "ordinary")
             candidate = camp.archive.get_candidate(r["id"])
             eligible.append(dict(source=camp.name, source_candidate_id=r["id"], change_type=r["change_type"],
                                  stratum=stratum, bundle_hash=candidate["bundle_hash"],
@@ -284,7 +286,7 @@ class Cohort:
             cap = int(self.spec["cap"])
             n_ref = round(cap * float(self.spec["reform_quota"]))
             ref = [c for c in pool if c["stratum"] == "reformulation"]
-            ordinary = [c for c in pool if c["stratum"] != "reformulation"]
+            ordinary = [c for c in pool if c["stratum"] == "ordinary"]
             chosen = ref[:n_ref] + ordinary[:cap - n_ref]
             chosen += [c for c in pool if c not in chosen][:cap - len(chosen)]  # fill a short stratum
             chosen.sort(key=pool.index)
@@ -309,7 +311,8 @@ class Cohort:
             "rule": "creation order (wave, job, submission); engineering-valid (checks.passed) only; stratified by "
                     "pre-result change_type or researcher override; exact duplicates once; losses never read",
             "cap": cap, "reformulation_slots": n_ref,
-            "available": {"reformulation": len(ref), "ordinary": len(ordinary)},
+            "available": {"reformulation": len(ref), "ordinary": len(ordinary),
+                          "unclassified": len(pool) - len(ref) - len(ordinary)},
             "shortfall_filled_from_other_stratum": max(0, filled),
             "skipped_engineering_invalid": invalid,
             "members": self.members(),
@@ -462,7 +465,8 @@ class Cohort:
                          "long_probes": base_l.get("probes")},
             "agents": cohort_stats(agents),
             "agents_by_stratum": {s: cohort_stats([r for r in agents if r["stratum"] == s])
-                                  for s in ("reformulation", "ordinary")},
+                                  for s in ("reformulation", "ordinary", "unclassified")
+                                  if s != "unclassified" or any(r["stratum"] == s for r in agents)},
             "controls": cohort_stats([r for r in rows if r["provenance"] == "control"]),
             "rows": rows,
             "rules": {"screening": self.spec["screening"], "usefulness": self.spec["usefulness"]},
@@ -546,8 +550,8 @@ class Cohort:
         if not pts:
             return None
         groups = [("agent: reformulation", "o", "#c2410c", lambda r: r["stratum"] == "reformulation"),
-                  ("agent: ordinary", "o", "#2563eb", lambda r: r["provenance"] == "agent"
-                   and r["stratum"] != "reformulation"),
+                  ("agent: ordinary", "o", "#2563eb", lambda r: r["stratum"] == "ordinary"),
+                  ("agent: unclassified", "o", "#64748b", lambda r: r["stratum"] == "unclassified"),
                   ("known control", "s", "#475569", lambda r: r["provenance"] == "control")]
         fig, ax = plt.subplots(figsize=(5.5, 4.5))
         for label, marker, color, member_of in groups:

@@ -27,7 +27,7 @@
       "type": "object",
       "required": ["commitment", "change", "mechanism", "prediction", "control", "test", "scope"],
       "properties": {
-        "commitment": {"type": "string", "description": "The commitment being questioned (box node IDs or prose)."},
+        "commitment": {"type": "string", "description": "Intended improvement in primary conditions, or the commitment questioned in a dossier trial."},
         "change": {"type": "string"},
         "mechanism": {"type": "string"},
         "prediction": {"type": "string"},

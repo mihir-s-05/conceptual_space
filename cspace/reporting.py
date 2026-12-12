@@ -32,6 +32,7 @@ import re
 import time
 from pathlib import Path
 
+from .agents.protocol import CONDITIONS
 from .paths import ARCHIVE_DIR
 from .results import by_frac
 
@@ -40,7 +41,8 @@ CATEGORY = {"ordinary_tuning": "ordinary exploration", "component_switch": "know
             "formulation_change": "substantive reformulation", "uncertain": "uncertain"}
 CATEGORIES = list(CATEGORY.values())
 DEPENDENCY_TOOLS = ("query_box", "query_box(reference)")
-MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "model", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
+MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "model", "model_snapshot",
+              "knowledge_cutoff", "snapshot_release", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
               "max_turns", "max_repairs", "continuation_allowance", "max_params", "eval_time_limit_s")
 
 
@@ -95,6 +97,8 @@ class CampaignReport:
 
     # ---- rows ----------------------------------------------------------------
     def _formulation_edited(self, cid, parent):
+        if self.condition in CONDITIONS:
+            return False
         m = self.c.meta(cid) or {}
         if parent is None:
             return bool(m.get("space_id") or m.get("register_text"))
@@ -162,6 +166,7 @@ class CampaignReport:
                 "slot": p["slot"], "mode": p["mode"], "status": job["status"],
                 "change_type": job.get("change_type"), "category": CATEGORY.get(job.get("change_type")),
                 "final_candidate_id": job.get("final_candidate_id"), "attempts": len(job["candidates"]),
+                "proposal_at": job.get("proposal_at"), "response_models": job.get("response_models", []),
                 "repairs_used": max(0, len(job["candidates"]) - 1),
                 "final_status": final["status"] if final else None,
                 "final_failure_kind": final["failure_kind"] if final else None,
@@ -202,6 +207,9 @@ class CampaignReport:
         best = min((j for j in valid if j["delta_common"] is not None), key=lambda j: j["delta_common"], default=None)
         return {
             "campaign": self.c.name, "condition": self.condition, "model": self.cfg["model"],
+            "model_snapshot": self.cfg.get("model_snapshot"), "knowledge_cutoff": self.cfg.get("knowledge_cutoff"),
+            "snapshot_release": self.cfg.get("snapshot_release"), "model_source": self.cfg.get("model_source"),
+            "response_models": sorted({m for job in jobs for m in job["response_models"]}),
             "evaluation_mode": self.cfg.get("evaluation_mode", "smoke"),
             "waves_completed": int(self.c._meta_get("next_wave", "1")) - 1,
             "common_checkpoint_frac": self.common,
@@ -263,7 +271,8 @@ class CampaignReport:
         if not prop:
             lines.append("- no proposal was submitted" + (f" ({job.get('error')})" if job.get("error") else ""))
             return "\n".join(lines)
-        lines += [f"- **Commitment questioned:** {prop.get('commitment', '').strip()}",
+        aim = "Intended improvement" if self.condition in CONDITIONS else "Commitment questioned"
+        lines += [f"- **{aim}:** {prop.get('commitment', '').strip()}",
                   f"- **Change:** {prop.get('change', '').strip()}",
                   f"- **Proposed mechanism:** {prop.get('mechanism', '').strip()}",
                   f"- **Prediction:** {prop.get('prediction', '').strip()}",
@@ -342,11 +351,16 @@ def summary_markdown(s):
     c = s["costs"]
     d = s["dependency_use"]
     best = s["best"]
+    primary = s["condition"] in CONDITIONS
+    label = ("Review transformations independently in the wave assessments." if primary
+             else f"Agent categories {s['categories']}")
+    access = ("Each worker starts independently from the same decoder with no literature retrieval." if primary
+              else f"Workers made {d['formulation_reads']} formulation reads and {d['retrievals_before_results']} graph queries.")
     if s["evaluation_mode"] == "engineering":
         return "\n".join([
-            f"# CPU engineering checks for `{s['campaign']}`", "",
+            f"# CPU engineering checks for `{s['campaign']}` ({s['condition']})", "",
             f"{s['final_valid']} of {s['final_total']} final submissions passed. Job counts were {s['jobs']}.",
-            f"Workers made {d['formulation_reads']} formulation reads and {d['retrievals_before_results']} graph queries.",
+            access,
             "Mechanism fidelity, historical novelty and predictive performance require separate assessment.",
             "No scientific training or ranking took place.", ""])
     lines = [f"# Campaign `{s['campaign']}` ({s['condition']}, {s['model']})", "",
@@ -354,16 +368,14 @@ def summary_markdown(s):
              f"- candidates submitted {s['candidates_submitted']} ({s['attempts_valid']} valid), ablations "
              f"{s['ablations']}, repairs used {s['repairs_used']}",
              f"- attempt failures: {s['attempt_failures'] or 'none'}",
-             f"- final candidates valid: {s['final_valid']}/{s['final_total']}; agent categories {s['categories']}",
+             f"- {s['final_valid']} of {s['final_total']} final candidates passed. {label}",
              f"- at {s['common_checkpoint_frac']:.0%} of the horizon (baseline {s['baseline_dev_loss_common']}): "
              f"{s['beats_baseline']} beat the baseline, {s['beats_baseline_by_delta']} by at least "
              f"{s['usefulness_delta']} nats; median delta {s['median_delta_common']}",
              f"- best: {best['candidate_id']} ({best['job_id']}, {best['category']}) delta {best['delta_common']:+.4f}"
              if best else "- best: none valid",
              f"- evidence classes: {s['evidence_classes']}",
-             f"- dependency use: {d['with_retrieval_before_results']}/{d['challenge_jobs']} challenge jobs retrieved "
-             f"dependencies before results ({d['retrievals_before_results']} retrievals); formulation edited in "
-             f"{d['formulation_edited']} jobs; {d['nodes_suspended']} nodes suspended",
+             f"- {access}",
              f"- mechanism evidence: {s['mechanism_evidence']}",
              f"- inference: {c['input_tokens']:,.0f} input + {c['cached_input_tokens']:,.0f} cached + "
              f"{c['output_tokens']:,.0f} output tokens ({c['reasoning_tokens']:,} reasoning)"

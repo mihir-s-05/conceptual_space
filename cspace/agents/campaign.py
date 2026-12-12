@@ -3,7 +3,8 @@
 Each campaign has its own archive directory (separate archives per condition),
 seeded with the starting decoder and a baseline control run at the smoke budget.
 
-Per wave (four job slots, all selections made from a frozen evidence snapshot):
+Primary conditions run four independent jobs against the same seed. Only the
+optional shared scheduler uses the following wave allocation:
   slot 0  continuation of the oldest eligible queued follow-up, else a fallback
           challenge of the development incumbent
   slot 1  challenge from the development incumbent
@@ -17,6 +18,7 @@ import json
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 from ..archive import Archive
@@ -24,6 +26,7 @@ from ..hashing import canonical_json, sha256_bytes
 from ..paths import ARCHIVE_DIR, BOX_DIR, SEEDS_DIR
 from ..results import by_frac, first_line
 from ..task import open_task, record_task
+from .protocol import CONDITIONS, DEFAULT_MODEL, configure_model, configure_primary
 from .space_ops import render_flat, space_id
 
 CAMPAIGNS_DIR = ARCHIVE_DIR / "campaigns"
@@ -32,10 +35,14 @@ DEFAULT_BOX = BOX_DIR / "lm_state_compute_v1.json"
 DEFAULT_CONFIG = dict(
     evaluation_mode="smoke",
     independent=False,
-    condition="dag",                 # "dag" or "flat"
-    model="gpt-5.4-mini",
+    condition="formalized",
+    model=DEFAULT_MODEL,
+    model_snapshot=None,             # actual API target if pinned
+    knowledge_cutoff=None,
+    snapshot_release=None,
+    model_source=None,
     reasoning_effort=None,           # e.g. "low" | "medium" | "high" for reasoning models
-    box=str(DEFAULT_BOX),
+    box=None,                        # literature-assisted dag/flat only
     task=None,                       # task directory; default: the only one under data/
     horizon_flops=5.5e15,            # schedule horizon (about 20 tokens/param for the 6M baseline)
     smoke_fracs=[0.05, 0.1],         # smoke checkpoints (fractions of the horizon)
@@ -96,6 +103,8 @@ class JobRecord:
     ablation_candidate_id: str | None = None
     experiments: dict = field(default_factory=dict)  # candidate id -> experiment id
     proposal: dict | None = None
+    proposal_at: str | None = None
+    response_models: list = field(default_factory=list)
     change_type: str | None = None
     summary: dict | None = None    # observations shown to the agent
     reflection: dict | None = None
@@ -103,6 +112,7 @@ class JobRecord:
     space_report: dict | None = None
     usage: dict = field(default_factory=dict)
     transcript: str | None = None  # archive object hash of the full message history
+    tool_schema: str | None = None  # archive object hash of the accompanying tool definitions
     error: str | None = None
     started: float | None = None
     finished: float | None = None
@@ -115,10 +125,14 @@ class Campaign:
         if not (self.dir / "campaign.json").is_file():
             raise FileNotFoundError(f"campaign {name!r} not found in {self.dir.parent}; run `campaign init` first")
         self.config = json.loads((self.dir / "campaign.json").read_text(encoding="utf-8"))
+        config_hash = sha256_bytes(canonical_json(self.config))
         self.task = open_task(self.config)
         self.archive = Archive(self.dir / "archive")
         self.db = self.archive.db
         self.db.executescript(_SQL)
+        if self._meta_get("config_hash", config_hash) != config_hash:
+            self.close()
+            raise ValueError("campaign settings changed after creation. Restore campaign.json or create a new campaign")
 
     @property
     def engineering(self):
@@ -131,8 +145,12 @@ class Campaign:
         from ..task import default_task_dir
 
         cfg = apply_overrides(DEFAULT_CONFIG, overrides)
-        if cfg["condition"] not in ("dag", "flat"):
-            raise ValueError("condition must be 'dag' or 'flat'")
+        # Preserve older commands that select a dossier with --box alone.
+        if cfg["box"] and not overrides.get("condition"):
+            cfg["condition"] = "dag"
+        if cfg["condition"] not in (*CONDITIONS, "dag", "flat"):
+            raise ValueError(f"unknown campaign condition {cfg['condition']!r}")
+        configure_model(cfg)
         if cfg["evaluation_mode"] not in ("smoke", "engineering"):
             raise ValueError("evaluation_mode must be smoke or engineering")
         if cfg["evaluation_mode"] == "engineering":
@@ -141,33 +159,50 @@ class Campaign:
         d = Path(root or CAMPAIGNS_DIR) / name
         if (d / "campaign.json").exists():
             raise FileExistsError(f"campaign {name!r} already exists")
-        d.mkdir(parents=True, exist_ok=True)
-        box = json.loads(Path(cfg["box"]).read_text(encoding="utf-8"))
-        from ..box import validate_space
+        box = None
+        if cfg["condition"] in CONDITIONS:
+            register = configure_primary(cfg)
+        else:
+            from ..box import load_space, validate_space
 
-        validate_space(box)
-        if cfg["box"] == str(DEFAULT_BOX):
-            cfg["box"] = "boxes/" + DEFAULT_BOX.name
-        cfg["box_hash"] = sha256_bytes(canonical_json(box))
-        cfg["created"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            path = Path(cfg["box"] or DEFAULT_BOX)
+            box = load_space(path)
+            validate_space(box)
+            cfg["box"] = "boxes/" + DEFAULT_BOX.name if path == DEFAULT_BOX else str(path)
+            cfg["box_hash"] = sha256_bytes(canonical_json(box))
+            register = render_flat(box) if cfg["condition"] == "flat" else None
+        cfg["created"] = datetime.now(timezone.utc).isoformat()
+        d.mkdir(parents=True, exist_ok=True)
         (d / "campaign.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
         camp = cls(name, root)
         seed, _ = camp.archive.add_candidate(SEEDS_DIR / "baseline_decoder", action_mode="seed",
                                              notes="Starting formulation: Llama-style decoder.")
-        sid = camp.put_space(box)
+        sid = camp.put_space(box) if box is not None else None
         with camp.db:
             camp.db.execute("INSERT OR IGNORE INTO candidate_meta (candidate_id, job_id, creation_wave, "
                             "last_expanded_wave, origin_id, change_type, space_id, register_text) "
                             "VALUES (?, NULL, 0, 0, NULL, 'seed', ?, ?)",
-                            (seed["id"], sid if cfg["condition"] == "dag" else None,
-                             render_flat(box) if cfg["condition"] == "flat" else None))
+                            (seed["id"], sid if cfg["condition"] == "dag" else None, register))
             camp._meta_set("seed_id", seed["id"])
-            camp._meta_set("reference_space_id", sid)
+            if sid:
+                camp._meta_set("reference_space_id", sid)
+            else:
+                camp._meta_set("config_hash", sha256_bytes(canonical_json(cfg)))
             camp._meta_set("next_wave", "1")
         return camp
 
     def close(self):
         self.archive.close()
+
+    def primary_request(self):
+        """Inspect a primary request without scheduling a job or evaluating the seed."""
+        from .worker import Worker
+
+        if self.config["condition"] not in CONDITIONS:
+            raise ValueError("only independent primary conditions have a fixed initial request")
+        plan = JobPlan("inspection", 1, 0, "challenge", "inspection", self.seed_id, "")
+        messages, tools = Worker(self, None, plan).initial_request()
+        return {"messages": messages, "tools": tools}
 
     def __enter__(self):
         return self

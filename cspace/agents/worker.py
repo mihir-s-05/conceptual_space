@@ -9,6 +9,7 @@ import json
 import tempfile
 import time
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import jsonschema
@@ -17,6 +18,7 @@ from ..evaluator.train import RECIPE_BOUNDS
 from . import prompts
 from .campaign import JobRecord
 from .llm import LLMError
+from .protocol import CONDITIONS
 from .space_ops import PATCH_SCHEMA, PatchError, apply_patch, query, render_dag
 from ..archive.store import RecordInvalid
 from ..box import validate_space
@@ -44,6 +46,16 @@ PROPOSAL = {
                       "properties": {k: {"type": "string", "minLength": 1}
                                      for k in ("donor", "adopted", "integration")}},
         },
+    },
+}
+SEED_PROPOSAL = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": PROPOSAL["required"],
+    "properties": {
+        "commitment": {"type": "string", "description": "What improvement you aim to achieve."},
+        "change": {"type": "string", "description": "What you changed in the implementation."},
+        **{k: PROPOSAL["properties"][k] for k in ("mechanism", "prediction", "control", "test", "scope")},
     },
 }
 FOLLOWUP = {
@@ -75,12 +87,22 @@ class Worker:
         self.cfg = campaign.config
         self.cond = self.cfg["condition"]
         self.job = JobRecord(plan=asdict(plan))
-        self.snapshot = campaign.get_snapshot(plan.evidence_snapshot_id)
-        self.visible = {e["candidate_id"]: e for e in self.snapshot["entries"] if e.get("candidate_id")}
-        if plan.mode == "reconstruction":
+        self.seed_only = self.cond in CONDITIONS
+        if self.seed_only:
+            if not self.cfg.get("independent") or plan.research_parent_id != campaign.seed_id:
+                raise ValueError("Independent seed jobs require the seed as parent")
             self.base_space, self.base_register = None, None
+            if self.cond == "formalized":
+                _, self.base_register = campaign.formulation_of(campaign.seed_id)
+                if not self.base_register or not self.base_register.strip():
+                    raise ValueError("Missing seed register for formalized condition")
         else:
-            self.base_space, self.base_register = campaign.formulation_of(plan.research_parent_id)
+            self.snapshot = campaign.get_snapshot(plan.evidence_snapshot_id)
+            self.visible = {e["candidate_id"]: e for e in self.snapshot["entries"] if e.get("candidate_id")}
+            if plan.mode == "reconstruction":
+                self.base_space, self.base_register = None, None
+            else:
+                self.base_space, self.base_register = campaign.formulation_of(plan.research_parent_id)
         self.phase = "propose"
         self.repairs_left = int(self.cfg["max_repairs"])
         self.donors = []
@@ -91,7 +113,7 @@ class Worker:
 
     # ---- tool definitions --------------------------------------------------
     def tool_specs(self):
-        tools = [
+        tools = [] if self.seed_only else [
             _fn("list_archive", "List archived candidates and their smoke-test observations (frozen at wave start).",
                 {"type": "object", "properties": {}}),
             _fn("read_candidate", "Read an archived candidate: code, train config, proposal, reflection, observations. "
@@ -129,7 +151,14 @@ class Worker:
                              "precommitted (change, prediction, test). May be developed by a later continuation job."},
             },
         }
-        if self.cond == "dag":
+        if self.seed_only:
+            submit.update(required=["proposal", "model_py"], additionalProperties=False)
+            submit["properties"]["proposal"] = SEED_PROPOSAL
+            del submit["properties"]["change_type"]
+            submit["properties"]["train_config"]["additionalProperties"] = False
+            reflect["additionalProperties"] = False
+            del reflect["properties"]["followup"]
+        elif self.cond == "dag":
             if self.plan.mode == "reconstruction":
                 submit["properties"]["new_formulation"] = NEW_FORMULATION
             else:
@@ -145,8 +174,9 @@ class Worker:
             return tools
         self.schemas = {"submit_proposal": submit, "record_reflection": reflect}
         tools.append(_fn("submit_proposal", "Commit your proposal and implementation; runs checks and the smoke test.", submit))
+        ending = "and next question" if self.seed_only else "next question, and optional follow-up"
         tools.append(_fn("record_reflection", "After results: record observations, interpretation, evidence class, "
-                         "next question, and optional follow-up. Ends the job.", reflect))
+                         + ending + ". Ends the job.", reflect))
         return tools
 
     # ---- context blocks ----------------------------------------------------
@@ -155,6 +185,13 @@ class Worker:
         if pid is None:
             return None
         cand = self.c.archive.get_candidate(pid)
+        if self.seed_only:
+            files = cand["files"]
+            return prompts.seed_brief(
+                self.c.archive.get_bytes(files["model.py"]).decode("utf-8"),
+                self.c.archive.get_bytes(files["train_config.json"]).decode("utf-8") if "train_config.json" in files else None,
+                self.base_register,
+            )
         files = {name: self.c.archive.get_bytes(h).decode("utf-8") for name, h in cand["files"].items()}
         entry = self.visible.get(pid, {})
         out = [f"PARENT STATE {pid} ({cand['action_mode']})",
@@ -180,24 +217,35 @@ class Worker:
         return None
 
     # ---- main loop ---------------------------------------------------------
-    def run(self) -> JobRecord:
-        self.job.started = time.time()
+    def initial_request(self):
+        """Build exactly the messages and tools sent on the first call."""
         system = prompts.system_prompt(self.cond, self.c.task, self.c.budget, int(self.cfg["max_params"]))
         if self.c.engineering:
             system += ("\nENGINEERING ONLY. The smoke test and mechanism probes above are future experiments. "
                        "Commit a prediction and implementation. This job ends after CPU checks or exhausted repairs. "
                        "No training results are available. Do not interpret a check as evidence for your mechanism.")
-        brief = prompts.job_brief(self.plan.mode,
-                                  self.c.render_bulletin(self.snapshot, self.plan.mode == "reconstruction"),
-                                  self._parent_block(), self._formulation_block(), self.plan.followup, self.plan.wave)
+        if self.seed_only:
+            brief = self._parent_block()
+        else:
+            brief = prompts.job_brief(self.plan.mode,
+                                      self.c.render_bulletin(self.snapshot, self.plan.mode == "reconstruction"),
+                                      self._parent_block(), self._formulation_block(), self.plan.followup, self.plan.wave)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": brief}]
-        tools = self.tool_specs()
+        return messages, self.tool_specs()
+
+    def run(self) -> JobRecord:
+        self.job.started = time.time()
+        messages, tools = self.initial_request()
+        self.job.tool_schema = self.c.archive.put_bytes(json.dumps(tools).encode("utf-8"))
         usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0, "reasoning_tokens": 0,
                  "seconds": 0.0}
         try:
             while self.turn < int(self.cfg["max_turns"]) and not self.finished:
                 self.turn += 1
                 reply = self.llm.chat(messages, tools)
+                model = reply.usage.get("model")
+                if model and model not in self.job.response_models:
+                    self.job.response_models.append(model)
                 self.c.log_usage(reply.usage, self.plan.id)
                 usage["calls"] += 1
                 for k in ("prompt_tokens", "completion_tokens", "cached_tokens", "reasoning_tokens", "seconds"):
@@ -232,7 +280,8 @@ class Worker:
         handler = {"list_archive": self._list_archive, "read_candidate": self._read_candidate,
                    "read_formulation": self._read_formulation, "query_box": self._query_box,
                    "submit_proposal": self._submit, "record_reflection": self._reflect}.get(call.name)
-        if handler is None or (call.name == "query_box" and self.cond != "dag"):
+        if (handler is None or (call.name == "query_box" and self.cond != "dag")
+                or (self.seed_only and call.name not in self.schemas)):
             return f"ERROR: unknown tool {call.name!r}."
         if call.name in self.schemas:
             errors = sorted(jsonschema.Draft202012Validator(self.schemas[call.name]).iter_errors(args), key=str)
@@ -291,6 +340,8 @@ class Worker:
     # ---- submission --------------------------------------------------------
     def _formulation_for_submission(self, args):
         """Return (space_sid, register_text, report) for the candidate, or raise PatchError."""
+        if self.seed_only:
+            return None, None, None
         if self.cond == "flat":
             return None, args.get("register_revision") or self.base_register, None
         if self.plan.mode == "reconstruction":
@@ -356,13 +407,16 @@ class Worker:
                                                            evidence_snapshot_id=self.plan.evidence_snapshot_id,
                                                            notes=f"ablation for {rec['id']}")
         cid = rec["id"]
-        self.c.record_candidate(cid, self.plan.id, self.plan.wave, self.plan.origin_id, args["change_type"], sid, register)
+        change_type = args.get("change_type")
+        self.c.record_candidate(cid, self.plan.id, self.plan.wave, self.plan.origin_id, change_type, sid, register)
         self.job.candidates.append(cid)
-        self.job.proposal, self.job.change_type = p, args["change_type"]
+        self.job.proposal, self.job.change_type = p, change_type
+        self.job.proposal_at = datetime.fromtimestamp(rec["created"], timezone.utc).isoformat()
         self.job.space_report = report
         self.candidate_space_sid = sid
         self.last_candidate = cid
-        self.log(f"    submitted {cid} ({args['change_type']}): {p['change'][:100]}")
+        label = f" ({change_type})" if change_type else ""
+        self.log(f"    submitted {cid}{label}: {p['change'][:100]}")
 
         purpose = "engineering" if self.c.engineering else "smoke"
         result = self.c.evaluate(cid, purpose=f"{purpose} {self.plan.id}", log=self.log)
@@ -380,7 +434,8 @@ class Worker:
                 self.finished = True
                 return "CPU checks failed. No scientific evaluation."
             self.phase = "reflect"
-            return ("Repairs exhausted; the implementation failed.\n" + prompts.result_message(self.job.summary)
+            return ("Repairs exhausted; the implementation failed.\n"
+                    + prompts.result_message(self.job.summary, allow_followup=not self.seed_only)
                     + "\nYour evidence_class is recorded as an implementation failure regardless of what you choose.")
         ab_result = None
         if ablation is not None:
@@ -395,7 +450,7 @@ class Worker:
             self.finished = True
             return "CPU checks complete. No scientific evaluation."
         self.phase = "reflect"
-        return prompts.result_message(self.job.summary)
+        return prompts.result_message(self.job.summary, allow_followup=not self.seed_only)
 
     # ---- reflection --------------------------------------------------------
     def _reflect(self, args):

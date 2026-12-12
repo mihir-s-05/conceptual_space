@@ -1,5 +1,9 @@
 # What can the agent change?
 
+For the current experiment, start with the [three levels](../SPEC.md#three-levels)
+and [seven decoder rules](decoder_rules_v1.json). This audit documents the earlier
+dossier. The primary research agents receive none of its papers or proposed alternatives.
+
 First-pass audit of all 61 records in [box v0](lm_state_compute_v0.md). The starting point is the [implemented decoder](../cspace/seeds/baseline_decoder/model.py). The research question is whether naming the rules that exclude a solution helps an agent change those rules and implement the solution. Graph versus prose is a secondary ablation. Review the same claim against the same parent in either format.
 
 ## Findings that change the experiment

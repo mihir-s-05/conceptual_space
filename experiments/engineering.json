@@ -1,5 +1,5 @@
 {
-  "condition": "dag",
+  "condition": "formalized",
   "evaluation_mode": "engineering",
   "independent": true,
   "device": "cpu",

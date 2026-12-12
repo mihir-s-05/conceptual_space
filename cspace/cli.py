@@ -11,6 +11,7 @@ from pathlib import Path
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # must precede CUDA init
 
 from .paths import DATA_DIR, SEEDS_DIR  # noqa: E402
+from .agents.protocol import CONDITIONS  # noqa: E402
 
 BASELINE_DIR = SEEDS_DIR / "baseline_decoder"
 
@@ -300,7 +301,15 @@ def cmd_campaign_init(args):
     from .agents.campaign import Campaign
 
     overrides = json.loads(Path(args.config).read_text(encoding="utf-8")) if args.config else {}
+    dates = ("model_snapshot", "knowledge_cutoff", "snapshot_release", "model_source")
+    if args.model and args.model != overrides.get("model"):
+        for key in dates:
+            overrides.pop(key, None)
+    elif args.model_snapshot and args.model_snapshot != overrides.get("model_snapshot"):
+        for key in dates[1:]:
+            overrides.pop(key, None)
     flags = dict(condition=args.condition, model=args.model, reasoning_effort=args.effort,
+                 **{key: getattr(args, key) for key in dates},
                  box=args.box, task=args.task, horizon_flops=args.horizon_flops,
                  smoke_fracs=list(_fracs(args.smoke_fracs)) if args.smoke_fracs else None,
                  max_turns=args.max_turns, parallel_jobs=args.parallel_jobs, **_hardware(args),
@@ -315,7 +324,8 @@ def cmd_campaign_run(args):
     from .agents.campaign import Campaign
 
     with Campaign(args.name) as camp:
-        camp.run(args.waves, _llm(camp.config["model"], camp.config.get("reasoning_effort")))
+        target = camp.config.get("model_snapshot") or camp.config["model"]
+        camp.run(args.waves, _llm(target, camp.config.get("reasoning_effort")))
 
 
 def cmd_campaign_status(args):
@@ -323,7 +333,8 @@ def cmd_campaign_status(args):
 
     with Campaign(args.name) as camp:
         cfg = camp.config
-        print(f"campaign {args.name}: condition {cfg['condition']}, model {cfg['model']}, "
+        print(f"campaign {args.name}: condition {cfg['condition']}, model {cfg.get('model_snapshot') or cfg['model']}, "
+              f"cutoff {cfg.get('knowledge_cutoff') or 'unknown'}, "
               f"next wave {camp._meta_get('next_wave')}")
         ctl = camp._meta_get("control_experiment_id")
         if ctl:
@@ -342,6 +353,19 @@ def cmd_campaign_status(args):
             print(f"incumbent: {camp.incumbent()}")
         for row in camp.archive.ledger_summary():
             print(f"  ledger {row['ledger']:<14}{row['unit']:<20}{row['total']:>16,.6g}")
+
+
+def cmd_campaign_prompt(args):
+    from .agents.campaign import Campaign
+
+    with Campaign(args.name) as camp:
+        request = camp.primary_request()
+        if args.json:
+            print(json.dumps(request, indent=2))
+            return
+        for message in request["messages"]:
+            print(f"--- {message['role']}\n{message['content']}\n")
+        print("--- tools\n" + json.dumps(request["tools"], indent=2))
 
 
 def cmd_campaign_job(args):
@@ -565,15 +589,20 @@ def main(argv=None):
     csub = s.add_subparsers(dest="campaign_command", required=True)
     c = csub.add_parser("init", help="create a campaign (own archive, seeded with the baseline)")
     c.add_argument("name")
-    c.add_argument("--condition", choices=["dag", "flat"])
+    c.add_argument("--condition", choices=[*CONDITIONS, "dag", "flat"],
+                   help="default formalized. The three primary conditions always use independent jobs.")
     c.add_argument("--config", help="JSON campaign settings. Explicit CLI flags take precedence.")
     c.add_argument("--evaluation-mode", choices=["smoke", "engineering"],
                    help="engineering runs independent CPU checks without scientific training")
     c.add_argument("--independent", action="store_true", default=None,
                    help="all four jobs challenge the seed with no history from previous jobs")
     c.add_argument("--model")
+    c.add_argument("--model-snapshot", help="pin the API request to this model version")
+    c.add_argument("--knowledge-cutoff", help="documented model cutoff (YYYY-MM-DD)")
+    c.add_argument("--snapshot-release", help="release of the pinned model (YYYY-MM-DD)")
+    c.add_argument("--model-source", help="documentation URL supporting model dates")
     c.add_argument("--effort", help="reasoning effort for reasoning models")
-    c.add_argument("--box")
+    c.add_argument("--box", help="literature dossier for dag or flat only (implies dag if no condition)")
     c.add_argument("--task")
     c.add_argument("--horizon-flops", type=float)
     c.add_argument("--smoke-fracs", help="comma-separated fractions of the horizon")
@@ -581,6 +610,10 @@ def main(argv=None):
     add_hardware_args(c)
     c.add_argument("--parallel-jobs", type=int, help="jobs of a wave run concurrently (default 1)")
     c.set_defaults(func=cmd_campaign_init)
+    c = csub.add_parser("prompt", help="inspect a primary worker's first request offline")
+    c.add_argument("name")
+    c.add_argument("--json", action="store_true", help="emit messages and tools as JSON")
+    c.set_defaults(func=cmd_campaign_prompt)
     c = csub.add_parser("run", help="run waves (resumes where it stopped)")
     c.add_argument("name")
     c.add_argument("--waves", type=int, default=1)
@@ -602,7 +635,7 @@ def main(argv=None):
     c.add_argument("--wave", type=int, help="default is the last finished wave")
     c.set_defaults(func=cmd_campaign_review)
 
-    s = sub.add_parser("study", help="Stage B: compare matched DAG/flat campaign pairs")
+    s = sub.add_parser("study", help="compare primary conditions or matched DAG/flat pairs")
     ssub = s.add_subparsers(dest="study_command", required=True)
     c = ssub.add_parser("compare", help="matched-pair comparison plus a blinded case pack")
     c.add_argument("study")

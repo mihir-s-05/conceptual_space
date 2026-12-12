@@ -1,0 +1,58 @@
+"""The primary experiment uses a small register separate from the research dossier."""
+
+import json
+from datetime import date
+
+from ..hashing import canonical_json, sha256_bytes
+from ..paths import BOX_DIR
+
+CONDITIONS = ("ordinary", "transform", "formalized")
+TRANSFORM_INSTRUCTION = "Identify a defining assumption of the starting model and replace it in your implementation."
+RULES = BOX_DIR / "decoder_rules_v1.json"
+DEFAULT_MODEL = "gpt-5.4-mini"
+DEFAULT_SNAPSHOT = "gpt-5.4-mini-2026-03-17"
+
+
+def configure_model(cfg):
+    """Resolve the request once. Never apply one model's dates to an unknown model."""
+    if cfg["model"] in (DEFAULT_MODEL, DEFAULT_SNAPSHOT):
+        known = dict(model_snapshot=DEFAULT_SNAPSHOT, knowledge_cutoff="2025-08-31",
+                     snapshot_release="2026-03-17",
+                     model_source="https://developers.openai.com/api/docs/models/gpt-5.4-mini")
+        for key, value in known.items():
+            if cfg[key] is not None and cfg[key] != value:
+                raise ValueError(f"{key} conflicts with the documented {DEFAULT_SNAPSHOT} settings")
+            cfg[key] = value
+    for key in ("model", "model_snapshot", "model_source"):
+        value = cfg[key]
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f"expected a nonempty string for {key}")
+    for key in ("knowledge_cutoff", "snapshot_release"):
+        value = cfg[key]
+        if value is not None:
+            try:
+                if date.fromisoformat(value).isoformat() != value:
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise ValueError(f"{key} must be a valid YYYY-MM-DD date") from None
+    if cfg["snapshot_release"] and not cfg["model_snapshot"]:
+        raise ValueError("snapshot_release requires a model_snapshot")
+    if cfg["knowledge_cutoff"] and cfg["snapshot_release"] and cfg["knowledge_cutoff"] > cfg["snapshot_release"]:
+        raise ValueError("knowledge_cutoff cannot follow snapshot_release")
+
+
+def configure_primary(cfg):
+    """The task contract and seed files are common. Only C receives the middle level."""
+    if cfg["box"] is not None:
+        raise ValueError("a literature box can only be supplied to dag or flat campaigns")
+    cfg["independent"] = True
+    cfg["box_hash"] = None
+    if cfg["condition"] != "ordinary":
+        cfg["transform_instruction"] = TRANSFORM_INSTRUCTION
+    if cfg["condition"] != "formalized":
+        return None
+    rules = json.loads(RULES.read_text(encoding="utf-8"))
+    cfg["rules_hash"] = sha256_bytes(canonical_json(rules))
+    cfg["rules_file"] = RULES.name
+    return "Revisable construction rules of the starting decoder\n" + "\n".join(
+        f"- {statement}" for statement in rules.values())
