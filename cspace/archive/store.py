@@ -86,8 +86,17 @@ class Archive:
         if not path.exists():
             path.parent.mkdir(exist_ok=True)
             tmp = path.with_name(path.name + f".{uuid.uuid4().hex[:6]}.tmp")
-            tmp.write_bytes(data)
-            os.replace(tmp, path)
+            try:
+                tmp.write_bytes(data)
+                try:
+                    os.replace(tmp, path)
+                except PermissionError:
+                    # On Windows a concurrent worker can publish and open this
+                    # same object before we can replace it. Verify the winner.
+                    if not path.is_file() or self.get_bytes(h) != data:
+                        raise
+            finally:
+                tmp.unlink(missing_ok=True)
         return h
 
     def get_bytes(self, h: str) -> bytes:

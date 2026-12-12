@@ -143,6 +143,25 @@ def test_schedule_and_budget_validation():
         Budget(horizon_flops=1e9, checkpoint_fracs=(0.5, 0.25))
 
 
+def test_archive_concurrent_publication(tmp_path, monkeypatch):
+    def publish_first(src, dst):
+        dst.write_bytes(src.read_bytes())
+        raise PermissionError("another worker holds the published file open")
+
+    with Archive(tmp_path / "archive") as archive:
+        monkeypatch.setattr(os, "replace", publish_first)
+        h = archive.put_bytes(b"shared schema")
+        assert archive.get_bytes(h) == b"shared schema"
+        assert not list(archive.objects.rglob("*.tmp"))
+
+        def denied(src, dst):
+            raise PermissionError("read-only")
+        monkeypatch.setattr(os, "replace", denied)
+        with pytest.raises(PermissionError, match="read-only"):
+            archive.put_bytes(b"another object")
+        assert not list(archive.objects.rglob("*.tmp"))
+
+
 def test_archive_roundtrip(tmp_path, tiny_baseline, tiny_task):
     with Archive(tmp_path / "archive") as archive:
         seed, created = archive.add_candidate(tiny_baseline, action_mode="seed")
