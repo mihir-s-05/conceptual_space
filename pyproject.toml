@@ -1,10 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "cspace"
 version = "0.1.0"
 description = "Research harness for transformational-creativity experiments on small causal language models"
 requires-python = ">=3.11"
 dependencies = [
-    "torch>=2.3",
+    "torch>=2.5",
     "numpy",
     "datasets",
     "pandas",
@@ -15,6 +19,27 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+
+[tool.uv]
+# The lock targets CPU verification. Lab machines install their CUDA build separately.
+constraint-dependencies = ["torch==2.5.1"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[tool.setuptools]
+packages = ["cspace", "cspace.agents", "cspace.archive", "cspace.data", "cspace.evaluator", "cspace.boxes"]
+package-dir = {"cspace.boxes" = "boxes"}
+
+[tool.setuptools.package-data]
+cspace = ["schemas/*.json", "seeds/*/*.py", "seeds/*/*.json", "seeds/*/*.md",
+          "seeds/controls/*/*.py", "seeds/controls/*/*.json", "seeds/controls/*/*.md"]
+"cspace.boxes" = ["lm_state_compute_v*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

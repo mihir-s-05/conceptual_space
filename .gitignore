@@ -2,11 +2,16 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.tmp
+*.pt
 
 # Generated data and experiment state (large / machine-specific)
-data/
-archive/
-runs/
+/data/
+/archive/
+/runs/
+/.venv/
+/build/
+/dist/
+*.egg-info/
 
 # Secrets
 .env
