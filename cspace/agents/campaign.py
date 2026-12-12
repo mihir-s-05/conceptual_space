@@ -21,13 +21,13 @@ from pathlib import Path
 
 from ..archive import Archive
 from ..hashing import canonical_json, sha256_bytes
-from ..paths import ARCHIVE_DIR, ROOT, SEEDS_DIR
+from ..paths import ARCHIVE_DIR, BOX_DIR, SEEDS_DIR
 from ..results import by_frac, first_line
 from ..task import load_task
 from .space_ops import render_flat, space_id
 
 CAMPAIGNS_DIR = ARCHIVE_DIR / "campaigns"
-DEFAULT_BOX = ROOT / "boxes" / "lm_state_compute_v0.json"
+DEFAULT_BOX = BOX_DIR / "lm_state_compute_v1.json"
 
 DEFAULT_CONFIG = dict(
     condition="dag",                 # "dag" or "flat"
