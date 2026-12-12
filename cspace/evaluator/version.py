@@ -8,7 +8,7 @@ evaluations refuse to run if the evaluator source differs from the lock.
 import json
 import time
 
-from ..hashing import sha256_bytes, sha256_file
+from ..hashing import sha256_bytes
 from ..paths import ARCHIVE_DIR, PACKAGE_DIR
 
 LOCK_PATH = ARCHIVE_DIR / "evaluator_lock.json"
@@ -25,7 +25,8 @@ def evaluator_files():
 
 
 def file_hashes() -> dict:
-    return {p.relative_to(PACKAGE_DIR).as_posix(): sha256_file(p) for p in evaluator_files()}
+    return {p.relative_to(PACKAGE_DIR).as_posix(): sha256_bytes(p.read_bytes().replace(b"\r\n", b"\n"))
+            for p in evaluator_files()}
 
 
 def evaluator_version() -> str:

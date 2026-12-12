@@ -238,7 +238,8 @@ def attention_context(name):
 
 
 def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
-                    time_limit_s=None, remeasure_every=200, log=print, pacer=None, cuda_graph=True) -> dict:
+                    time_limit_s=None, remeasure_every=200, log=print, pacer=None, cuda_graph=True,
+                    restart=None, save_every=200) -> dict:
     device = torch.device(device)
     pacer = pacer or Pacer(device, log=log)
     ctx = autocast_for(device)
@@ -279,6 +280,20 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
     status, next_ck = "ok", 0
     loss_sum, loss_n = torch.zeros((), device=device), 0
     eval_seconds = 0.0
+    previous_train_seconds = previous_eval_seconds = 0.0
+    if restart:
+        restart.identity.update(attention=attention_backend, graphed=graphed is not None)
+        if restart.resume:
+            saved = restart.restore(model, opt, data_rng, device)
+            step, cum_flops = saved["step"], saved["cum_flops"]
+            tokens = step * B * T
+            flops_history = saved["flops_history"]
+            flops_per_step = flops_history[-1][1]
+            checkpoints, loss_trace = saved["checkpoints"], saved["loss_trace"]
+            next_ck = len(checkpoints)
+            loss_sum, loss_n = saved["loss_sum"].to(device), saved["loss_n"]
+            previous_train_seconds, previous_eval_seconds = saved["train_seconds"], saved["eval_seconds"]
+            log(f"  resuming at step {step}")
     _sync(device)
     t0 = time.perf_counter()
 
@@ -319,7 +334,7 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
 
         while next_ck < len(targets) and (cum_flops >= targets[next_ck] * (1 - 1e-9) or step >= horizon_steps):
             _sync(device)
-            train_seconds = time.perf_counter() - t0 - eval_seconds - pacer.paused_seconds
+            train_seconds = previous_train_seconds + time.perf_counter() - t0 - eval_seconds - pacer.paused_seconds
             e0 = time.perf_counter()
             dev_loss, n_eval = eval_loss(model, dev, B, budget.eval_tokens, device, ctx, attention_ctx)
             eval_seconds += time.perf_counter() - e0
@@ -330,7 +345,13 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
                 f"{cum_flops:.3g} FLOPs, dev loss {dev_loss:.4f}, {train_seconds:.0f}s")
             next_ck += 1
 
-        if time_limit_s is not None and time.perf_counter() - t0 > time_limit_s and next_ck < len(targets):
+        timed_out = time_limit_s is not None and time.perf_counter() - t0 > time_limit_s and next_ck < len(targets)
+        if restart and (timed_out or step % save_every == 0 or (checkpoints and checkpoints[-1]["step"] == step)):
+            restart.save(model, opt, data_rng, device, step=step, cum_flops=cum_flops, flops_history=flops_history,
+                         loss_sum=loss_sum, loss_n=loss_n, checkpoints=checkpoints, loss_trace=loss_trace,
+                         train_seconds=previous_train_seconds + time.perf_counter() - t0 - eval_seconds - pacer.paused_seconds,
+                         eval_seconds=previous_eval_seconds + eval_seconds)
+        if timed_out:
             status = "timeout"
             break
 
@@ -338,8 +359,9 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
     elapsed = time.perf_counter() - t0
     costs = dict(
         train_flops=cum_flops,
-        train_seconds=elapsed - eval_seconds - pacer.paused_seconds,
-        eval_seconds=eval_seconds,
+        train_seconds=previous_train_seconds + elapsed - eval_seconds - pacer.paused_seconds,
+        eval_seconds=previous_eval_seconds + eval_seconds,
+        resumed_from_step=saved["step"] if restart and restart.resume else 0,
         pacing=pacer.report(),
         tokens_processed=tokens,
         steps=step,

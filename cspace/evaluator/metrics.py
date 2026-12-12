@@ -6,6 +6,8 @@ with registered FLOP formulas (matmuls, attention, convolutions) are counted;
 elementwise work is ignored, as in standard 6ND-style accounting.
 """
 
+from contextlib import nullcontext
+
 import torch
 import torch.nn as nn
 from torch.utils.flop_counter import FlopCounterMode
@@ -46,6 +48,31 @@ def measure_step_flops(model, x, y, autocast_ctx) -> int:
             total, _ = forward_loss(model, x, y)
         torch.autograd.grad(total, params, allow_unused=True)
     return int(counter.get_total_flops())
+
+
+def engineering_profile(model, vocab_size, length):
+    """Trace a synthetic step. Repeated module calls need not imply token-level skipping."""
+    seq = torch.randint(vocab_size, (1, length + 1))
+    calls = {}
+    handles = []
+
+    def trace(name):
+        def record(module, inputs):
+            row = calls.setdefault(name, {"type": type(module).__name__, "calls": 0, "input_shapes": []})
+            row["calls"] += 1
+            shapes = [list(x.shape) for x in inputs if isinstance(x, torch.Tensor)]
+            if shapes not in row["input_shapes"] and len(row["input_shapes"]) < 4:
+                row["input_shapes"].append(shapes)
+        return record
+
+    try:
+        for name, module in model.named_modules():
+            handles.append(module.register_forward_pre_hook(trace(name or "<root>")))
+        flops = measure_step_flops(model.train(), seq[:, :-1], seq[:, 1:], nullcontext)
+    finally:
+        for handle in handles:
+            handle.remove()
+    return dict(batch=1, length=length, step_flops=flops, modules=calls)
 
 
 @torch.no_grad()

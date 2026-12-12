@@ -56,6 +56,7 @@ def build_request(bundle_dir, task_dir, settings: dict, budget: dict, seeds: dic
     temp_limit_c, eval_time_limit_s, max_params)."""
     return dict(bundle_dir=str(bundle_dir), task_dir=str(task_dir), split=split, allow_sealed=allow_sealed,
                 budget=budget, seeds=seeds, device=settings.get("device", "auto"),
+                engineering_only=settings.get("evaluation_mode") == "engineering",
                 time_limit_s=settings["eval_time_limit_s"], max_params=int(settings["max_params"]),
                 throttle=settings.get("throttle", 0.0), temp_limit_c=settings.get("temp_limit_c"))
 
@@ -186,6 +187,8 @@ def find_task(task_root, task_hash: str) -> Path:
 
 
 def unpack_request(packed: dict, task_root, workdir) -> dict:
+    if packed["request"].get("state_path") or packed["request"].get("resume"):
+        raise ValueError("restart checkpoints are local only")
     if packed.get("pack_version") != PACK_VERSION:
         raise ValueError(f"unsupported pack version {packed.get('pack_version')}")
     bundle = Path(workdir) / "bundle"

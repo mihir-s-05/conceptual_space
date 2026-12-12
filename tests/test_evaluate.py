@@ -12,6 +12,19 @@ from conftest import write_bundle
 BUDGET = dict(horizon_flops=4e9, checkpoint_fracs=[0.25, 1.0], eval_tokens=4096)
 
 
+def test_task_identity_and_integrity(tiny_task):
+    from cspace.task import load_task
+
+    task = load_task(tiny_task)
+    digest = task.task_hash
+    task.spec["prepared_at"] = "a different time"
+    assert task.task_hash == digest and not task.verify()
+    task.split_path("train").write_bytes(b"changed")
+    assert task.verify() == ["train"]
+    task.spec["batch_size"] += 1
+    assert task.task_hash != digest
+
+
 def _eval(bundle, task, **kw):
     kw.setdefault("budget", BUDGET)
     return evaluate_bundle(bundle, task, device="cpu", enforce_lock=False, log=lambda m: None, **kw)
@@ -27,6 +40,24 @@ def test_training_learns_and_records(tiny_baseline, tiny_task):
     assert r["costs"]["train_flops"] == cks[-1]["flops"]
     assert r["final"]["split"] == "dev" and r["final"]["loss"] == cks[-1]["dev_loss"]
     assert r["params"]["total"] > r["params"]["nonembedding"] > 0
+
+
+def test_local_restart_matches_continuous_run(tiny_baseline, tiny_task, tmp_path):
+    state = tmp_path / "restart.pt"
+    opts = dict(state_path=state, save_every=7)
+    interrupted = _eval(tiny_baseline, tiny_task, **opts, time_limit_s=0)
+    assert interrupted["status"] == "timeout" and state.exists(), interrupted["error"]
+    wrong = _eval(tiny_baseline, tiny_task, **opts, resume=True, seeds={"data": 44})
+    assert wrong["status"] == "error" and "different experiment" in wrong["error"]
+    resumed = _eval(tiny_baseline, tiny_task, **opts, resume=True)
+    assert resumed["status"] == "ok", resumed["error"]
+    assert resumed["costs"]["resumed_from_step"] == 1
+    full = _eval(tiny_baseline, tiny_task)
+    assert resumed["loss_trace"] == full["loss_trace"]
+    for key in ("train_flops", "tokens_processed", "steps"):
+        assert resumed["costs"][key] == full["costs"][key]
+    assert [c["dev_loss"] for c in full["checkpoints"]] == [c["dev_loss"] for c in resumed["checkpoints"]]
+    assert _eval(tiny_baseline, tiny_task, **opts)["status"] == "error"
 
 
 def test_smoke_run_is_prefix_of_full_run(tiny_baseline, tiny_task):

@@ -6,6 +6,7 @@ is sealed unless allow_sealed=True (never passed by agent-facing tooling).
 
 Status values:
   ok        trained to the final checkpoint
+  checked   passed CPU engineering checks only, without a scientific training run
   invalid   candidate violates the contract (lint, bad train_config, failed checks)
   diverged  non-finite training loss
   timeout   time limit reached before the final checkpoint
@@ -31,7 +32,7 @@ from .candidate import CandidateError, load_candidate_module
 from .checks import run_checks
 from .determinism import configure
 from .lint import lint_file
-from .metrics import count_params
+from .metrics import count_params, engineering_profile
 from .pacing import Pacer
 from .probes import run_probes
 from .train import Budget, attention_context, autocast_for, eval_loss, resolve_recipe, train_candidate
@@ -49,11 +50,12 @@ def resolve_device(device="auto"):
 
 def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, device="auto",
                     allow_sealed=False, time_limit_s=None, max_params=DEFAULT_MAX_PARAMS,
-                    enforce_lock=True, throttle=0.0, temp_limit_c=None, probes=True, log=print) -> dict:
+                    enforce_lock=True, throttle=0.0, temp_limit_c=None, probes=True, log=print,
+                    engineering_only=False, state_path=None, resume=False, save_every=200) -> dict:
     configure(deterministic=True)
     bundle_dir = Path(bundle_dir)
     seeds = {"init": 0, "data": 0, **(seeds or {})}
-    dev = resolve_device(device)
+    dev = resolve_device("cpu" if engineering_only else device)
     result = dict(
         bundle_hash=None, files=None, split=split, budget=None, seeds=seeds,
         evaluator_version=evaluator_version(), task_hash=None,
@@ -74,7 +76,7 @@ def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, 
 
         if split not in ("dev", "confirm"):
             raise ValueError(f"split must be 'dev' or 'confirm', not {split!r}")
-        if split == "confirm" and not allow_sealed:
+        if split == "confirm" and (not allow_sealed or engineering_only):
             result.update(status="refused", error="the confirm split is sealed")
             return result
 
@@ -110,10 +112,25 @@ def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, 
         model = module.build_model(task.vocab_size, task.context_length)
         result["params"] = count_params(model)
         log(f"  params: {result['params']['total']:,} total, {result['params']['nonembedding']:,} non-embedding")
+        if engineering_only:
+            # Profile one synthetic sequence. No corpus batches, schedule or dev observations.
+            result["profile"] = engineering_profile(model, task.vocab_size, task.context_length)
+            result.update(status="checked", budget=None)
+            return result
 
+        restart = None
+        if state_path or resume:
+            from .checkpoint import Restart
+
+            if not state_path or split != "dev" or save_every < 1:
+                raise ValueError("restart requires a dev run, state_path and a positive save_every")
+            identity = {k: result[k] for k in ("bundle_hash", "task_hash", "seeds", "recipe", "budget",
+                                                "device", "evaluator_version")}
+            identity.update(torch=str(torch.__version__), cuda=torch.version.cuda)
+            restart = Restart(state_path, identity, resume)
         pacer = Pacer(dev, throttle=throttle, temp_limit_c=temp_limit_c, log=log)
         trained = train_candidate(model, task, recipe, budget, seeds, dev, time_limit_s=time_limit_s, log=log,
-                                  pacer=pacer)
+                                  pacer=pacer, restart=restart, save_every=save_every)
         result.update(status=trained["status"], checkpoints=trained["checkpoints"],
                       loss_trace=trained["loss_trace"], costs=trained["costs"],
                       attention_backend=trained["attention_backend"])
