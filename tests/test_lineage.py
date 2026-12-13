@@ -13,6 +13,7 @@ from test_evolution import (  # noqa: F401
 from cspace.agents import evolution, lineage
 from cspace.agents.campaign import Campaign
 from cspace.agents.llm import ScriptedLLM
+from experiments import lineage_review as review
 
 ANALYSIS = ("record_analysis", {"items": [f"observation {i}" for i in range(7)]})
 RECORD = {k: k for k in lineage.RECORD["required"]}
@@ -94,3 +95,47 @@ def test_evolving_analysis(tmp_path, tiny_task):
                         assert plan["role"] == "independent" and not job["retrievals"]
     with pytest.raises(ValueError, match="Only generations"):
         lineage.run(dest, None, through=7)
+    with pytest.raises(ValueError, match="finish"):
+        review.blind(dest)
+    lineage.run(dest, lambda *a, **kw: ScriptedLLM(research))
+    assert review.blind(dest) == {"completed": 84}
+    key = review.load(dest / "key.json")
+    ratings = dest / "blind.tsv"
+    ratings.write_text(
+        "case\tstate\tfamily\tevidence\n"
+        + "".join(f"{case}\t\tidentity\tNo new structures\n" for case in key)
+    )
+    assert review.report(dest, ratings).is_file()
+    rows = review.load(dest / "trajectories.json")
+    for case, row in rows.items():
+        assert len(row["chain"]) == row["wave"] - 1
+        assert row["parent_distance"] == 0
+        assert "role" not in review.load(dest / "blind" / f"{case}.json")
+        if row["arm"] == "restart":
+            assert all(key[i]["wave"] == 1 for i in row["prior_states"])
+        if row["wave"] == 6:
+            assert {row["role"], *[key[i]["role"] for i in row["chain"][1:]]} == set(lineage.ROLES)
+
+
+def test_resource_recovery_and_return_to_prior_state():
+    key = {}
+    ratings = {}
+    for wave, (label, params, flops) in enumerate([("tied", 10, 20), ("", 12, 18), ("tied", 9, 17)], 1):
+        key[str(wave)] = {
+            "arm": "origin" if wave == 1 else "evolve",
+            "group": "g",
+            "branch": "sharing1",
+            "wave": wave,
+            "candidate": wave,
+            "parent": wave - 1,
+            "source_hash": wave,
+            "parent_hash": wave - 1,
+            "resources": {"parameters": params, "step_flops": flops, "batch": 1, "length": 8},
+        }
+        ratings[str(wave)] = ({"sharing": label} if label else {}, "reuse", "example")
+    rows = review.analyze(key, ratings)
+    assert rows["2"]["restored"] == ["sharing"]
+    assert rows["3"]["reappeared"] == ["sharing"]
+    assert rows["3"]["resource_recoveries"] == {"parameters": ["2"], "step_flops": []}
+    assert rows["2"]["frontier_at_wave"] and rows["3"]["frontier_at_wave"]
+    assert rows["3"]["archive_distance"] == 0

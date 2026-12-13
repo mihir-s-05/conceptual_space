@@ -24,6 +24,11 @@ changed a rule on every parent. Most changes restored a rule from the seed.
 
 ## Optional shared campaigns
 
+The [five-generation study](docs/lineage.md) adds a private first reading of
+the parent, followed by comparison with the inherited register and research
+history. See [status and blind review](docs/lineage-review.md) for the
+12 evolving branches and their independent restarts.
+
 ![Pipeline: agents question an assumption from the box, smoke-test the changed model, and add it to an archive that grows into a tree of models; each wave branches from that tree, and the archive feeds Stages A and B](docs/pipeline.svg)
 
 The `group` condition starts with the same seven rules as C. Each wave consists of
