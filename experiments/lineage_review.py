@@ -329,6 +329,64 @@ def analyze(key, ratings):
     return key
 
 
+def write_readings(dest, key):
+    """One row per new job. Keep agent statements separate from the code rating."""
+    with (dest / "readings.tsv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t", lineterminator="\n")
+        writer.writerow(
+            [
+                "case",
+                "branch",
+                "arm",
+                "wave",
+                "role",
+                "status",
+                "parent_case",
+                *(f"reading_{n}" for n in range(1, 8)),
+                "comparison",
+                "assumption",
+                "root_action",
+                "proposed_change",
+                "reviewer_evidence",
+                "new_question",
+                "follow_up",
+                "tradeoff",
+                "memory_estimate",
+                "child_register",
+            ]
+        )
+        for case, r in sorted(
+            key.items(), key=lambda p: (p[1]["branch"], p[1]["arm"], p[1]["wave"])
+        ):
+            if r["arm"] == "origin":
+                continue
+            analysis, sketch = r["analysis"] or {}, r["sketch"] or {}
+            proposal, record = r["proposal"] or {}, r["research_record"] or {}
+            cells = [
+                case,
+                r["branch"],
+                r["arm"],
+                r["wave"],
+                r["role"],
+                r["status"],
+                r["parent_case"],
+                *(analysis.get("items") or [""] * 7),
+                sketch.get("comparison"),
+                sketch.get("assumption"),
+                proposal.get("root_action"),
+                proposal.get("change"),
+                r["evidence"],
+                record.get("new_question"),
+                record.get("follow_up"),
+                record.get("tradeoff"),
+                record.get("memory_estimate"),
+                r["child_register"],
+            ]
+            writer.writerow(
+                " ".join(str(v).split()) if v is not None else "" for v in cells
+            )
+
+
 def report(dest, path):
     key = load(dest / "key.json")
     for case, row in key.items():
@@ -336,6 +394,7 @@ def report(dest, path):
             raise ValueError("Source pair changed")
     analyze(key, read_states(path, key))
     write_json(dest / "trajectories.json", key)
+    write_readings(dest, key)
     fields = [
         "case",
         "branch",

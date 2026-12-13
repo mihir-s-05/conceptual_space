@@ -1,6 +1,6 @@
 # Reading the evolution study
 
-See the [frozen design](lineage.md). All commands below work offline in the project environment. While the study runs, use the status command. It only reads aggregate counts from the archives. The old generation-one jobs are excluded from the 72 new jobs.
+See the [frozen design](lineage.md) and [completed study](lineage/results.md). All commands below work offline in the project environment. While the study runs, use the status command. It only reads aggregate counts from the archives. The old generation-one jobs are excluded from the 72 new jobs.
 
 ```sh
 python -m experiments.lineage_review deep-s-20261213 --status
@@ -27,6 +27,10 @@ case	state	family	evidence
 * A closer-to-seed state is a direction, with no implication about its desirability. A hybrid may remove part of a restriction even though the number of changed dimensions stays fixed. Read the evidence for that distinction. Code claims of new problems and prior work separately after unmasking.
 
 ## After unmasking
+
+Use the case ID to join [the 84 transitions](lineage/trajectories.tsv) with [the 72 new jobs' readings](lineage/readings.tsv). Read the case ID as text to keep leading zeros. Filter by branch and arm before sorting by wave. Each restart has wave 2 and its own G1 parent. It never enters an evolving branch's history. A blank state in the rating sheet means all axes have their conventional values.
+
+The readings export puts the seven initial observations first, followed by the worker's comparison with the inherited register, proposed change, the code reviewer's observation and the worker's next questions and revised register. The first observations were locked before any disclosure. Only the reviewer evidence column represents the masked code assessment. Other qualitative fields are agent reports. Whitespace is normalized for display. The local JSON retains the full text. Regenerating the report also writes readings.tsv next to the trajectories.
 
 The script writes trajectories.json with the full evidence and trajectories.tsv for analysis under the study archive. A chain lists accepted ancestors, skipping failed attempts. For each program count unequal categorical axis values compared to the seed, parent and branch origin. Archive distance uses the nearest of the seed and earlier generations, including all groups. This measures the repertoire across time regardless of actual exposure. Compare with recorded reads and transfers. Restarts are assessed against the initial repertoire only. Same-generation siblings are separate.
 

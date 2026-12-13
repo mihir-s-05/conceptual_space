@@ -26,8 +26,9 @@ changed a rule on every parent. Most changes restored a rule from the seed.
 
 The [five-generation study](docs/lineage.md) adds a private first reading of
 the parent, followed by comparison with the inherited register and research
-history. See [status and blind review](docs/lineage-review.md) for the
-12 evolving branches and their independent restarts.
+history. Read [what changed across the 12 branches](docs/lineage/results.md),
+[compare the mechanisms with prior work](docs/lineage/precedents.md) or
+[reproduce the analysis](docs/lineage-review.md).
 
 ![Pipeline: agents question an assumption from the box, smoke-test the changed model, and add it to an archive that grows into a tree of models; each wave branches from that tree, and the archive feeds Stages A and B](docs/pipeline.svg)
 

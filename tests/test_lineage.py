@@ -1,3 +1,4 @@
+import csv
 import json
 
 import pytest
@@ -106,6 +107,17 @@ def test_evolving_analysis(tmp_path, tiny_task):
         + "".join(f"{case}\t\tidentity\tNo new structures\n" for case in key)
     )
     assert review.report(dest, ratings).is_file()
+    with (dest / "readings.tsv").open(encoding="utf-8", newline="") as f:
+        readings = list(csv.DictReader(f, delimiter="\t"))
+    assert len(readings) == 72
+    assert {r["case"] for r in readings} == {
+        i for i, r in key.items() if r["arm"] != "origin"
+    }
+    for r in readings:
+        assert r["reading_7"] == "observation 6"
+        assert r["comparison"] == "checked differences"
+        assert r["reviewer_evidence"] == "No new structures"
+        assert r["child_register"] == "child register"
     rows = review.load(dest / "trajectories.json")
     for case, row in rows.items():
         assert len(row["chain"]) == row["wave"] - 1
