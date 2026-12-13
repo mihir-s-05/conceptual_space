@@ -331,6 +331,19 @@ def cmd_campaign_init(args):
         print(json.dumps(camp.config, indent=2))
 
 
+def cmd_formalization(args):
+    from .agents import formalization, replay
+
+    dest = replay.folder(args.name)
+    if args.action == "init":
+        formalization.prepare(dest, args.source)
+    elif args.action == "run":
+        formalization.run(dest, _llm)
+    else:
+        formalization.verify(dest, before_run=True)
+    print(dest / "manifest.json")
+
+
 def cmd_questions(args):
     from .questions import export
     print(export(args.name, args.kind))
@@ -686,6 +699,15 @@ def main(argv=None):
     s.add_argument("--model", default=DEFAULT_MODEL)
     s.add_argument("--effort")
     s.set_defaults(func=cmd_llm_ping)
+
+    s = sub.add_parser("formalization", help="matched four-condition conceptual-space pilot")
+    actions = s.add_subparsers(dest="action", required=True)
+    for action in ("init", "verify", "run"):
+        c = actions.add_parser(action)
+        c.add_argument("name")
+        if action == "init":
+            c.add_argument("--source", required=True)
+        c.set_defaults(func=cmd_formalization)
 
     s = sub.add_parser("questions", help="export question and retrieval evidence offline")
     s.add_argument("name")

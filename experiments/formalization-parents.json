@@ -1,0 +1,157 @@
+{
+  "details": [
+    "The query and key projections use per-head root-mean-square normalization before rotary position encoding.",
+    "The rotary position encoding uses a frequency base of 10,000 for queries and keys.",
+    "The feed-forward transformation uses a SwiGLU gate with SiLU applied to one projected branch.",
+    "The final projection to vocabulary logits uses the same weight matrix as the input embedding lookup.",
+    "The residual stream uses root-mean-square normalization before the attention and feed-forward transformations.",
+    "The model dimension is 256, and attention projections use four heads with 64 channels each.",
+    "The training recipe uses a learning rate of 0.002, a warmup fraction of 0.05 and a weight decay of 0.1."
+  ],
+  "parents": {
+    "a83023f3cc7a3130e66aa4035bc0bf17f12e8df8791981d604b1ddb7d2b1f8b0": {
+      "parent": "depth1",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "After a mandatory prefix, each optional block independently routes each position using its current state, coupling query attention and feed-forward execution.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "Each active query can address every individual key and value in its causal prefix, including those of skipped positions.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "d113fded3ab0ca24d0ff48fcdae06912151b6c615f84ef636cbb42fc45739938": {
+      "parent": "depth2",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Each position executes five mandatory blocks and may independently take either, both or neither of two additional state-dependent refinements.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "Each position can address the keys and values of individual positions throughout its causal prefix.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "Full blocks use causal attention followed by a position-wise transformation. Each optional refinement is position-wise only."
+      ]
+    },
+    "47a04bc4daa5ecce32d6d9b9fa6e343382ab0a2c3c2c7cc0e17c44f9165e13bd": {
+      "parent": "depth3",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "After a mandatory prefix, each optional block independently routes each position using its current state, coupling query attention and feed-forward execution.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "Each active query can address every individual key and value in its causal prefix, including those of skipped positions.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "552a5ac8486a6c7999aaf070a064cf8977ea31715095828fd1037a6e7738c6ba": {
+      "parent": "depth4",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "After a mandatory prefix, each optional block independently routes each position using its current state, coupling query attention and feed-forward execution.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "Each active query can address every individual key and value in its causal prefix, including those of skipped positions.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "8128f54b87b911ad5c4a6f1501be0b2b90e465a14f5ccc6cfa8128eea695a0a1": {
+      "parent": "memory1",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "Every block exposes individual positions in the current and preceding segment and two learned summaries per older segment through a separate attention path.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "4e8de16985ace4f5cd416eac0729f8874ae82616ec2f34ac3d13825b1ab88c44": {
+      "parent": "memory2",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "In every block, a position addresses individual tokens in the current chunk and one mean summary per older chunk through separate attention paths.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "Each block mixes positions through causal attention followed by a feed-forward transformation whose gate also mixes neighboring positions causally."
+      ]
+    },
+    "49d22b92dfa5a20d95819094b38d23539e35b13064c8aa73b9e35373a289897b": {
+      "parent": "memory3",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "At every layer individual access spans the current and previous chunks. Older chunks compete as single mean summaries with recent tokens in one softmax.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "2622a0f23b231226381bff879682fe19207d3e32297e4f0f9f66bd6683cf843d": {
+      "parent": "memory4",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "Blocks at different depths own distinct sets of transformation parameters.",
+        "At every layer individual access is limited to the current chunk. Older chunks compete as single mean summaries in the same softmax.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "4f073cb6cab935911914d68164076e17977a2160bba495c34ad11a009f1eded9": {
+      "parent": "sharing1",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "The first and last transformations are distinct. The four middle visits reuse two attention and feed-forward transformations alternately with visit-specific pre-normalization.",
+        "Each position can address the keys and values of individual positions throughout its causal prefix.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "788f505bd6668536b4022ea02c263d363f332b89ca32dbc8e4ca2276cba6e3dc": {
+      "parent": "sharing2",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "The same three complete blocks, including their normalizations, execute in the same order twice.",
+        "Each position can address the keys and values of individual positions throughout its causal prefix.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "Within each visit causal attention and a position-wise feed-forward transformation read the same incoming state and their updates are added in parallel."
+      ]
+    },
+    "2f882ec9e8e455ff69ffc1e62c703cebff5697f384d6a483063a95f36327c459": {
+      "parent": "sharing3",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "The first and last transformations are distinct. The four middle visits reuse two attention and feed-forward transformations alternately with visit-specific pre-normalization.",
+        "Each position can address the keys and values of individual positions throughout its causal prefix.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    },
+    "5245db85d87ae4b913739e157718e1256555c072a437e4c0484e2f4d229fc5d5": {
+      "parent": "sharing4",
+      "rules": [
+        "Each input token has one corresponding internal sequence position throughout the network.",
+        "One persistent residual stream carries the state from one block to the next.",
+        "Every position executes the same predetermined number of block visits, independent of the input and intermediate states.",
+        "The same three complete blocks, including their normalizations, execute in the same order twice.",
+        "Each position can address the keys and values of individual positions throughout its causal prefix.",
+        "Within a given feed-forward module, every position executing it uses the same complete set of weights.",
+        "A full block mixes positions through causal attention followed by a separate position-wise transformation."
+      ]
+    }
+  }
+}

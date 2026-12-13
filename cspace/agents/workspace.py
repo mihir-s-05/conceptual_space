@@ -27,6 +27,9 @@ class Workspace:
         self.base = None
         if "model.py" in files:
             self.base = self.archive.get_bytes(files["model.py"]).decode("utf-8").replace("\r\n", "\n")
+            if worker.cfg.get("formalization_arm"):
+                from .formalization import clean_source
+                self.base = clean_source(self.base)
         self.base_recipe = (
             json.loads(self.archive.get_bytes(files["train_config.json"])) if "train_config.json" in files else {}
         )
@@ -50,6 +53,11 @@ class Workspace:
         hypothesis = {k: {**spec, "pattern": r"\S"} if spec["type"] == "string" else spec
                       for k, spec in fields["proposal"]["properties"].items()}
         hypothesis["change"]["description"] = "What you plan to change."
+        if self.w.cfg.get("formalization_arm"):
+            expose("record_analysis", "Freeze the seven initial observations requested in the instructions.",
+                   _args(["items"], items={"type": "array", "minItems": 7, "maxItems": 7,
+                                           "uniqueItems": True, "items": {**TEXT, "pattern": r"\S", "maxLength": 500}}),
+                   self.record_analysis)
         targets = ["main", "ablation"]
         if self.base is not None:
             targets.insert(0, self.base_name)
@@ -157,7 +165,17 @@ class Workspace:
             }
         )
 
+    def record_analysis(self, args):
+        if self.job.initial_analysis or self.job.proposal:
+            return "ERROR: initial analysis already locked."
+        self.job.initial_analysis = {"turn": self.w.turn, "items": args["items"]}
+        self.w.c.save_job(self.job)
+        return "Analysis locked. You can commit your hypothesis on a later turn."
+
     def commit(self, args):
+        if self.w.cfg.get("formalization_arm") and (
+                not self.job.initial_analysis or self.job.initial_analysis["turn"] >= self.w.turn):
+            return "ERROR: record_analysis must succeed on a previous turn."
         if self.job.proposal:
             return "ERROR: hypothesis already locked."
         if error := self.w._transfer_error(args):
@@ -286,7 +304,7 @@ class Workspace:
         if name in ("record_reflection", "inspect_results"):
             if self.w.phase != "reflect":
                 return "ERROR: submit_experiment first."
-        elif name != "inspect_model":
+        elif name not in ("inspect_model", "record_analysis"):
             if self.w.phase != "propose":
                 return "ERROR: experiment frozen. Inspect results or record_reflection."
             if name != "record_hypothesis" and not self.job.proposal:

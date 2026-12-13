@@ -117,6 +117,7 @@ class JobRecord:
     experiments: dict = field(default_factory=dict)  # candidate id -> experiment id
     proposal: dict | None = None
     sketch: dict | None = None
+    initial_analysis: dict | None = None
     messages: list = field(default_factory=list)
     proposal_at: str | None = None
     draft_checks: list = field(default_factory=list)
@@ -628,7 +629,8 @@ class Campaign:
             existing = self.jobs(wave)
             for job in existing:
                 if self.config.get("workflow") == "autonomous" and job["status"] == "planned" and (
-                        job["proposal"] or job.get("sketch") or (self.config.get("evolution_root") and job["started"])):
+                        job["proposal"] or job.get("sketch") or job.get("initial_analysis")
+                        or ((self.config.get("evolution_root") or self.config.get("formalization_arm")) and job["started"])):
                     reason = "after hypothesis commitment" if job["proposal"] else "during independent sketch or discussion"
                     job.update(status="agent_failure", error="interrupted " + reason)
                     self.save_job(JobRecord(**job))

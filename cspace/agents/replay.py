@@ -62,9 +62,14 @@ def _inputs(camp, sid):
     return snap, candidates, control, sorted(blobs)
 
 
-def _copy(src, dest, sid, arm, created):
+def _copy(src, dest, sid, arm, created, *, formalization=False):
     snap, candidates, control, blobs = _inputs(src, sid)
     cfg = dict(src.config, replay_wave=2, open_revision=arm == "open", created=created)
+    if formalization:
+        for key in ("evolution_root", "history_peers", "root_rule", "history_group_filter", "open_revision"):
+            cfg.pop(key, None)
+        cfg.update(formalization_arm=arm, independent=True, condition="transform",
+                   engineering_schedule="matched", source_group=src.config["evolution_root"])
     path = dest / arm / src.name
     path.mkdir(parents=True)
     (path / "campaign.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")

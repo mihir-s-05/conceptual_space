@@ -90,9 +90,13 @@ class Worker:
         self.job = JobRecord(plan=asdict(plan))
         self.board = None
         self.seed_only = self.cond in CONDITIONS
+        self.screen = self.cfg.get("formalization_arm")
         self.history = None
         if self.seed_only:
-            if not self.cfg.get("independent") or plan.research_parent_id != campaign.seed_id:
+            if self.screen:
+                from .formalization import validate_job
+                validate_job(campaign, plan)
+            elif not self.cfg.get("independent") or plan.research_parent_id != campaign.seed_id:
                 raise ValueError("Independent seed jobs require the seed as parent")
             self.base_space, self.base_register = None, None
             if self.cond == "formalized":
@@ -246,6 +250,9 @@ class Worker:
         pid = self.plan.research_parent_id
         if pid is None:
             return None
+        if self.screen:
+            from .formalization import parent_brief
+            return parent_brief(self)
         cand = self.c.archive.get_candidate(pid)
         if self.seed_only:
             files = cand["files"]
@@ -312,6 +319,9 @@ class Worker:
                                       assignment=evolution.assignment(self) if self.cfg.get("evolution_root") else None)
         if self.cfg.get("evolution_root"):
             system += "\n" + discussion.instructions(self.cfg["communication"])
+        if self.screen:
+            from .formalization import analysis_instruction
+            system += "\n" + analysis_instruction(self.screen)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": brief}]
         return messages, self.tool_specs()
 
@@ -333,10 +343,10 @@ class Worker:
         if reply.usage.get("compaction"):
             self._charge(reply.usage["compaction"])
         self._charge(reply.usage)
-        if self.cfg.get("evolution_root") or (self.workspace and any(
+        if self.screen or self.cfg.get("evolution_root") or (self.workspace and any(
                 call.name in ("record_hypothesis", "run_checks", "submit_experiment") for call in reply.tool_calls)):
             self.job.transcript = self.c.archive.put_bytes(json.dumps([*messages, reply.raw_message]).encode("utf-8"))
-            if self.cfg.get("evolution_root"):
+            if self.screen or self.cfg.get("evolution_root"):
                 self.c.save_job(self.job)
         return reply
 
