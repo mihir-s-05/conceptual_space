@@ -1,0 +1,85 @@
+case	state	family	evidence
+001	sharing=middle_out memory=alternating	periodic_attention	Even-indexed blocks use a local 128-token causal mask while odd blocks keep full prefix reads.
+002	memory=neighbor	split_pool	Each old group now supplies four eight-token means with log(8) weighting. Direct retrieval is still limited to recent blocks.
+003	memory=neighbor mixing=gate_lags	previous_block	The exact path includes the previous block. The summary mask now excludes that block.
+004	depth=ffn_post	dense_attention	Attention now runs for all positions. Only the FFN is selected using the updated state. The phase variable does not choose tokens.
+005	mixing=gate_lags	full_access	All layers use exact distant keys and values. Local and distant paths remain separately normalized and gated.
+006	sharing=middle_q	low_rank_qk	Two later visits add independent query deltas to shared attention projections.
+007	sharing=ffn_io memory=alternating	periodic_attention	Every other visit switches to a 64-token sliding causal window.
+008	memory=alternating	untie_ffn	Second-pass MLPs copy initial weights but no longer alias the first pass. Later corrections and local attention remain.
+009	memory=selective_hybrid	selective_expansion	The first query of each block selects an older block per head. Its exact tokens replace its summaries for the whole query block.
+010	sharing=attn_qkv	low_rank_v	The second visit gains its own value update in addition to its separate Q and K corrections.
+011	depth=ffn_post	post_attention_routing	A second router reads the attention-updated state to decide whether the feed-forward refinement runs.
+012	depth=width_post ffn=prefix	post_attention_routing	A new router uses post-attention features to select extra channels. Attention retains the earlier router.
+013	depth=width_post ffn=prefix	balance_surrogate	The load penalty uses hard active fraction in the forward pass with a soft straight-through gradient. The routed computation is unchanged.
+014	memory=neighbor	pool_count	Only the number of learned summaries per older segment increases from two to four.
+015	depth=interior_block	move_routing	The last dense layer moves to after both routed blocks, ensuring a mandatory final visit even for bypassed tokens.
+016	depth=interior_ffn_pre	dense_attention	All rows in both interior routed blocks now query the prefix. Only positive-score rows run the FFN.
+017	memory=neighbor	split_pool	For each distant group, two half-group means replace one group mean. The recent exact window is unchanged.
+018	depth=width_post ffn=two_optional	split_routing	Two independently trainable routers each select a different optional channel group, in addition to the common channels.
+019	sharing=two_ffn	untie_attention	Two repeated attention calls now use copied, separate modules. Only the two repeated MLPs remain tied.
+020	sharing=cycle mixing=parallel	parallel_cycle	Three blocks are used twice. Both sublayers read the same incoming state on each visit.
+021	memory=chunk mixing=gate_lags	chunk_gate_conv	The exact path ends at the chunk boundary. Older chunks supply means, and the MLP gate mixes two previous positions.
+022	memory=split_heads	learned_pool	The compressed heads learn content weights for each pair instead of a uniform mean. Direct old-token access stays on the other heads.
+023	sharing=ffn_io	low_rank_ffn_in	Later FFN visits gain an input-side delta before the SwiGLU split, alongside the output correction.
+024	sharing=attn	untie_ffn	Separate second-pass MLPs replace shared MLPs. All three attention modules and both sets of normalization parameters are reused.
+025	sharing=attn_branch mixing=parallel	untie_ffn	Second-pass parallel MLPs and their norms become independent while the attention branch stays tied.
+026	memory=split_heads	head_split	Half the heads now score all earlier tokens individually. Remaining heads read pairs of distant summaries.
+027	sharing=two_ffn_out	low_rank_ffn_out	Each repeated MLP gains an independently learned low-rank output correction on its later use.
+028	sharing=middle	middle_tie	Two pairs of middle visits point to the same attention and MLP modules while retaining their own norms.
+029	memory=periodic_neighbor	unify_softmax	In the two exact layers a single causal softmax replaces separate exact local and distant paths. The old gate contributes zero.
+030	depth=refinement	optional_refinement	Two positive-score MLP refinements can be skipped independently between mandatory full blocks.
+031	sharing=middle_qkv	low_rank_qkv	The later uses of the two middle attention modules apply separate low-rank corrections to the joint QKV projection.
+032	depth=width_pre ffn=prefix	common_channels	All rows now use a fixed slice of 256 hidden channels. The router selects only the remaining channels.
+033	memory=chunk	chunk_pool	Queries jointly weight exact current-group tokens and one pooled key and value per earlier group.
+034	sharing=cycle_two	untie_endpoint	The final visit becomes a separate block copied at initialization. The first two repeated pairs still share transformations.
+035	sharing=middle_out	low_rank_outputs	Each middle visit now has distinct low-rank output corrections for attention and MLP with shared base matrices.
+036	memory=periodic_neighbor	pool_position	Content keys are pooled before rotation at a common chunk midpoint. Direct accessibility is unchanged.
+037	memory=periodic_neighbor	split_pool	Each compressed region splits into two separately weighted halves using the existing pool queries. The exact path is unchanged.
+038	depth=width_post ffn=prefix	post_attention_routing	The same router now runs again on the attention-updated residual before selecting optional FFN channels.
+039	sharing=attn mixing=parallel	untie_ffn	Copied, independently trainable MLPs replace the second use of shared MLPs. Attention and normalization stay shared.
+040	depth=ffn_pre	dense_attention	Attention is evaluated for all rows with a soft gate. A positive pre-attention score still selects MLP rows.
+041	memory=periodic_chunk	periodic_attention	Layers three and six replace all distant four-token means with individual causal keys and values.
+042	depth=width_pre ffn=prefix	complement_gate	The always-on channel slice receives the complement of the extension gain. Selection boundaries stay fixed.
+043	sharing=cycle_norms	untie_norms	Separate pre-attention and pre-MLP normalization weights are indexed by visit. Both transformations remain tied.
+044	sharing=ffn	untie_attention	Shared attention disappears. Three MLP pairs now span the two halves of the stack instead of two middle pairs.
+045	memory=selective_hybrid	partition_pool	Each learned pool query is masked to its own subregion and receives its own positional anchor. Selective expansion remains.
+046	sharing=middle_out_qk memory=alternating	low_rank_qk	Later tied middle visits now add Q and K corrections before attention, in addition to the existing output corrections.
+047	depth=interior_block	route_attention	Optional refinements now also compute attention queries for selected rows using keys and values from all positions.
+048	memory=neighbor	previous_block	Exact tokens cover the current and previous chunks. Earlier chunks each supply a single mean with a log-size correction.
+049	memory=neighbor mixing=gate_lags	previous_block	The local path gains the full prior chunk. That chunk also stays in the gated historical summary path.
+050	sharing=ffn_out	low_rank_ffn_out	Each shared MLP receives a low-rank transformation of its hidden state at its second output projection.
+051	memory=neighbor	learned_pool	Old chunk means become two learned query-weighted summaries, with a multiplicity correction per slot.
+052	depth=ffn_pre	dense_attention	Skipped positions now receive a gated attention update before the selected rows enter the FFN.
+053	sharing=middle_out_qk_in_gain memory=alternating	hidden_gain	Two later middle visits apply private channel gains before the shared output projection in addition to their adapters.
+054	depth=width_post ffn=prefix mixing=attention_lags	attention_lags	A learned sum of three preceding normalized positions feeds attention before projection. This opens a direct cross-position path.
+055	depth=block	route_block	The last two visits compute query and FFN updates only on selected rows while supplying K and V from every row.
+056	memory=periodic_neighbor	periodic_attention	Two layers use exact keys and values even on the distant branch. Local and distant normalizations remain separate.
+057	memory=periodic_neighbor mixing=gate_lags	query_gate	The historical path gain now depends on the query vector as well as the head bias. The support of the two paths is unchanged.
+058	depth=block	route_block	The final four visits pack selected query rows and restrict FFNs to them, with an auxiliary balancing term.
+059	memory=periodic_neighbor mixing=gate_lags	periodic_attention	Every third layer reads distant tokens individually instead of four-token means through the historical branch.
+060	memory=periodic_neighbor	periodic_attention	Two visits switch from learned segment summaries and local attention to full causal access.
+061	depth=ffn_pre	dense_attention	All rows receive soft-gated dense attention in routed blocks. The original hard selection mask still controls MLP work.
+062	depth=refinement mixing=successor_copy	successor_copy	A causal head matches earlier positions and adds weighted mass to logits of their observed successor IDs. Position zero is suppressed.
+063	sharing=middle_out_qk_in memory=alternating	low_rank_ffn_in	Two later uses of shared MLPs add distinct low-rank deltas to the input projection in addition to the existing output corrections.
+064	depth=hybrid	dense_attention	The penultimate block now attends on all positions and skips only FFNs. The final block still skips both operations.
+065	depth=width_post ffn=prefix	common_channels	A narrow unconditional FFN receives complementary gain on every token. Selected positions also run the wider FFN.
+066	memory=periodic_neighbor	periodic_attention	Layers two and five switch from learned pooled history to full causal token-level readout.
+067	depth=width_post ffn=prefix	continuous_extension	The common quarter runs on every token and only the remainder is selected. Its amplitude tends to zero at the threshold.
+068	sharing=attn_branch_qk mixing=parallel	low_rank_qk	The second pass adds a per-block query and key correction to the reused attention projections.
+069	depth=width_pre ffn=prefix	common_channels	All positions use the first half of each late MLP. The remaining half runs only on the selected rows.
+070	sharing=attn_qkv mixing=mlp_lags	mlp_lags	Every feed-forward input gains a separately learned causal mixture of its two preceding positions.
+071	depth=width_post ffn=prefix	remove_base_gate	The common hidden slice now has unit gain. The optional slice still uses post-attention hard selection and soft weighting.
+072	depth=width_post ffn=prefix	common_channels	Previously skipped refinement rows now run the first quarter of the same FFN. Selected rows still use all channels.
+073	depth=interior_ffn_pre	dense_attention	The optional refinement now attends for every token before using the original mask to run selected MLPs.
+074	depth=block	route_block	The final half of the stack packs selected queries and MLPs but retains keys and values for all causal positions.
+075	sharing=cycle	cyclic_tie	The decoder now runs the same three complete blocks twice, sharing attention, MLP and normalization.
+076		untie_ffn	Second-visit FFNs are copied into independent modules, removing the final two ties. No remaining visit uses another visit's transformation weights.
+077	memory=neighbor	previous_block	The current group can directly read three completed groups. The pooled path begins outside that exact neighborhood.
+078	memory=split_heads	query_gate	Each head now adds a query-conditioned shift to old-token scores. The exact versus compressed partition remains intact.
+079	memory=neighbor	learned_pool	The two most recent segments are exact. Earlier segments are compressed by two learned queries per head with a distinct distant branch.
+080	sharing=attn_branch_qk	serialize	In both passes the MLP now reads the result of the attention addition instead of the same incoming state.
+081	memory=chunk mixing=gate_lags	split_pool	Each older chunk now exposes eight means of four tokens. Direct access remains restricted to the current chunk.
+082	depth=width_post ffn=prefix mixing=attention_lags	common_channels	The original fallback remains active on every token. An additional 128 channels of the conditional FFN now also run for all tokens.
+083	sharing=middle	middle_tie	Visits four and five share the two attention and FFN pairs from visits two and three, retaining private norms.
+084	memory=periodic_neighbor	partition_pool	Each compressed-layer summary query now pools only its own subspan. Global layers keep their full support.
