@@ -27,7 +27,7 @@ class Workspace:
         self.base = None
         if "model.py" in files:
             self.base = self.archive.get_bytes(files["model.py"]).decode("utf-8").replace("\r\n", "\n")
-            if worker.cfg.get("formalization_arm"):
+            if worker.cfg.get("formalization_arm") or worker.lineage:
                 from .formalization import clean_source
                 self.base = clean_source(self.base)
         self.base_recipe = (
@@ -53,7 +53,7 @@ class Workspace:
         hypothesis = {k: {**spec, "pattern": r"\S"} if spec["type"] == "string" else spec
                       for k, spec in fields["proposal"]["properties"].items()}
         hypothesis["change"]["description"] = "What you plan to change."
-        if self.w.cfg.get("formalization_arm"):
+        if self.w.cfg.get("formalization_arm") or self.w.lineage:
             expose("record_analysis", "Freeze the seven initial observations requested in the instructions.",
                    _args(["items"], items={"type": "array", "minItems": 7, "maxItems": 7,
                                            "uniqueItems": True, "items": {**TEXT, "pattern": r"\S", "maxLength": 500}}),
@@ -170,6 +170,9 @@ class Workspace:
             return "ERROR: initial analysis already locked."
         self.job.initial_analysis = {"turn": self.w.turn, "items": args["items"]}
         self.w.c.save_job(self.job)
+        if self.w.lineage:
+            from .lineage import reveal
+            return reveal(self.w)
         return "Analysis locked. You can commit your hypothesis on a later turn."
 
     def commit(self, args):

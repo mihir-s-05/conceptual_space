@@ -29,9 +29,12 @@ def _peer_candidate(source, job, ref):
     candidate = source.archive.get_candidate(cid)
     files = {name: source.archive.get_bytes(h).decode("utf-8") for name, h in candidate["files"].items()}
     space, register = source.formulation_of(cid)
-    return dict(candidate_id=ref, group=source.name, files=files, proposal=job["proposal"],
-                observations=job["summary"], reflection=job["reflection"],
-                formulation=render_dag(space) if space else register)
+    result = dict(candidate_id=ref, group=source.name, files=files, proposal=job["proposal"],
+                  observations=job["summary"], reflection=job["reflection"],
+                  formulation=render_dag(space) if space else register)
+    if source.config.get("lineage_arm"):
+        result["research_record"] = job.get("space_report")
+    return result
 
 
 def question_card(job):

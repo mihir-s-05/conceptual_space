@@ -414,6 +414,8 @@ class Campaign:
                 "evidence_class": (job["reflection"] or {}).get("evidence_class"),
                 "next_question": (job["reflection"] or {}).get("next_question"),
             })
+            if self.config.get("lineage_arm"):
+                entries[-1]["research_record"] = job.get("space_report")
         if self.config.get("workflow") == "autonomous" and self.config["condition"] in GROUP_CONDITIONS:
             # Bundles are immutable, but the formulation can be revised in reflection.
             # Freeze the exact revision inherited by both children and donor readers.
@@ -506,7 +508,10 @@ class Campaign:
         if "history_peers" in self.config and wave > int(self._meta_get("next_wave")):
             raise ValueError(f"Finish wave {wave - 1} of {self.name} before planning wave {wave}")
         snap_id, snapshot = self.build_snapshot(wave)
-        if self.config.get("evolution_root"):
+        if self.config.get("lineage_arm"):
+            from .lineage import plan_generation
+            plans = plan_generation(self, wave, snap_id, snapshot)
+        elif self.config.get("evolution_root"):
             primary, second, revisit = self._checked_parents(snapshot)
             plans = []
             for slot, (role, parent) in enumerate(zip(ROLES, [primary, second, revisit, primary], strict=True)):

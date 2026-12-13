@@ -62,9 +62,12 @@ def _inputs(camp, sid):
     return snap, candidates, control, sorted(blobs)
 
 
-def _copy(src, dest, sid, arm, created, *, formalization=False):
+def _copy(src, dest, sid, arm, created, *, formalization=False, lineage=False):
     snap, candidates, control, blobs = _inputs(src, sid)
     cfg = dict(src.config, replay_wave=2, open_revision=arm == "open", created=created)
+    if lineage:
+        cfg.pop("replay_wave")
+        cfg.update(lineage_arm=arm, engineering_schedule="lineage_study")
     if formalization:
         for key in ("evolution_root", "history_peers", "root_rule", "history_group_filter", "open_revision"):
             cfg.pop(key, None)
@@ -106,6 +109,31 @@ def _copy(src, dest, sid, arm, created, *, formalization=False):
                 )
             copy_row("experiments", "id", control["id"])
             dst.record_smoke(src.seed_id, control)
+            if lineage:
+                # Only import generation one. Later snapshots are built normally from
+                # these jobs and the new descendants in this isolated archive.
+                for job in src.jobs(1):
+                    entry = snap["history"][src.name + "/" + job["plan"]["id"]]
+                    if (job["final_candidate_id"] != entry["candidate_id"]
+                            or job["transcript"] != entry["transcript"]):
+                        raise ValueError("First generation differs from its frozen snapshot")
+                    copy_row("jobs", "id", job["plan"]["id"])
+                    copy_row("snapshots", "id", job["plan"]["evidence_snapshot_id"])
+                    for key in ("trajectory", "tool_schema"):
+                        if job.get(key):
+                            dst.archive.put_bytes(src.archive.get_bytes(job[key]))
+                    for draft in job.get("draft_checks", []):
+                        for h in [draft["result"], *draft["files"].values()]:
+                            dst.archive.put_bytes(src.archive.get_bytes(h))
+                    for cid, eid in job["experiments"].items():
+                        if cid != entry["candidate_id"]:
+                            other = src.archive.get_candidate(cid)
+                            for h in other["files"].values():
+                                dst.archive.put_bytes(src.archive.get_bytes(h))
+                            copy_row("bundles", "hash", other["bundle_hash"])
+                            copy_row("candidates", "id", cid)
+                        copy_row("experiments", "id", eid)
+                return
         for i, c in enumerate(candidates[1:]):
             plan = JobPlan(
                 f"j002_{i}",

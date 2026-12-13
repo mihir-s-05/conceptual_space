@@ -331,6 +331,19 @@ def cmd_campaign_init(args):
         print(json.dumps(camp.config, indent=2))
 
 
+def cmd_lineage(args):
+    from .agents import lineage, replay
+
+    dest = replay.folder(args.name)
+    if args.action == "init":
+        lineage.prepare(dest, args.source)
+    elif args.action == "run":
+        lineage.run(dest, _llm, through=args.through)
+    else:
+        lineage.verify(dest)
+    print(dest / "manifest.json")
+
+
 def cmd_formalization(args):
     from .agents import formalization, replay
 
@@ -699,6 +712,17 @@ def main(argv=None):
     s.add_argument("--model", default=DEFAULT_MODEL)
     s.add_argument("--effort")
     s.set_defaults(func=cmd_llm_ping)
+
+    s = sub.add_parser("lineage", help="self-formalizing lineages and one-step restarts")
+    actions = s.add_subparsers(dest="action", required=True)
+    for action in ("init", "verify", "run"):
+        c = actions.add_parser(action)
+        c.add_argument("name")
+        if action == "init":
+            c.add_argument("--source", required=True)
+        if action == "run":
+            c.add_argument("--through", type=int, default=6)
+        c.set_defaults(func=cmd_lineage)
 
     s = sub.add_parser("formalization", help="matched four-condition conceptual-space pilot")
     actions = s.add_subparsers(dest="action", required=True)

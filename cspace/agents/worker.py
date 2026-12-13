@@ -91,6 +91,7 @@ class Worker:
         self.board = None
         self.seed_only = self.cond in CONDITIONS
         self.screen = self.cfg.get("formalization_arm")
+        self.lineage = self.cfg.get("lineage_arm")
         self.history = None
         if self.seed_only:
             if self.screen:
@@ -235,6 +236,9 @@ class Worker:
             submit["required"].append("register_revision")
         if self.workspace:
             tools.extend(self.workspace.tools(submit, reflect))
+            if self.lineage:
+                from .lineage import research_tools
+                tools = research_tools(self, tools)
         elif self.c.engineering:
             tools.append(_fn("submit_proposal", "Commit the implementation for CPU checks. Success ends this job.", submit))
         else:
@@ -288,6 +292,9 @@ class Worker:
     # ---- main loop ---------------------------------------------------------
     def initial_request(self):
         """Build exactly the messages and tools sent on the first call."""
+        if self.lineage:
+            from .lineage import initial_request
+            return initial_request(self)
         system = prompts.system_prompt(self.cond, self.c.task, self.c.budget, int(self.cfg["max_params"]),
                                        workspace=self.cfg if self.workspace else None, mode=self.plan.mode,
                                        open_revision=evolution.open_revision(self))
@@ -413,6 +420,10 @@ class Worker:
         if errors:
             return "ERROR: invalid arguments: " + "; ".join(e.message for e in errors[:5])
         try:
+            if self.lineage:
+                from .lineage import gate
+                if error := gate(self, call.name, args):
+                    return error
             if call.name in discussion.TOOLS:
                 return discussion.handle(self, call.name, args)
             if self.workspace and call.name in self.workspace.handlers:
@@ -631,7 +642,7 @@ class Worker:
         self.job.proposal, self.job.change_type = p, change_type
         if not self.workspace:
             self.job.proposal_at = datetime.fromtimestamp(rec["created"], timezone.utc).isoformat()
-        self.job.space_report = report
+        self.job.space_report = args["research_record"] if self.lineage else report
         self.candidate_space_sid = sid
         self.last_candidate = cid
         label = f" ({change_type})" if change_type else ""

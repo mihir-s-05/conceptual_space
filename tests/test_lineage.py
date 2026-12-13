@@ -1,0 +1,96 @@
+import json
+
+import pytest
+from test_evolution import (  # noqa: F401
+    CHECK,
+    COMMIT,
+    SKETCH,
+    SUBMISSION,
+    WRITE,
+    offline,
+)
+
+from cspace.agents import evolution, lineage
+from cspace.agents.campaign import Campaign
+from cspace.agents.llm import ScriptedLLM
+
+ANALYSIS = ("record_analysis", {"items": [f"observation {i}" for i in range(7)]})
+RECORD = {k: k for k in lineage.RECORD["required"]}
+SUBMIT = (
+    "submit_experiment",
+    dict(SUBMISSION[1], register_revision="child register", research_record=RECORD),
+)
+
+
+def test_evolving_analysis(tmp_path, tiny_task):
+    groups = evolution.initialize("source", root=tmp_path, task=str(tiny_task))
+
+    def prior(messages, tools):
+        action = ("write_model", {"model_py": '# HIDDEN\n"""OLD NOTES"""\nx = 1'})
+        return [("publish_sketch", SKETCH), COMMIT, action, CHECK, SUBMISSION][(len(messages) - 2) // 2]
+
+    evolution.run_through("source", 2, ScriptedLLM(prior), root=tmp_path)
+    dest = tmp_path / "study"
+    study = lineage.prepare(dest, "source", root=tmp_path)
+    assert len(study["initial"]) == 24
+
+    def research(messages, tools):
+        actions = {x["function"]["name"] for x in tools}
+        start = (len(messages) - 2) // 2
+        assert not any(s in messages[1]["content"] for s in ("OLD NOTES", "HIDDEN", "register", "source-"))
+        assert "read_messages" not in actions
+        if start == 0:
+            return ("list_history", {})
+        if start == 1:
+            assert messages[-1]["content"].startswith("ERROR")
+            return ANALYSIS
+        context = messages[5]["content"]
+        assert "locked" in context and ("revised" in context or "child register" in context)
+        if start == 2:
+            return COMMIT
+        if start == 3:
+            assert "publish_sketch" in messages[-1]["content"]
+        sketch = dict(SKETCH, comparison="checked differences")
+        if "priority (revisitation)" in context:
+            if start == 3:
+                return ("publish_sketch", sketch)
+            if start == 4:
+                assert "same-group" in messages[-1]["content"]
+                return ("list_history", {})
+            page = json.loads(messages[11]["content"].split("\nTurns left:")[0])
+            ref = next(e["ref"] for e in page["jobs"] if e["group"] == page["group"])
+            if start == 5:
+                return ("read_transcript", {"ref": ref})
+            sketch["revisit_ref"] = ref
+            start -= 3
+        if "list_history" not in actions:
+            assert "read_candidate" not in actions and "read_formulation" not in actions
+        return [("publish_sketch", sketch), COMMIT, WRITE, CHECK, SUBMIT][start - 3]
+
+    lineage.run(dest, lambda *a, **kw: ScriptedLLM(research), through=3)
+    lineage.run(dest, lambda *a, **kw: ScriptedLLM(lambda *_: pytest.fail("repeat")), through=3)
+    for name in groups.values():
+        with Campaign(name, root=tmp_path) as source:
+            assert len(source.jobs()) == 8
+        for arm in lineage.ARMS:
+            with Campaign(name, root=dest / arm) as camp:
+                assert len(camp.jobs()) == (12 if arm == "evolve" else 8)
+                for job in camp.jobs()[4:]:
+                    plan = job["plan"]
+                    snap = camp.get_snapshot(plan["evidence_snapshot_id"])
+                    assert len(snap["history"]) == 12 * (plan["wave"] - 1)
+                    assert all(e["wave"] < plan["wave"] for e in snap["history"].values())
+                    assert job["status"] == "completed"
+                    assert job["initial_analysis"]["items"] == ANALYSIS[1]["items"]
+                    assert job["space_report"] == RECORD
+                    assert (
+                        plan["research_parent_id"]
+                        == camp.jobs(plan["wave"] - 1)[plan["slot"]]["final_candidate_id"]
+                    )
+                    if plan["wave"] == 3:
+                        assert plan["role"] != camp.jobs(2)[plan["slot"]]["plan"]["role"]
+                        assert any(e.get("research_record") == RECORD for e in snap["entries"])
+                    if arm == "restart":
+                        assert plan["role"] == "independent" and not job["retrievals"]
+    with pytest.raises(ValueError, match="Only generations"):
+        lineage.run(dest, None, through=7)
