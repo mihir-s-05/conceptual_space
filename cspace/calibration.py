@@ -6,7 +6,9 @@ Phases (each idempotent, each requiring the previous one):
           outcome-blind rule: creation order, engineering-valid only, about
           `reform_quota` of slots for reformulations (the agent's pre-result
           change_type, or researcher overrides). Only `checks.passed` is read from
-          source experiments, never a loss. Known controls and the baseline are
+          source experiments, never a loss. An explicit selection instead fixes
+          the source and final candidate for every slot, checking the same validity
+          and uniqueness requirements. Known controls and the baseline are
           added and labelled separately.
   smoke   Every member and the baseline get the smoke test (checkpoints at
           `smoke_fracs` of the horizon, smoke seeds). Identical prior smoke runs in
@@ -43,6 +45,7 @@ AGENT_MODES = ("challenge", "continuation", "reconstruction")
 
 DEFAULT_SPEC = dict(
     sources=[],                       # campaign names supplying agent candidates
+    selection=None,                   # optional ordered list of reviewed final submissions
     campaigns_root=None,              # optional override of the campaigns directory
     baseline=str(SEEDS_DIR / "baseline_decoder"),
     controls=["recurrent_depth", "depth_weighted", "wide_shallow"],  # names under seeds/controls, or paths
@@ -184,6 +187,23 @@ class Cohort:
 
         spec = apply_overrides(DEFAULT_SPEC, overrides)
         record_task(spec, spec["task"] or default_task_dir())
+        selection = spec["selection"]
+        if selection is not None:
+            if (spec["sources"] or spec["stratum_overrides"] or
+                    any(overrides.get(k) is not None for k in ("cap", "reform_quota"))):
+                raise ValueError("selection replaces sources, cap, reform_quota and stratum_overrides")
+            if not isinstance(selection, list) or not selection:
+                raise ValueError("selection must be a nonempty list")
+            for item in selection:
+                if (not isinstance(item, dict) or set(item) != {"source", "candidate", "stratum"}
+                        or not all(isinstance(v, str) and v.strip() for v in item.values())
+                        or item["stratum"] not in ("reformulation", "ordinary", "unclassified")):
+                    raise ValueError("each selection needs source, candidate and a valid stratum")
+            pairs = [(r["source"], r["candidate"]) for r in selection]
+            if len(set(pairs)) != len(pairs):
+                raise ValueError("duplicate candidate in selection")
+            spec.update(sources=list(dict.fromkeys(r["source"] for r in selection)), cap=len(selection),
+                        reform_quota=None)
         if not spec["sources"] and not spec["controls"]:
             raise ValueError("a cohort needs at least one source campaign or control")
         b1, b2 = spec["smoke_fracs"] if len(spec["smoke_fracs"]) == 2 else (0, 0)
@@ -270,26 +290,56 @@ class Cohort:
                                  implementation_hash=implementation_hash(candidate)))
         return eligible, invalid
 
+    def _selected(self, camps, pool):
+        by_id = {(c["source"], c["source_candidate_id"]): c for c in pool}
+        final = {name: {j["final_candidate_id"] for j in camp.jobs()} for name, camp in camps.items()}
+        chosen = []
+        for row in self.spec["selection"]:
+            name, cid = row["source"], row["candidate"]
+            if camps[name].task.task_hash != self.task.task_hash:
+                raise CohortError(f"{name} uses a different task")
+            if (name, cid) not in by_id or cid not in final[name]:
+                raise CohortError(f"{name}/{cid} is not an eligible final submission")
+            chosen.append(dict(by_id[name, cid], stratum=row["stratum"]))
+        if len({c["implementation_hash"] for c in chosen}) != len(chosen):
+            raise CohortError("duplicate source and recipe in selection")
+        return chosen
+
     def enroll(self, log=print):
         if self.phase_done("enroll"):
             return self.members()
         with ExitStack() as stack:
             camps = {s: stack.enter_context(self._campaign(s)) for s in self.spec["sources"]}
-            pool, invalid, seen = [], [], set()
+            pool, invalid = [], []
             for camp in camps.values():
                 eligible, bad = self._eligible(camp)
                 invalid += bad
-                for c in eligible:  # exact duplicates across sources count once
-                    if c["implementation_hash"] not in seen:
-                        seen.add(c["implementation_hash"])
-                        pool.append(c)
+                pool.extend(eligible)
             cap = int(self.spec["cap"])
-            n_ref = round(cap * float(self.spec["reform_quota"]))
-            ref = [c for c in pool if c["stratum"] == "reformulation"]
-            ordinary = [c for c in pool if c["stratum"] == "ordinary"]
-            chosen = ref[:n_ref] + ordinary[:cap - n_ref]
-            chosen += [c for c in pool if c not in chosen][:cap - len(chosen)]  # fill a short stratum
-            chosen.sort(key=pool.index)
+            if self.spec.get("selection"):
+                chosen = self._selected(camps, pool)
+                record = dict(rule="explicit final submissions in frozen order, engineering-valid and unique",
+                              cap=cap, selection=self.spec["selection"])
+            else:
+                unique = {}
+                for c in pool:
+                    unique.setdefault(c["implementation_hash"], c)
+                pool = list(unique.values())
+                n_ref = round(cap * float(self.spec["reform_quota"]))
+                ref = [c for c in pool if c["stratum"] == "reformulation"]
+                ordinary = [c for c in pool if c["stratum"] == "ordinary"]
+                chosen = ref[:n_ref] + ordinary[:cap - n_ref]
+                reserved = len(chosen)
+                chosen += [c for c in pool if c not in chosen][:cap - len(chosen)]
+                chosen.sort(key=pool.index)
+                record = {
+                    "rule": "creation order (wave, job, submission); engineering-valid (checks.passed) only; stratified by "
+                            "pre-result change_type or researcher override; exact duplicates once; losses never read",
+                    "cap": cap, "reformulation_slots": n_ref,
+                    "available": {"reformulation": len(ref), "ordinary": len(ordinary),
+                                  "unclassified": len(pool) - len(ref) - len(ordinary)},
+                    "shortfall_filled_from_other_stratum": len(chosen) - reserved,
+                }
 
             with tempfile.TemporaryDirectory(prefix="cspace_cohort_") as tmp:
                 for i, c in enumerate(chosen, 1):
@@ -306,17 +356,7 @@ class Cohort:
         rec, _ = self.archive.add_candidate(self.spec["baseline"], action_mode="seed", notes="baseline")
         self._add_member("baseline", rec["id"], "baseline", 0, source="seed")
 
-        filled = len(chosen) - min(len(ref), n_ref) - min(len(ordinary), cap - n_ref)
-        record = {
-            "rule": "creation order (wave, job, submission); engineering-valid (checks.passed) only; stratified by "
-                    "pre-result change_type or researcher override; exact duplicates once; losses never read",
-            "cap": cap, "reformulation_slots": n_ref,
-            "available": {"reformulation": len(ref), "ordinary": len(ordinary),
-                          "unclassified": len(pool) - len(ref) - len(ordinary)},
-            "shortfall_filled_from_other_stratum": max(0, filled),
-            "skipped_engineering_invalid": invalid,
-            "members": self.members(),
-        }
+        record.update(skipped_engineering_invalid=invalid, members=self.members())
         (self.dir / "enrollment.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
         self._set("enrollment_hash", spec_hash(record))
         self._set("done_enroll", time.time())

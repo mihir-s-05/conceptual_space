@@ -140,6 +140,26 @@ def test_freeze_smoke_and_matched_control(tmp_path, tiny_task, fake, harness):
         assert len(job.candidates) == 1 and len(job.experiments) == 2 and not job.retrievals
 
 
+def test_multiline_edits_match_inspection_across_line_endings(tmp_path, tiny_task, fake, monkeypatch):
+    from cspace.agents.workspace import Workspace
+
+    with Campaign.create("endings", root=tmp_path, task=str(tiny_task), evaluation_mode="engineering") as camp:
+        worker = Worker(camp, ScriptedLLM([]), camp.plan_wave(1)[0])
+        digest = camp.archive.get_candidate(camp.seed_id)["files"]["model.py"]
+        read = camp.archive.get_bytes
+        monkeypatch.setattr(camp.archive, "get_bytes", lambda h: b"a\r\nb\r\n" if h == digest else read(h))
+        ws = Workspace(worker)
+        find = json.loads(ws.inspect({}))["source"]
+        assert find == "a\nb"
+        assert ws.write(dict(find=find, replace="x\r\ny")).startswith("Saved")
+        assert ws.source["main"] == "x\ny\n"
+        ws.write(dict(target="ablation", find="x\r\ny", replace="u\nv"))
+        assert ws.source["ablation"] == "u\nv\n"
+        ws.write(dict(model_py="a\r\nb\r\na\nb"))
+        assert "exactly once" in ws.write(dict(find=find, replace="wrong"))
+        assert ws.source["main"] == "a\nb\na\nb"
+
+
 def test_budget_and_restore_exact_draft(tmp_path, tiny_task, fake):
     with Campaign.create(
         "checks", root=tmp_path, task=str(tiny_task), evaluation_mode="engineering", max_checks=2

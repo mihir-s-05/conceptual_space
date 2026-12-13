@@ -15,6 +15,7 @@ import time
 import uuid
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 import jsonschema
 
@@ -22,6 +23,7 @@ from ..hashing import bundle_hash, bundle_manifest, canonical_json, sha256_bytes
 from ..paths import ARCHIVE_DIR, SCHEMA_DIR
 
 LEDGERS = ("inference", "train_compute", "eval_compute", "review")
+_publish_lock = Lock()
 
 _SQL = """
 CREATE TABLE IF NOT EXISTS bundles (hash TEXT PRIMARY KEY, manifest TEXT NOT NULL, created REAL NOT NULL);
@@ -85,16 +87,21 @@ class Archive:
         path = self._obj_path(h)
         if not path.exists():
             path.parent.mkdir(exist_ok=True)
-            tmp = path.with_name(path.name + f".{uuid.uuid4().hex[:6]}.tmp")
+            tmp = path.with_name(path.name + f".{uuid.uuid4().hex}.tmp")
             try:
                 tmp.write_bytes(data)
-                try:
-                    os.replace(tmp, path)
-                except PermissionError:
-                    # On Windows a concurrent worker can publish and open this
-                    # same object before we can replace it. Verify the winner.
-                    if not path.is_file() or self.get_bytes(h) != data:
-                        raise
+                # Each worker has its own Archive. Only one thread should publish
+                # the shared schema, even if all workers staged it concurrently.
+                with _publish_lock:
+                    if path.is_file():
+                        self.get_bytes(h)  # verifies the winning content hash
+                        return h
+                    try:
+                        os.replace(tmp, path)
+                    except PermissionError:
+                        # A separate process may have published and opened it on Windows.
+                        if not path.is_file() or self.get_bytes(h) != data:
+                            raise
             finally:
                 tmp.unlink(missing_ok=True)
         return h

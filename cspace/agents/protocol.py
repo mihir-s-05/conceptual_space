@@ -7,6 +7,7 @@ from ..hashing import canonical_json, sha256_bytes
 from ..paths import BOX_DIR
 
 CONDITIONS = ("ordinary", "transform", "formalized")
+GROUP_CONDITIONS = ("group", "dag", "flat")
 HARNESSES = ("mini", "native")
 MINI_VERSION = "2.4.6"
 TRANSFORM_INSTRUCTION = (
@@ -34,19 +35,19 @@ def model_effort(model, effort):
 
 
 def configure_harness(cfg):
-    primary = cfg["condition"] in CONDITIONS
+    # Keep the original dossier commands reproducible. Requesting mini or
+    # autonomous drafting opts those campaigns into the new pair of defaults.
+    modern = cfg["condition"] in (*CONDITIONS, "group")
     if cfg["harness"] is None:
-        cfg["harness"] = "mini" if primary else "native"
+        cfg["harness"] = "mini" if modern or cfg["workflow"] == "autonomous" else "native"
     if cfg["harness"] not in HARNESSES:
         raise ValueError(f"unknown harness {cfg['harness']!r}")
     if cfg["harness"] == "mini":
-        if not primary:
-            raise ValueError("mini supports only ordinary, transform and formalized campaigns")
         cfg["harness_version"] = MINI_VERSION
     if cfg["workflow"] is None:
-        cfg["workflow"] = "autonomous" if primary else "direct"
-    if cfg["workflow"] not in ("direct", "autonomous") or (not primary and cfg["workflow"] != "direct"):
-        raise ValueError("workflow must be direct, or autonomous for an independent primary condition")
+        cfg["workflow"] = "autonomous" if modern or cfg["harness"] == "mini" else "direct"
+    if cfg["workflow"] not in ("direct", "autonomous"):
+        raise ValueError("workflow must be direct or autonomous")
     for field in ("max_turns", "max_checks"):
         if type(cfg[field]) is not int or cfg[field] <= 0:
             raise ValueError(f"{field} must be a positive integer")
@@ -92,15 +93,16 @@ def configure_model(cfg):
         raise ValueError("knowledge_cutoff cannot follow snapshot_release")
 
 
-def configure_primary(cfg):
-    """The task contract and seed files are common. Only C receives the middle level."""
+def configure_register(cfg):
+    """The group and independent C start with the same small decoder register."""
     if cfg["box"] is not None:
         raise ValueError("a literature box can only be supplied to dag or flat campaigns")
-    cfg["independent"] = True
+    if cfg["condition"] in CONDITIONS:
+        cfg["independent"] = True
     cfg["box_hash"] = None
-    if cfg["condition"] != "ordinary":
+    if cfg["condition"] in ("transform", "formalized"):
         cfg["transform_instruction"] = TRANSFORM_INSTRUCTION
-    if cfg["condition"] != "formalized":
+    if cfg["condition"] not in ("formalized", "group"):
         return None
     rules = json.loads(RULES.read_text(encoding="utf-8"))
     cfg["rules_hash"] = sha256_bytes(canonical_json(rules))

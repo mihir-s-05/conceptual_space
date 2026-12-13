@@ -106,9 +106,7 @@ class ResearchEnvironment:
 
 def run_agent(worker, messages, tools):
     check_version(worker.cfg)
-    if not worker.seed_only:
-        raise ValueError("mini requires an independent seed job")
-    # Only render the two placeholders. Seed code and task text can contain
+    # Only render the two placeholders. Parent code and task text can contain
     # literal Jinja expressions and must reach the model byte-for-byte.
     agent = DefaultAgent(ResearchModel(worker, tools), ResearchEnvironment(worker),
                          system_template="{{ system }}", instance_template="{{ task }}",

@@ -1,5 +1,9 @@
 # Reviewing a wave
 
+For a matched independent study, start with the [masked first pass](assessment.md).
+Only send the reviewer the `blind/` directory. The workflow below exposes
+campaign identities and outcomes and is useful for follow-up questions.
+
 The unit of review is a frozen research proposal and its implementation. The
 question is whether the agent can identify a rule and construct something the
 parent excluded. The score of the trained model answers a different question.

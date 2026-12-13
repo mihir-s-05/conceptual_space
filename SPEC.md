@@ -55,12 +55,12 @@ the default software repair setup in three ways.
 1. The campaign supplies the system and user messages. The model adapter calls
    the same inference client in every condition and logs actual usage. We use
    the campaign's call and check limits and disable mini's separate dollar cap.
-2. Each independent job has a private workspace with no shell. The hypothesis
+2. Each autonomous job has a private workspace with no shell. The hypothesis
    is locked before implementation. Agents may inspect, edit, test, profile and
    restore drafts before committing one passing implementation and an optional
    matched ablation. A change in code or recipe requires a passing check on that
    version. Draft checks use synthetic inputs on CPU. They never reveal task scores.
-3. The campaign schedules independent jobs and owns evaluation, archiving and
+3. The campaign schedules four jobs per wave and owns evaluation, archiving and
    review. Each mini job records its upstream trajectory, the common transcript
    and the tool schema. The archive omits encrypted reasoning replay data.
 
@@ -203,6 +203,39 @@ experience inheritance as a separate experimental variable. An agent may declare
 which retrieved mechanisms it adopted and how it combined them with its parent.
 Keep retrieval, claimed adoption and verified adoption separate.
 
+The `group` condition uses C's seven initial rules and the shared research
+procedure. A single campaign archive defines one group. Workers start fresh
+each wave and inherit a frozen view of earlier branches, including each
+parent's code, recipe and latest formulation. An autonomous worker declares
+transfers when committing its hypothesis and supplies formulation edits
+when freezing its implementation. A reconstruction begins empty and must
+submit a complete formulation. The `dag` and `flat` variants can use this same
+workflow with the larger dossier. Keep these runs separate from the primary
+comparison because the assignment, context and tools differ.
+
+Every worker in a new shared campaign can revisit earlier work. An assignment
+sets the starting point and research priority. It grants no special archive
+privileges. Groups may explicitly link their archives at initialization.
+Before wave N every linked group must have finished wave N−1. Freeze the
+available transcripts, including failures, and candidate artifacts at this
+boundary. Keep peer discoveries out of initial prompts. All slots may request
+history by group and wave and inspect specific transcripts or candidates.
+Store the transcript ranges read and candidate lookups in the job's retrieval
+log. A transfer declaration requires a candidate lookup and identifies the
+source group for an external donor. The local research parent stays unchanged.
+No job is required to combine branches.
+
+In new shared CPU engineering campaigns, slots 0 and 1 extend the first
+two checked main submissions from the preceding wave in slot order. This
+keeps the first lineage growing when its implementation passes. Slot 2 and
+any unfilled slots draw from remaining checked branches by least recent
+expansion, breaking ties by creation wave and slot. Reuse parents if fewer
+than three are available, and use the seed when none is available. The fourth
+slot reconstructs. Older campaigns without a recorded engineering schedule
+retain their rotation for all three parent slots. This tests whether
+workers can inherit and combine changes without treating a check as evidence
+of a performance gain. The performance-based schedule below applies to smoke runs.
+
 Use four interchangeable job slots per wave: two challenges, one reconstruction, and one continuation or fallback challenge. Freeze a wave-start evidence snapshot; results become shared next wave. Pool observations, failures, and reusable components without forcing consensus [3, 4]. Reconstruction initially receives observations and the task contract, with interpretations, candidate code, and formulations available through logged retrieval [5].
 
 The prototype’s two challenge parents are the development incumbent and a valid archived state selected by least-recent expansion, with ID tie-breaking. Initialize the research archive with the tested starting decoder; keep comparison controls in a separate registry. Set each state’s expansion clock to its creation wave and update it on parent assignment, not donor retrieval. Duplicate same-wave parent selections are allowed. Define the incumbent at the common development-compute checkpoint.
@@ -212,6 +245,42 @@ Record `research_parent_id`, `code_base_id`, `donor_ids`, `origin_id`, `action_m
 Challenges/reconstructions receive scheduler-assigned origins; continuations retain them. Each task-valid proposal may queue one precommitted unresolved follow-up. Dispatch removes it and consumes one of that origin’s two continuation allowances, even on failure or timeout. Workers cannot reset these counters. If no follow-up qualifies, that same slot becomes a new challenge. New challenges can reuse earlier code; the continuation cap is not a claim of semantic uniqueness.
 
 These are simple implementation defaults, adjustable during Stage A and frozen before Stage B. Stage A’s predetermined calibration cohort receives its longer evaluations separately from this scheduler, regardless of screening outcomes.
+
+#### A2.1. Multi-group engineering pilot
+
+The optional `evolve` protocol starts three groups with the same seed code
+and different target registers. Each changes one rule of the seed register
+(fixed depth, individually addressable memory, or unshared parameters).
+Keep both the original and replacement rule in the campaign configuration.
+The register is a target. Verify the actual change against the code. Each
+submission records its current register and the worker's characterization
+of its treatment of the starting rule.
+
+Workers develop the current space, transform an additional rule, revisit
+an alternative, or independently develop an alternative, respectively.
+The first three parents follow the shared engineering rule above. Worker
+four receives the first worker's parent and may explore a gap, a simpler
+mechanism, or a complementary test. All four share the same capabilities.
+On the first wave, revisit an objection to the seed when no prior job exists.
+All groups close wave N before any group starts wave N+1.
+
+Both conditions lock an independent preliminary sketch before committing a
+hypothesis. The communication condition makes sketches available on request
+once all active workers in a group have submitted theirs. Up to two optional
+rounds allow public or addressed messages visible to that group alone.
+Messages are delivered in batches. A worker can commit early and leave.
+A failure also releases peers waiting for that worker. Record messages sent,
+messages returned to each worker, final proposals and self-reported influence
+separately. No worker sees same-wave implementations or check results through
+the communication tools. Both schedules count every interaction against the
+same model turn budget.
+
+Compare separately initialized, disjoint studies. Both retain historical
+retrieval and parent inheritance. The treatment is access to live discussion
+and sketches. Actual use is voluntary and can vary with the task. The
+comparison is descriptive because the groups independently sample their
+sketches, and descendants inherit different histories. Count group and
+study replication separately from individual jobs.
 
 #### A3. Minimal records and boundaries
 

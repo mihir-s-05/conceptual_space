@@ -1,0 +1,11 @@
+{
+  "task": "data/tinystories",
+  "model": "gpt-6.1-terra",
+  "reasoning_effort": "high",
+  "harness": "mini",
+  "workflow": "autonomous",
+  "max_turns": 50,
+  "max_checks": 5,
+  "parallel_jobs": 4,
+  "executor": {"kind": "wsl-bwrap-cpu", "slots": 3}
+}

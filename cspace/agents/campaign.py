@@ -10,6 +10,8 @@ optional shared scheduler uses the following wave allocation:
   slot 1  challenge from the development incumbent
   slot 2  challenge from the valid archived state expanded least recently (ties by id)
   slot 3  reconstruction from a clean harness
+In shared engineering mode, two slots extend recent branches and one rotates
+through checked parents without a performance score.
 Origins: each challenge/reconstruction dispatch gets a new origin with a fixed
 continuation allowance; continuations keep their origin and consume allowance.
 """
@@ -26,7 +28,9 @@ from ..hashing import canonical_json, sha256_bytes
 from ..paths import ARCHIVE_DIR, BOX_DIR, SEEDS_DIR
 from ..results import by_frac, first_line
 from ..task import open_task, record_task
-from .protocol import CONDITIONS, DEFAULT_MODEL, configure_harness, configure_model, configure_primary
+from .history import configure_history, export_transcripts, freeze_history
+from .evolution import ROLES, configure_evolution
+from .protocol import CONDITIONS, DEFAULT_MODEL, GROUP_CONDITIONS, configure_harness, configure_model, configure_register
 from .space_ops import render_flat, space_id
 
 CAMPAIGNS_DIR = ARCHIVE_DIR / "campaigns"
@@ -35,6 +39,11 @@ DEFAULT_BOX = BOX_DIR / "lm_state_compute_v1.json"
 DEFAULT_CONFIG = dict(
     evaluation_mode="smoke",
     independent=False,
+    history_peers=None,             # explicitly linked campaigns with the same task and evaluation mode
+    evolution_root=None,
+    communication=False,
+    open_revision=False,
+    question_index=False,
     condition="formalized",
     harness=None,
     model=DEFAULT_MODEL,
@@ -50,7 +59,7 @@ DEFAULT_CONFIG = dict(
     eval_tokens=1 << 19,
     seeds={"init": 0, "data": 0},
     max_turns=50,                    # LLM calls per job
-    workflow=None,                   # autonomous for primary conditions, direct for dag/flat
+    workflow=None,                   # autonomous for primary and group, legacy dossier defaults in protocol
     max_checks=5,                    # CPU draft runs shared by main and ablation
     max_repairs=2,                   # direct workflow only
     continuation_allowance=2,
@@ -95,6 +104,7 @@ class JobPlan:
     followup_id: int | None = None
     followup: dict | None = None
     note: str = ""
+    role: str | None = None
 
 
 @dataclass
@@ -106,6 +116,8 @@ class JobRecord:
     ablation_candidate_id: str | None = None
     experiments: dict = field(default_factory=dict)  # candidate id -> experiment id
     proposal: dict | None = None
+    sketch: dict | None = None
+    messages: list = field(default_factory=list)
     proposal_at: str | None = None
     draft_checks: list = field(default_factory=list)
     response_models: list = field(default_factory=list)
@@ -153,21 +165,28 @@ class Campaign:
         # Preserve older commands that select a dossier with --box alone.
         if cfg["box"] and not overrides.get("condition"):
             cfg["condition"] = "dag"
-        if cfg["condition"] not in (*CONDITIONS, "dag", "flat"):
+        if cfg["condition"] not in (*CONDITIONS, *GROUP_CONDITIONS):
             raise ValueError(f"unknown campaign condition {cfg['condition']!r}")
+        if cfg["condition"] in CONDITIONS and overrides.get("independent") is False:
+            raise ValueError("the primary conditions are independent. Use condition group for shared research")
+        if cfg["condition"] == "group" and overrides.get("parallel_jobs") is None:
+            cfg["parallel_jobs"] = 4
         configure_harness(cfg)
         configure_model(cfg)
         if cfg["evaluation_mode"] not in ("smoke", "engineering"):
             raise ValueError("evaluation_mode must be smoke or engineering")
         if cfg["evaluation_mode"] == "engineering":
-            cfg.update(device="cpu", independent=True)
+            cfg["device"] = "cpu"
+            if (cfg["condition"] in ("dag", "flat") and cfg["workflow"] == "direct"
+                    and overrides.get("independent") is None):
+                cfg["independent"] = True  # historical engineering campaigns
         record_task(cfg, cfg["task"] or default_task_dir())
         d = Path(root or CAMPAIGNS_DIR) / name
         if (d / "campaign.json").exists():
             raise FileExistsError(f"campaign {name!r} already exists")
         box = None
-        if cfg["condition"] in CONDITIONS:
-            register = configure_primary(cfg)
+        if cfg["condition"] in (*CONDITIONS, "group"):
+            register = configure_register(cfg)
         else:
             from ..box import load_space, validate_space
 
@@ -177,6 +196,10 @@ class Campaign:
             cfg["box"] = "boxes/" + DEFAULT_BOX.name if path == DEFAULT_BOX else str(path)
             cfg["box_hash"] = sha256_bytes(canonical_json(box))
             register = render_flat(box) if cfg["condition"] == "flat" else None
+        if cfg["evaluation_mode"] == "engineering" and not cfg["independent"]:
+            cfg["engineering_schedule"] = "lineage"
+        configure_history(name, cfg)
+        configure_evolution(cfg)
         cfg["created"] = datetime.now(timezone.utc).isoformat()
         d.mkdir(parents=True, exist_ok=True)
         (d / "campaign.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
@@ -192,7 +215,7 @@ class Campaign:
             camp._meta_set("seed_id", seed["id"])
             if sid:
                 camp._meta_set("reference_space_id", sid)
-            else:
+            if not sid or cfg["workflow"] == "autonomous" or "history_peers" in cfg:
                 camp._meta_set("config_hash", sha256_bytes(canonical_json(cfg)))
             camp._meta_set("next_wave", "1")
         return camp
@@ -367,12 +390,18 @@ class Campaign:
         return [json.loads(r["record"]) for r in rows]
 
     def build_snapshot(self, wave) -> tuple:
+        history = None
+        cutoff = wave
+        if "history_peers" in self.config:
+            # Even an inspection of a future wave must exclude unfinished waves.
+            cutoff = min(wave, int(self._meta_get("next_wave")))
+            history = freeze_history(self, cutoff)
         control = self.control()
         entries = [{"candidate_id": self.seed_id, "wave": 0, "mode": "seed", "parent": None, "status": control["status"],
                     "observations": self.summarize(control), "change_type": "seed",
                     "interpretation": "Starting formulation (baseline control)."}]
         for job in ([] if self.config.get("independent") else self.jobs()):
-            if job["status"] == "planned" or job["plan"]["wave"] >= wave:
+            if job["status"] == "planned" or job["plan"]["wave"] >= cutoff:
                 continue
             entries.append({
                 "candidate_id": job["final_candidate_id"], "job_id": job["plan"]["id"], "wave": job["plan"]["wave"],
@@ -384,7 +413,17 @@ class Campaign:
                 "evidence_class": (job["reflection"] or {}).get("evidence_class"),
                 "next_question": (job["reflection"] or {}).get("next_question"),
             })
+        if self.config.get("workflow") == "autonomous" and self.config["condition"] in GROUP_CONDITIONS:
+            # Bundles are immutable, but the formulation can be revised in reflection.
+            # Freeze the exact revision inherited by both children and donor readers.
+            for entry in entries:
+                if entry["candidate_id"]:
+                    meta = self.meta(entry["candidate_id"])
+                    entry["space_id"] = meta["space_id_post"] or meta["space_id"]
+                    entry["register"] = meta["register_post"] or meta["register_text"]
         snap = {"wave": wave, "entries": entries}
+        if history is not None:
+            snap["history"] = history
         sid = "snap_" + sha256_bytes(canonical_json(snap))[:12]
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO snapshots VALUES (?, ?, ?)", (sid, wave, json.dumps(snap)))
@@ -441,17 +480,59 @@ class Campaign:
         with self.db:
             self.db.execute("UPDATE candidate_meta SET last_expanded_wave = ? WHERE candidate_id = ?", (wave, cid))
 
+    def _checked_parents(self, snapshot):
+        """Extend two previous-wave branches and reserve one slot for breadth."""
+        checked = [e for e in snapshot["entries"]
+                   if e["wave"] and e["candidate_id"] and e["status"] == "completed"
+                   and (e.get("observations") or {}).get("status") == "checked"]
+        # Snapshot order (wave, slot) makes slot 0 the first choice even in parallel.
+        rotation = sorted((e["candidate_id"] for e in checked),
+                          key=lambda cid: self.meta(cid)["last_expanded_wave"])
+        recent = []
+        if self.config.get("engineering_schedule") in ("lineage", "evolution"):
+            recent = [e["candidate_id"] for e in checked if e["wave"] == snapshot["wave"] - 1][:2]
+        # Preserve the old rotation for existing campaigns. Fall back to it if
+        # either recent branch failed, reusing a parent only after all are used.
+        order = recent + [cid for cid in rotation if cid not in recent]
+        return ((order or [self.seed_id]) * 3)[:3]
+
     def plan_wave(self, wave) -> list:
         existing = self.jobs(wave)
         if existing:
             return [JobPlan(**j["plan"]) for j in existing]
-        snap_id, _ = self.build_snapshot(wave)
-        if self.config.get("independent"):
+        if self.config.get("replay_wave"):
+            raise ValueError("Matched replays only run their frozen plans")
+        if "history_peers" in self.config and wave > int(self._meta_get("next_wave")):
+            raise ValueError(f"Finish wave {wave - 1} of {self.name} before planning wave {wave}")
+        snap_id, snapshot = self.build_snapshot(wave)
+        if self.config.get("evolution_root"):
+            primary, second, revisit = self._checked_parents(snapshot)
+            plans = []
+            for slot, (role, parent) in enumerate(zip(ROLES, [primary, second, revisit, primary], strict=True)):
+                plans.append(JobPlan(f"j{wave:03d}_{slot}", wave, slot, "challenge", self._new_origin(wave, slot),
+                                     parent, snap_id, role=role, note="checked parent, no performance ranking"))
+                self._expand(parent, wave)
+        elif self.config.get("independent"):
             plans = [JobPlan(f"j{wave:03d}_{slot}", wave, slot, "challenge", self._new_origin(wave, slot),
                              self.seed_id, snap_id, note="independent baseline challenge") for slot in range(4)]
-            for plan in plans:
-                self.save_job(JobRecord(plan=asdict(plan)))
-            return plans
+        else:
+            if self.engineering:
+                parents = self._checked_parents(snapshot)
+                plans = []
+                for slot, parent in enumerate(parents):
+                    plans.append(JobPlan(f"j{wave:03d}_{slot}", wave, slot, "challenge", self._new_origin(wave, slot),
+                                         parent, snap_id, note="checked parent, no performance ranking"))
+                    self._expand(parent, wave)
+            else:
+                plans = self._smoke_plans(wave, snap_id)
+            plans.append(JobPlan(f"j{wave:03d}_3", wave, 3, "reconstruction", self._new_origin(wave, 3), None,
+                                 snap_id, note="clean harness"))
+
+        for plan in plans:
+            self.save_job(JobRecord(plan=asdict(plan)))
+        return plans
+
+    def _smoke_plans(self, wave, snap_id):
         incumbent = self.incumbent()
         plans = []
 
@@ -483,12 +564,6 @@ class Campaign:
                              snap_id, note="least-recent expansion"))
         self._expand(pick, wave)
 
-        # slot 3: reconstruction
-        plans.append(JobPlan(f"j{wave:03d}_3", wave, 3, "reconstruction", self._new_origin(wave, 3), None,
-                             snap_id, note="clean harness"))
-
-        for p in plans:
-            self.save_job(JobRecord(plan=asdict(p)))
         return plans
 
     def save_job(self, job: JobRecord):
@@ -527,9 +602,11 @@ class Campaign:
 
     # ---- driver ------------------------------------------------------------
     @staticmethod
-    def _run_job(worker_cls, camp, llm, plan, log):
-        log(f"  job {plan.id} ({plan.mode}, parent {plan.research_parent_id}, origin {plan.origin_id})")
-        job = worker_cls(camp, llm, plan, log=log).run()
+    def _run_job(worker_cls, camp, llm, plan, log, board=None):
+        log(f"  job {plan.id} ({plan.role or plan.mode}, parent {plan.research_parent_id}, origin {plan.origin_id})")
+        worker = worker_cls(camp, llm, plan, log=log)
+        worker.board = board
+        job = worker.run()
         camp.save_job(job)
         log(f"  job {plan.id}: {job.status}"
             + (f", candidate {job.final_candidate_id}" if job.final_candidate_id else "")
@@ -550,8 +627,10 @@ class Campaign:
             # training. Preserve its committed hypothesis and never grant a fresh budget.
             existing = self.jobs(wave)
             for job in existing:
-                if self.config.get("workflow") == "autonomous" and job["status"] == "planned" and job["proposal"]:
-                    job.update(status="agent_failure", error="interrupted after hypothesis commitment")
+                if self.config.get("workflow") == "autonomous" and job["status"] == "planned" and (
+                        job["proposal"] or job.get("sketch") or (self.config.get("evolution_root") and job["started"])):
+                    reason = "after hypothesis commitment" if job["proposal"] else "during independent sketch or discussion"
+                    job.update(status="agent_failure", error="interrupted " + reason)
                     self.save_job(JobRecord(**job))
             done = {j["plan"]["id"] for j in existing if j["status"] != "planned"}
             todo = [p for p in plans if p.id not in done]
@@ -562,16 +641,24 @@ class Campaign:
             else:
                 # each thread gets its own connection; jobs of a wave read the same frozen snapshot
                 from concurrent.futures import ThreadPoolExecutor
+                from .discussion import Board
+
+                board = Board(p.slot for p in todo) if self.config.get("communication") else None
 
                 def one(plan):
-                    camp = Campaign(self.name, root=self.dir.parent)
                     try:
-                        self._run_job(Worker, camp, llm, plan, lambda m, j=plan.id: log(f"[{j}] {m.strip()}"))
+                        with Campaign(self.name, root=self.dir.parent) as camp:
+                            self._run_job(Worker, camp, llm, plan, lambda m, j=plan.id: log(f"[{j}] {m.strip()}"), board)
                     finally:
-                        camp.close()
+                        if board:
+                            board.leave(plan.slot)
 
                 with ThreadPoolExecutor(max_workers=parallel) as pool:
                     for f in [pool.submit(one, p) for p in todo]:
                         f.result()
             with self.db:
                 self._meta_set("next_wave", wave + 1)
+            export_transcripts(self)
+            if self.config.get("evolution_root"):
+                from .discussion import export_discussion
+                export_discussion(self, wave)

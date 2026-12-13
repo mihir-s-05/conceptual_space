@@ -17,20 +17,24 @@ def _args(required=(), **properties):
 
 class Workspace:
     def __init__(self, worker):
-        if not worker.seed_only:
-            raise ValueError("autonomous drafting requires an independent seed job")
         self.w = worker
         self.job = worker.job
         self.archive = worker.c.archive
-        files = self.archive.get_candidate(worker.c.seed_id)["files"]
-        self.seed = self.archive.get_bytes(files["model.py"]).decode("utf-8")
-        self.seed_recipe = (
+        self.base_name = "seed" if worker.seed_only else "parent"
+        parent = worker.plan.research_parent_id
+        files = self.archive.get_candidate(parent)["files"] if parent else {}
+        # Clean reconstructions have no implicit source or recipe.
+        self.base = None
+        if "model.py" in files:
+            self.base = self.archive.get_bytes(files["model.py"]).decode("utf-8").replace("\r\n", "\n")
+        self.base_recipe = (
             json.loads(self.archive.get_bytes(files["train_config.json"])) if "train_config.json" in files else {}
         )
-        self.recipe = self.seed_recipe
+        self.recipe = self.base_recipe
         self.source = {}
         self.versions = []
-        self.ablation_notes = f"Ablation control for independent job {worker.plan.id}."
+        kind = "independent" if worker.cfg.get("independent") else "group"
+        self.ablation_notes = f"Ablation control for {kind} job {worker.plan.id}."
         self.handlers = {}
 
     def tools(self, submit, reflect):
@@ -43,18 +47,22 @@ class Workspace:
             )
 
         fields = submit["properties"]
-        hypothesis = {k: {**spec, "pattern": r"\S"} for k, spec in fields["proposal"]["properties"].items()}
+        hypothesis = {k: {**spec, "pattern": r"\S"} if spec["type"] == "string" else spec
+                      for k, spec in fields["proposal"]["properties"].items()}
         hypothesis["change"]["description"] = "What you plan to change."
+        targets = ["main", "ablation"]
+        if self.base is not None:
+            targets.insert(0, self.base_name)
         expose(
             "inspect_model",
             "Read source and recipe. Optional inclusive line range, numbered from 1. Defaults to main.",
-            _args(target={"type": "string", "enum": ["seed", "main", "ablation"]}, start=POSITIVE, end=POSITIVE),
+            _args(target={"type": "string", "enum": targets}, start=POSITIVE, end=POSITIVE),
             self.inspect,
         )
         expose(
             "record_hypothesis",
             "Commit one testable proposal before drafting. It cannot be changed.",
-            _args(hypothesis.keys(), **hypothesis),
+            _args(fields["proposal"]["required"], **hypothesis),
             self.commit,
         )
         expose(
@@ -65,7 +73,8 @@ class Workspace:
         )
         expose(
             "edit_model",
-            "Replace one unique exact string. First edit starts from the seed for main, or main for ablation.",
+            (f"Replace one unique exact string. First edit starts from the {self.base_name} for main, or main for ablation."
+             if self.base is not None else "Replace one unique exact string. Use write_model to create main first."),
             _args(["find", "replace"], target=TARGET, find=TEXT, replace={"type": "string"}),
             self.write,
         )
@@ -87,10 +96,18 @@ class Workspace:
             _args(["check"], check=POSITIVE),
             self.restore,
         )
+        metadata = {key: fields[key] for key in ("change_type", "register_revision", "space_patch", "new_formulation")
+                    if key in fields}
+        required = [key for key in submit["required"] if key in metadata]
+        if self.w.plan.mode == "reconstruction":
+            required.append("new_formulation" if self.w.cond == "dag" else "register_revision")
+        if "register_revision" in metadata:
+            metadata["register_revision"] = {**metadata["register_revision"], "pattern": r"\S"}
+            reflect["properties"]["register_revision"]["pattern"] = r"\S"
         expose(
             "submit_experiment",
             "Freeze the passing main draft. Set include_ablation=true for a checked matched control.",
-            _args(include_ablation={"type": "boolean"}),
+            _args(required, include_ablation={"type": "boolean"}, **metadata),
             self.submit,
         )
         if not self.w.c.engineering:
@@ -118,16 +135,18 @@ class Workspace:
 
     def inspect(self, args):
         target = args.get("target", "main")
-        source = self.seed if target == "seed" else self.source.get(target)
+        source = self.base if target == self.base_name else self.source.get(target)
         if source is None:
             if target == "ablation":
                 return "ERROR: no ablation yet."
-            source = self.seed
+            if self.base is None:
+                return "ERROR: no main draft yet. Reconstruction starts empty. Use write_model."
+            source = self.base
         lines = source.splitlines()
         start, end = args.get("start", 1), min(args.get("end", len(lines)), len(lines))
         if start > end:
             return f"ERROR: invalid line range for {len(lines)} lines."
-        recipe = self.seed_recipe if target == "seed" else self.recipe
+        recipe = self.base_recipe if target == self.base_name else self.recipe
         return json.dumps(
             {
                 "lines": len(lines),
@@ -141,6 +160,8 @@ class Workspace:
     def commit(self, args):
         if self.job.proposal:
             return "ERROR: hypothesis already locked."
+        if error := self.w._transfer_error(args):
+            return error
         self.job.proposal = args
         self.job.proposal_at = datetime.now(UTC).isoformat()
         self.w.c.save_job(self.job)
@@ -151,12 +172,13 @@ class Workspace:
         if target == "ablation" and "train_config" in args:
             return "ERROR: the ablation shares the main recipe."
         if "model_py" in args:
-            source = args["model_py"]
+            source = args["model_py"].replace("\r\n", "\n")
         else:
-            base = self.source.get(target, self.seed if target == "main" else self.source.get("main"))
-            if base is None or base.count(args["find"]) != 1:
+            base = self.source.get(target, self.base if target == "main" else self.source.get("main"))
+            find = args["find"].replace("\r\n", "\n")
+            if base is None or base.count(find) != 1:
                 return "ERROR: find must occur exactly once. Inspect the source or use write_model."
-            source = base.replace(args["find"], args["replace"], 1)
+            source = base.replace(find, args["replace"].replace("\r\n", "\n"), 1)
         if not source.strip():
             return "ERROR: empty source."
         if "train_config" in args:
@@ -243,7 +265,8 @@ class Workspace:
     def submit(self, args):
         if not self.checked("main"):
             return "ERROR: run_checks must pass on the current main draft."
-        submission = {"proposal": self.job.proposal, "model_py": self.source["main"], "train_config": self.recipe}
+        submission = {k: v for k, v in args.items() if k != "include_ablation"}
+        submission.update(proposal=self.job.proposal, model_py=self.source["main"], train_config=self.recipe)
         if args.get("include_ablation"):
             if not self.checked("ablation"):
                 return "ERROR: run_checks must pass on the ablation with the current recipe."

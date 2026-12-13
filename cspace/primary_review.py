@@ -54,7 +54,7 @@ def _check_wave(camps, wave):
         raise ValueError("unmatched initial prompts or tool schemas")
 
 
-def review_conditions(study, names, wave, campaigns_root=None, out_root=None):
+def review_conditions(study, names, wave, campaigns_root=None, out_root=None, *, blind=False, finalize=False):
     """Collect all proposals, including failures. Only a reviewer can judge equivalent mechanisms."""
     out = Path(out_root or STUDIES_DIR) / study / f"wave-{wave:03d}"
     rows = []
@@ -62,6 +62,10 @@ def review_conditions(study, names, wave, campaigns_root=None, out_root=None):
         camps = {arm: stack.enter_context(Campaign(names[arm], root=campaigns_root)) for arm in CONDITIONS}
         _check_wave(camps, wave)
         out.mkdir(parents=True, exist_ok=True)
+        if blind or finalize:
+            from .assessment import assess_wave
+
+            return assess_wave(camps, wave, out, finalize=finalize)
         for arm, camp in camps.items():
             packet = review_wave(camp, wave)
             cases = json.loads((packet / "synthesis.json").read_text(encoding="utf-8"))["cases"]

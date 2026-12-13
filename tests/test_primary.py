@@ -10,7 +10,7 @@ from cspace.agents import campaign
 from cspace.agents.campaign import Campaign
 from cspace.agents.llm import ScriptedLLM
 from cspace.agents.protocol import CONDITIONS, DEFAULT_SNAPSHOT, MINI_VERSION, RULES
-from cspace.calibration import Cohort
+from cspace.calibration import Cohort, CohortError
 from cspace.evaluator.version import evaluator_version
 from cspace.reporting import CampaignReport
 
@@ -94,8 +94,13 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
     assert messages["formalized"][1]["content"].startswith(messages["transform"][1]["content"])
     args = ["study", "review", "pilot", "--wave", "1", "--ordinary", "ordinary",
             "--transform", "transform", "--formalized", "formalized"]
-    cli.main(args)
     out = tmp_path / "studies/pilot/wave-001"
+    cli.main([*args, "--blind"])
+    assert len(json.loads((out / "blind/scores.json").read_text())["cases"]) == 12
+    assert not (out / "comparison.json").exists()
+    with pytest.raises(ValueError, match="reviewer"):
+        cli.main([*args, "--finalize"])
+    cli.main(args)
     rows = json.loads((out / "comparison.json").read_text())
     assert len(rows) == 12 and len(rows[-1]["same_implementation"]) == 8
     assert all(r["harness"] == "mini" and r["harness_version"] == MINI_VERSION for r in rows)
@@ -126,6 +131,23 @@ def test_primary_cli(tmp_path, tiny_task, monkeypatch, capsys):
                        controls=[], task=str(tiny_task)) as cohort:
         agents = [m for m in cohort.enroll() if m["provenance"] == "agent"]
         assert [m["stratum"] for m in agents] == ["unclassified"]
+    cohort_args = dict(root=tmp_path / "cohorts", campaigns_root=str(tmp_path), controls=[], task=str(tiny_task))
+    pick = dict(source="formalized", candidate=rows[-1]["candidate"], stratum="reformulation")
+    with Cohort.create("chosen", selection=[pick], **cohort_args) as cohort:
+        agents = [m for m in cohort.enroll() if m["provenance"] == "agent"]
+        assert [(m["source"], m["source_candidate_id"], m["stratum"]) for m in agents] == [
+            ("formalized", pick["candidate"], "reformulation")]
+        assert json.loads((cohort.dir / "enrollment.json").read_text())["selection"] == [pick]
+    duplicate = dict(pick, source="ordinary", candidate=rows[0]["candidate"])
+    with Cohort.create("duplicate", selection=[pick, duplicate], **cohort_args) as cohort:
+        with pytest.raises(CohortError, match="duplicate source"):
+            cohort.enroll()
+        assert not cohort.members()
+    with Cohort.create("invalid", selection=[dict(pick, candidate="missing")], **cohort_args) as cohort:
+        with pytest.raises(CohortError, match="eligible final"):
+            cohort.enroll()
+    with pytest.raises(ValueError, match="selection replaces"):
+        Cohort.create("conflicting", selection=[pick], cap=3, **cohort_args)
     with Campaign("transform") as camp:
         for job in camp.jobs():
             transcript = json.loads(camp.archive.get_bytes(job["transcript"]))
@@ -156,8 +178,10 @@ def test_primary_settings(tmp_path, tiny_task):
         Campaign("custom", root=tmp_path)
     with pytest.raises(ValueError, match="literature box"):
         Campaign.create("leak", condition="ordinary", box="no.json", **common)
-    with pytest.raises(ValueError, match="mini supports only"):
-        Campaign.create("wrong", condition="dag", harness="mini", **common)
+    with Campaign.create("dossier", condition="dag", harness="mini", **common) as camp:
+        assert camp.config["workflow"] == "autonomous" and not camp.config["independent"]
+    with pytest.raises(ValueError, match="workflow"):
+        Campaign.create("wrong", condition="dag", workflow="unknown", **common)
     with pytest.raises(ValueError, match="max_turns"):
         Campaign.create("unbounded", max_turns=0, **common)
     with pytest.raises(ValueError, match="max_checks"):

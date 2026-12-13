@@ -1,4 +1,4 @@
-"""Prompt text for independent seed experiments and legacy research waves."""
+"""Prompt text for independent seed experiments and shared research waves."""
 
 import json
 
@@ -60,7 +60,7 @@ def seed_brief(model_py, train_config=None, register=None):
     return "\n\n".join(parts)
 
 
-def system_prompt(condition, task, budget, max_params, *, workspace=None) -> str:
+def system_prompt(condition, task, budget, max_params, *, workspace=None, mode=None, open_revision=False) -> str:
     if condition in CONDITIONS:
         goal = "Improve the starting small causal language model to reduce dev loss under the shared compute budget."
         if condition != "ordinary":
@@ -85,6 +85,33 @@ Call submit_experiment once when satisfied. Only passing versions may be submitt
 Before seeing results, call submit_proposal with your implementation and proposal. Describe the intended improvement, what you changed, why it should work, a checkable prediction, the control, how to interpret the test, and the scope of your claim. You may include an ablation that disables only the proposed mechanism.
 If training results are returned, call record_reflection. Separate observations from interpretation, compare with your prediction, classify the evidence, and state the next unresolved question."""
     rep = REPRESENTATION_DAG if condition == "dag" else REPRESENTATION_FLAT
+    if condition == "group":
+        rep = ("The parent's register specifies its revisable construction rules. Identify the relevant rule in your "
+               "proposal. If it changes, include the complete updated register in register_revision for future workers.")
+    if workspace:
+        goal = "Seek a useful change to a defining rule of the current design."
+        privacy = "Your drafts are private and you cannot see peers in this wave."
+        if workspace.get("evolution_root"):
+            goal = "Follow your assigned research priority within the group's transformed space."
+            if open_revision:
+                goal = "Follow your assigned research priority. All inherited construction rules are revisable."
+            privacy = "Current drafts and checks are private. Freeze your own preliminary idea with publish_sketch first."
+        if mode == "reconstruction":
+            revision = "new_formulation (context and nodes)" if condition == "dag" else "register_revision (complete text)"
+            rep = f"Start with an empty workspace. Use write_model to create main. Include your own {revision} at submission."
+        return f"""You are one of four research agents. Every reply must be a tool call.
+
+How should a small causal language model organize hidden state and allocate computation? {goal} Explain what the old rules excluded and what your implementation makes possible. A known method can transform a design. Separate any known precedent from your claim.
+
+{contract(task, budget, max_params)}
+
+{rep}
+
+You have up to {workspace["max_turns"]} model calls and {workspace["max_checks"]} CPU checks across main and ablation. Finish early when ready.
+1. Study your assignment and the frozen archive. You can read earlier candidates. {privacy} If adopting another branch's mechanism or evidence, read_candidate for that donor before locking the hypothesis. Describe the adoption and integration in transfers. Omit background reading.
+2. Call record_hypothesis once before drafting. Lock one change, its mechanism, a discriminating prediction, the control, test and scope. Distinguish the expected effect from tuning or extra compute.
+3. Use write_model or edit_model to build a draft. Run run_checks and revise as needed. A passing check only establishes engineering feasibility. Check any ablation separately with the same recipe and only the proposed mechanism disabled.
+4. Call submit_experiment with your change_type and any formulation edits. Use formulation_change for a changed construction rule, component_switch for a replacement under unchanged rules, ordinary_tuning for tuning, or uncertain. Submission freezes the passing code."""
     return SYSTEM.format(question=QUESTION, contract=contract(task, budget, max_params), representation=rep)
 
 
@@ -107,15 +134,17 @@ MODE_TEXT = {
 }
 
 
-def job_brief(mode, bulletin_text, parent_block, formulation_block, followup=None, wave=0) -> str:
-    parts = [f"WAVE {wave}. {MODE_TEXT[mode]}", "", "EVIDENCE BULLETIN (frozen at wave start)", bulletin_text]
+def job_brief(mode, bulletin_text, parent_block, formulation_block, followup=None, wave=0, *, autonomous=False,
+              assignment=None) -> str:
+    parts = [f"WAVE {wave}. {assignment or MODE_TEXT[mode]}", "", "EVIDENCE BULLETIN (frozen at wave start)", bulletin_text]
     if followup:
         parts += ["", "FOLLOW-UP TO DEVELOP (precommitted by an earlier job)", json.dumps(followup, indent=1)]
     if parent_block:
         parts += ["", parent_block]
     if formulation_block:
         parts += ["", formulation_block]
-    parts += ["", "When ready, call submit_proposal. Use the information tools first if useful."]
+    if not autonomous:
+        parts += ["", "When ready, call submit_proposal. Use the information tools first if useful."]
     return "\n".join(parts)
 
 

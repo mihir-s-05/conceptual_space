@@ -162,6 +162,41 @@ def test_archive_concurrent_publication(tmp_path, monkeypatch):
         assert not list(archive.objects.rglob("*.tmp"))
 
 
+def test_workers_publish_identical_blob_once(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from threading import Barrier
+
+    root = tmp_path / "archive"
+    with Archive(root):
+        pass
+    staged = Barrier(4, timeout=15)
+    write, replace = Path.write_bytes, os.replace
+    published = []
+
+    def stage(path, data):
+        size = write(path, data)
+        if path.suffix == ".tmp" and root in path.parents:
+            staged.wait()
+        return size
+
+    def publish(source, target):
+        published.append(target)
+        replace(source, target)
+
+    def worker():
+        with Archive(root) as archive:
+            return archive.get_bytes(archive.put_bytes(b"shared tool schema"))
+
+    monkeypatch.setattr(Path, "write_bytes", stage)
+    monkeypatch.setattr(os, "replace", publish)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(worker) for _ in range(4)]
+        assert [f.result() for f in futures] == [b"shared tool schema"] * 4
+    assert len(published) == 1
+    assert not list(root.rglob("*.tmp"))
+
+
 def test_archive_roundtrip(tmp_path, tiny_baseline, tiny_task):
     with Archive(tmp_path / "archive") as archive:
         seed, created = archive.add_candidate(tiny_baseline, action_mode="seed")

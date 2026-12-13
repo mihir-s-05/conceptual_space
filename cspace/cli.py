@@ -11,7 +11,7 @@ from pathlib import Path
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # must precede CUDA init
 
 from .paths import DATA_DIR, SEEDS_DIR  # noqa: E402
-from .agents.protocol import CONDITIONS, DEFAULT_MODEL, HARNESSES, TERRA  # noqa: E402
+from .agents.protocol import CONDITIONS, DEFAULT_MODEL, GROUP_CONDITIONS, HARNESSES, TERRA  # noqa: E402
 
 BASELINE_DIR = SEEDS_DIR / "baseline_decoder"
 
@@ -317,7 +317,8 @@ def cmd_campaign_init(args):
     elif args.model_snapshot and args.model_snapshot != overrides.get("model_snapshot"):
         for key in dates[1:]:
             overrides.pop(key, None)
-    flags = dict(condition=args.condition, harness=args.harness, model=args.model, reasoning_effort=args.effort,
+    flags = dict(condition=args.condition, harness=args.harness, history_peers=args.history_peer,
+                 model=args.model, reasoning_effort=args.effort,
                  **{key: getattr(args, key) for key in dates},
                  box=args.box, task=args.task, horizon_flops=args.horizon_flops,
                  smoke_fracs=list(_fracs(args.smoke_fracs)) if args.smoke_fracs else None,
@@ -328,6 +329,54 @@ def cmd_campaign_init(args):
     with Campaign.create(args.name, **overrides) as camp:
         print(f"created campaign {args.name} in {camp.dir}")
         print(json.dumps(camp.config, indent=2))
+
+
+def cmd_questions(args):
+    from .questions import export
+    print(export(args.name, args.kind))
+
+
+def cmd_revision(args):
+    from .agents import replay
+
+    dest = replay.folder(args.name)
+    if args.action == "init":
+        replay.prepare(dest, args.source)
+    elif args.action == "run":
+        replay.run(dest, _llm)
+    elif args.action == "review":
+        replay.review(dest)
+        print(dest / "cases")
+        return
+    else:
+        replay.verify(dest)
+    print(dest / "manifest.json")
+
+
+def cmd_evolve(args):
+    from .agents.campaign import Campaign
+    from .agents.evolution import group_names, initialize, run_through
+
+    if args.action == "review":
+        from .evolution_report import write_study
+        print(write_study(args.name) / "index.md")
+        return
+    if args.action == "init":
+        settings = json.loads(Path(args.config).read_text(encoding="utf-8")) if args.config else {}
+        settings.update(task=args.task or settings.get("task"))
+        if args.communication:
+            settings["communication"] = True
+        if args.open_revision:
+            settings["open_revision"] = True
+        if args.question_index:
+            settings["question_index"] = True
+        groups = initialize(args.name, **settings)
+        print("Created groups", *groups.values())
+        return
+    with Campaign(next(iter(group_names(args.name).values()))) as camp:
+        cfg = camp.config
+        llm = _llm(cfg.get("model_snapshot") or cfg["model"], cfg["reasoning_effort"], config=cfg)
+    run_through(args.name, args.through, llm)
 
 
 def cmd_campaign_run(args):
@@ -352,6 +401,9 @@ def cmd_campaign_status(args):
               f"cutoff {cfg.get('knowledge_cutoff') or 'unknown'}, "
               f"next wave {camp._meta_get('next_wave')}")
         workflow = cfg.get("workflow", "direct")
+        schedule = "independent seed jobs" if cfg.get("independent") else "shared group"
+        concurrency = min(4, max(1, int(cfg.get("parallel_jobs", 1))))
+        print(f"schedule {schedule}, 4 jobs per wave, concurrency {concurrency}")
         print(f"workflow {workflow}, up to {cfg['max_turns']} turns per job"
               + (f", {cfg['max_checks']} CPU draft checks" if workflow == "autonomous" else ""))
         ctl = camp._meta_get("control_experiment_id")
@@ -389,6 +441,20 @@ def cmd_campaign_prompt(args):
         print("--- tools\n" + json.dumps(request["tools"], indent=2))
 
 
+def cmd_campaign_transcripts(args):
+    from .agents.campaign import CAMPAIGNS_DIR, Campaign
+    from .agents.history import export_all, export_transcripts
+
+    if args.all:
+        count = export_all(CAMPAIGNS_DIR)
+        index = CAMPAIGNS_DIR / "transcripts.md"
+    else:
+        with Campaign(args.name) as camp:
+            count = export_transcripts(camp)
+            index = camp.dir / "transcripts" / "README.md"
+    print(f"Exported {count} transcripts to {index}")
+
+
 def cmd_campaign_job(args):
     from .agents.campaign import Campaign
 
@@ -419,6 +485,10 @@ def cmd_cohort_init(args):
         overrides["controls"] = [c for c in args.controls.split(",") if c]
     if args.overrides:
         overrides["stratum_overrides"] = json.loads(Path(args.overrides).read_text(encoding="utf-8"))
+    if args.selection:
+        overrides["selection"] = json.loads(Path(args.selection).read_text(encoding="utf-8-sig"))
+        if not isinstance(overrides["selection"], list):
+            raise ValueError("selection must be a list")
     with Cohort.create(args.name, **overrides) as coh:
         print(f"created cohort {args.name} in {coh.dir} (spec frozen, hash {coh.spec_hash[:12]})")
         print(json.dumps(coh.spec, indent=2))
@@ -457,7 +527,7 @@ def cmd_study_review(args):
     from .primary_review import review_conditions
 
     names = {key: getattr(args, key) for key in CONDITIONS}
-    print(review_conditions(args.study, names, args.wave))
+    print(review_conditions(args.study, names, args.wave, blind=args.blind, finalize=args.finalize))
 
 
 def cmd_study_compare(args):
@@ -617,19 +687,58 @@ def main(argv=None):
     s.add_argument("--effort")
     s.set_defaults(func=cmd_llm_ping)
 
+    s = sub.add_parser("questions", help="export question and retrieval evidence offline")
+    s.add_argument("name")
+    s.add_argument("--kind", choices=("campaign", "linked", "revision"), default="campaign")
+    s.set_defaults(func=cmd_questions)
+
+    s = sub.add_parser("revision", help="compare revision policies on frozen first-wave parents")
+    actions = s.add_subparsers(dest="action", required=True)
+    for action in ("init", "verify", "run", "review"):
+        c = actions.add_parser(action)
+        c.add_argument("name")
+        if action == "init":
+            c.add_argument("--source", required=True)
+        c.set_defaults(func=cmd_revision)
+
+    s = sub.add_parser("evolve", help="three linked four-worker groups on CPU")
+    actions = s.add_subparsers(dest="action", required=True)
+    c = actions.add_parser("init", help="create depth, memory and sharing groups")
+    c.add_argument("name")
+    c.add_argument("--task")
+    c.add_argument("--config", help="additional campaign settings (JSON)")
+    c.add_argument("--communication", action="store_true", help="allow two discussion rounds after private sketches")
+    c.add_argument("--open-revision", action="store_true",
+                   help="let the transformation worker revise inherited rules without requiring another change")
+    c.add_argument("--question-index", action="store_true",
+                   help="allow all roles to query and cite unresolved issues from earlier waves")
+    c.set_defaults(func=cmd_evolve)
+    c = actions.add_parser("run", help="run or resume all groups up to the given wave, inclusive")
+    c.add_argument("name")
+    c.add_argument("--through", type=int, required=True)
+    c.set_defaults(func=cmd_evolve)
+    c = actions.add_parser("review", help="index conversations and review completed waves offline")
+    c.add_argument("name")
+    c.set_defaults(func=cmd_evolve)
+
     s = sub.add_parser("campaign", help="research campaigns")
     csub = s.add_subparsers(dest="campaign_command", required=True)
     c = csub.add_parser("init", help="create a campaign (own archive, seeded with the baseline)")
     c.add_argument("name")
-    c.add_argument("--condition", choices=[*CONDITIONS, "dag", "flat"],
-                   help="default formalized. The three primary conditions always use independent jobs.")
+    c.add_argument("--condition", choices=[*CONDITIONS, *GROUP_CONDITIONS],
+                   help="default formalized. Use group for four workers sharing the seven-rule starting register.")
     c.add_argument("--harness", choices=HARNESSES,
-                   help="mini-SWE-agent for primary campaigns by default, native for dag and flat")
+                   help="mini-SWE-agent for primary and group by default. Select mini for autonomous dag or flat.")
     c.add_argument("--config", help="JSON campaign settings. Explicit CLI flags take precedence.")
     c.add_argument("--evaluation-mode", choices=["smoke", "engineering"],
-                   help="engineering runs independent CPU checks without scientific training")
-    c.add_argument("--independent", action="store_true", default=None,
-                   help="all four jobs challenge the seed with no history from previous jobs")
+                   help="engineering runs CPU checks without scientific training or ranking")
+    schedule = c.add_mutually_exclusive_group()
+    schedule.add_argument("--independent", action="store_true", default=None,
+                          help="all four jobs challenge the seed with no history from previous jobs")
+    schedule.add_argument("--shared", dest="independent", action="store_false", default=None,
+                          help="override an independent preset for a group, dag or flat campaign")
+    c.add_argument("--history-peer", action="append", metavar="NAME",
+                   help="link another shared campaign for on-demand history (repeat for each peer, on every member)")
     c.add_argument("--model")
     c.add_argument("--model-snapshot", help="pin the API request to this model version")
     c.add_argument("--knowledge-cutoff", help="documented model cutoff (YYYY-MM-DD)")
@@ -642,10 +751,10 @@ def main(argv=None):
     c.add_argument("--smoke-fracs", help="comma-separated fractions of the horizon")
     c.add_argument("--max-turns", type=int, help="maximum model calls per job (default 50)")
     c.add_argument("--workflow", choices=["autonomous", "direct"],
-                   help="primary campaigns default to autonomous drafting and CPU feedback")
+                   help="primary and group campaigns default to autonomous drafting and CPU feedback")
     c.add_argument("--max-checks", type=int, help="CPU draft evaluations per autonomous job (default 5)")
     add_hardware_args(c)
-    c.add_argument("--parallel-jobs", type=int, help="jobs of a wave run concurrently (default 1)")
+    c.add_argument("--parallel-jobs", type=int, help="concurrent jobs per wave (group defaults to 4, others to 1)")
     c.set_defaults(func=cmd_campaign_init)
     c = csub.add_parser("prompt", help="inspect a primary worker's first request offline")
     c.add_argument("name")
@@ -665,6 +774,11 @@ def main(argv=None):
     view.add_argument("--transcript", action="store_true")
     view.add_argument("--trajectory", action="store_true", help="emit the upstream mini-SWE-agent trajectory as JSON")
     c.set_defaults(func=cmd_campaign_job)
+    c = csub.add_parser("transcripts", help="export finished conversations to indexed text and JSON files")
+    source = c.add_mutually_exclusive_group(required=True)
+    source.add_argument("name", nargs="?")
+    source.add_argument("--all", action="store_true", help="export all local campaigns and write a combined index")
+    c.set_defaults(func=cmd_campaign_transcripts)
     c = csub.add_parser("report", help="case ledger, case cards (full and condition-neutral), summary")
     c.add_argument("name")
     c.add_argument("--delta", type=float, default=0.02, help="improvement threshold in nats for counting")
@@ -681,6 +795,9 @@ def main(argv=None):
     for condition in CONDITIONS:
         c.add_argument("--" + condition, required=True, metavar="CAMPAIGN")
     c.add_argument("--wave", type=int, required=True)
+    review_mode = c.add_mutually_exclusive_group()
+    review_mode.add_argument("--blind", action="store_true", help="prepare a shuffled first-pass review packet")
+    review_mode.add_argument("--finalize", action="store_true", help="validate, freeze and reveal the first pass")
     c.set_defaults(func=cmd_study_review)
     c = ssub.add_parser("compare", help="matched-pair comparison plus a blinded case pack")
     c.add_argument("study")
@@ -712,6 +829,7 @@ def main(argv=None):
     c = hsub.add_parser("init", help="create a cohort with a frozen spec")
     c.add_argument("name")
     c.add_argument("--source", action="append", help="source campaign name (repeatable)")
+    c.add_argument("--selection", help="ordered JSON list of source, candidate and stratum, replacing automatic selection")
     c.add_argument("--controls", help="comma-separated control names under seeds/controls or bundle paths ('' for none)")
     c.add_argument("--cap", type=int, help="agent candidates to enroll (default 10)")
     c.add_argument("--reform-quota", type=float, help="share of slots reserved for reformulations (default 0.5)")

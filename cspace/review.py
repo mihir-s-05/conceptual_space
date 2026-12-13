@@ -54,6 +54,11 @@ def _case(camp, job, seen):
                workflow=camp.config.get("workflow", "direct"), draft_checks=job.get("draft_checks", []),
                error=job.get("error"), proposal=prop, research_parent=pid, code_base=cand.get("code_base_id"),
                retrieved_donors=cand.get("donor_ids") or [], declared_transfers=prop.get("transfers", []),
+               history_access=[r for r in job.get("retrievals", [])
+                               if r["tool"] in ("list_history", "read_transcript", "read_candidate")],
+               evolution_role=plan.get("role"), sketch=job.get("sketch"), messages=job.get("messages", []),
+               discussion_access=[r for r in job.get("retrievals", [])
+                                  if r["tool"] in ("list_group_sketches", "finish_round", "read_messages", "read_discussion")],
                implementation_hash=key, same_source_and_config=list(seen[key]) if key else [],
                engineering_passed=(exp.get("checks") or {}).get("passed"), profile=exp.get("profile"),
                evaluation_status=exp.get("status"), results=job.get("summary"),

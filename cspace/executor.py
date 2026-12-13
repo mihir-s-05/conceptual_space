@@ -74,6 +74,8 @@ def normalize_spec(spec) -> dict:
     spec = dict(spec)
     spec.setdefault("kind", "local")
     spec.setdefault("slots", 1)
+    if spec["kind"] == "wsl-bwrap-cpu" and spec["kind"] not in _REGISTRY:
+        from . import wsl_cpu  # noqa: F401
     if spec["kind"] not in _REGISTRY:
         raise ValueError(f"unknown executor {spec['kind']!r}; registered: {sorted(_REGISTRY)}")
     if int(spec["slots"]) < 1:

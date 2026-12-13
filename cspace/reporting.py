@@ -41,7 +41,7 @@ CATEGORY = {"ordinary_tuning": "ordinary exploration", "component_switch": "know
             "formulation_change": "substantive reformulation", "uncertain": "uncertain"}
 CATEGORIES = list(CATEGORY.values())
 DEPENDENCY_TOOLS = ("query_box", "query_box(reference)")
-MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "box_hash", "harness", "harness_version",
+MATCH_KEYS = ("task_hash", "evaluation_mode", "independent", "engineering_schedule", "box_hash", "harness", "harness_version",
               "model", "model_snapshot", "max_output_tokens", "reasoning_context", "compact_threshold",
               "knowledge_cutoff", "snapshot_release", "reasoning_effort", "horizon_flops", "smoke_fracs", "eval_tokens", "seeds",
               "max_turns", "workflow", "max_checks", "max_repairs", "continuation_allowance", "max_params",
@@ -166,6 +166,8 @@ class CampaignReport:
             out.append({
                 "campaign": self.c.name, "condition": self.condition, "job_id": p["id"], "wave": p["wave"],
                 "slot": p["slot"], "mode": p["mode"], "status": job["status"],
+                "evolution_role": p.get("role"), "root_action": (job.get("proposal") or {}).get("root_action"),
+                "messages_sent": len(job.get("messages", [])),
                 "change_type": job.get("change_type"), "category": CATEGORY.get(job.get("change_type")),
                 "final_candidate_id": job.get("final_candidate_id"), "attempts": len(job["candidates"]),
                 "proposal_at": job.get("proposal_at"), "response_models": job.get("response_models", []),
@@ -179,6 +181,9 @@ class CampaignReport:
                 "copy_gain_delta": final["copy_gain_delta"] if final else None,
                 "late_position_loss_delta": final["late_position_loss_delta"] if final else None,
                 "dependency_retrievals_before_results": len(dep),
+                "transcript_reads": sum(r["tool"] == "read_transcript" for r in job["retrievals"]),
+                "peer_candidate_reads": sum(r["tool"] == "read_candidate" and "/" in r["target"]
+                                            for r in job["retrievals"]),
                 "formulation_reads_before_results": sum(r["tool"] == "read_formulation" and r.get("phase") == "propose"
                                                         for r in job["retrievals"]),
                 "dependency_targets": sorted({str(r["target"]) for r in dep}),
@@ -454,6 +459,10 @@ def check_match(dag_cfg, flat_cfg):
         problems.append(f"conditions are {dag_cfg['condition']}/{flat_cfg['condition']}, expected dag/flat")
     if not dag_cfg.get("task_hash") and dag_cfg.get("task") != flat_cfg.get("task"):
         problems.append("task paths differ")
+    if ("history_peers" in dag_cfg) != ("history_peers" in flat_cfg):
+        problems.append("history tools differ")
+    elif len(dag_cfg.get("history_peers", [])) != len(flat_cfg.get("history_peers", [])):
+        problems.append("number of linked history groups differs")
     for k in MATCH_KEYS:
         if dag_cfg.get(k) != flat_cfg.get(k):
             problems.append(f"{k}: {dag_cfg.get(k)!r} vs {flat_cfg.get(k)!r}")
@@ -479,6 +488,8 @@ def compare(study, pairs, campaigns_root=None, out_root=None, delta=0.02, seed=0
                 for n in rep["neutral"]:
                     all_cards.append({"pair": i, "arm": arm, "campaign": name, **n})
         problems = check_match(arms["dag"]["config"], arms["flat"]["config"])
+        if flat_name in arms["dag"]["config"].get("history_peers", []):
+            problems.append("comparison arms share research history")
         ws = (arms["dag"]["summary"]["waves_completed"], arms["flat"]["summary"]["waves_completed"])
         if ws[0] != ws[1]:
             problems.append(f"waves completed: {ws[0]} vs {ws[1]}")
