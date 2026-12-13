@@ -19,6 +19,8 @@ The [matched formalization study](docs/formalization/README.md) tests what the
 representation contributes on 12 different starting models. Four independent
 workers per parent get no list, implementation details, parent-specific rules
 or an instruction to write their own rules. Reviewers see only code and recipes.
+In the [48-job results](docs/formalization/results.md), all four conditions
+changed a rule on every parent. Most changes restored a rule from the seed.
 
 ## Optional shared campaigns
 

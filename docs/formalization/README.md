@@ -1,5 +1,7 @@
 # Matched formalization study
 
+Start with the [results and paired examples](results.md) or [read the agents' self-written descriptions](self-formulations.md).
+
 The [prospective protocol](protocol.md) defines the treatments, hypotheses, failure criteria and outcomes. The [blind rubric](blind-rubric.md) gives reviewers the implementation test. The [catalog](../../experiments/formalization-parents.json) maps the 12 exact parent implementations to the supplied rules. Keep the catalog away from reviewers until both sheets are locked.
 
 ## Recalculate the results offline
@@ -11,6 +13,8 @@ python -m experiments.formalization_review --ledger docs/formalization/cases.tsv
 ```
 
 Each ledger row corresponds to one randomized case. Use the implementation hash to find its readable parent name in the catalog. The common hash includes the job plan, parent files, tool schemas, configuration without the treatment and reconstructed neutral request. The packet hash covers both source programs and recipes. The first two rating files determine binary agreement and Cohen's kappa. For every sheet, the script computes outcomes independently. A paired contrast A−B counts which parents succeeded only in A and only in B, then subtracts the latter from the former. A missing count means zero. Divide by 12 for a rate difference. Mechanism families are reviewer-defined and include all completed implementations.
+
+Join [direction.tsv](direction.tsv) and [intent.tsv](intent.tsv) to [cases.tsv](cases.tsv) on the three-digit case ID. The first adds a post hoc classification using Astra's frozen families, a normalized program-and-recipe digest and an exact seed flag. The second records the main intended change and one supporting item from the initial analysis where available. The item in S states a restriction the child changes. In N, P and R it is enough for an uncertainty to mention the relevant architectural feature. The intent column records a human-readable comparison of the committed operation with the source by the first model reviewer.
 
 ## Rebuild the review from the private archive
 
@@ -28,6 +32,8 @@ python -m experiments.formalization_review formalization-20261212 docs/formaliza
 ```
 
 The private `outcomes.json` includes rating file digests. The ledger omits transcripts, model reasoning, hypotheses and the shuffle seed. The [test](../../tests/test_formalization.py) exercises the full workflow with 48 scripted workers and synthetic parents.
+
+For this pilot only, `python -m experiments.formalization_returns` prints the exploratory direction file from the archived blind packets, the original baseline and the locked Astra sheet. It uses parsed Python with comments and docstrings removed. Source equality after normalization does not detect every functional equivalence. Each packet digest must agree with the corresponding ledger row.
 
 ## Repeat generation
 
