@@ -15,6 +15,11 @@ experimental outcomes separately. Start with the [three levels](SPEC.md#three-le
 and [worked pilot review](docs/pilot_review.md). The [61-node audit](boxes/AUDIT.md)
 documents the earlier literature dossier.
 
+The [matched formalization study](docs/formalization/README.md) tests what the
+representation contributes on 12 different starting models. Four independent
+workers per parent get no list, implementation details, parent-specific rules
+or an instruction to write their own rules. Reviewers see only code and recipes.
+
 ## Optional shared campaigns
 
 ![Pipeline: agents question an assumption from the box, smoke-test the changed model, and add it to an archive that grows into a tree of models; each wave branches from that tree, and the archive feeds Stages A and B](docs/pipeline.svg)

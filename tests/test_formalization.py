@@ -8,6 +8,7 @@ from cspace.agents import evolution, formalization
 from cspace.agents.campaign import Campaign
 from cspace.agents.llm import ScriptedLLM
 from cspace.hashing import implementation_hash
+from experiments import formalization_review as review
 
 
 def test_four_arm_replay(tmp_path, tiny_task, monkeypatch):
@@ -78,6 +79,58 @@ def test_four_arm_replay(tmp_path, tiny_task, monkeypatch):
                 for job in c.jobs():
                     assert job["status"] == "completed"
                     assert job["initial_analysis"]["turn"] == 3
+    assert review.blind(dest) == {"completed": 48}
+    key = review.load(dest / "key.json")
+    assert len(key) == 48
+    for case in key:
+        data = review.load(dest / "blind" / f"{case}.json")
+        assert set(data) == {"parent", "child", "parent_recipe", "child_recipe"}
+        assert not any(s in str(data) for s in ("RULE", "DETAIL", "SECRET", "item 0"))
+        assert key[case]["analysis_turn"] == 3 and key[case]["hypothesis_turn"] == 5
+    ratings = tmp_path / "review.tsv"
+    ratings.write_text(
+        "case\tverdict\taxes\tfamily\tevidence\n"
+        + "".join(f"{case}\tno\t\tunchanged\tNo new operation\n" for case in key)
+    )
+    ledger = dest / "ledger.tsv"
+    result = review.report(dest, [ratings], export=ledger)
+    assert result["ratings"][0]["totals"]["N"]["success"] == 0
+    released = review.from_ledger(ledger)
+    assert review.analyze(released, [ratings]) == result
+    released[case]["common"] = "unmatched"
+    with pytest.raises(ValueError, match="matched arms"):
+        review.analyze(released, [ratings])
+    case = next(iter(key))
+    (dest / "blind" / f"{case}.json").write_text("{}")
+    with pytest.raises(ValueError, match="packet changed"):
+        review.report(dest, [ratings])
     catalog.write_text(catalog.read_text() + " ")
     with pytest.raises(ValueError, match="Changed pilot"):
         formalization.run(dest, factory)
+
+
+def test_matched_counts_and_agreement():
+    key, a, b = {}, {}, {}
+    for parent in range(2):
+        for arm in formalization.ARMS:
+            case = f"{arm}{parent}"
+            key[case] = {
+                "parent": parent,
+                "arm": arm,
+                "status": "completed",
+                "checks": 1,
+                "usage": {"calls": 3},
+            }
+            yes = parent == 1 or arm == "S"
+            a[case] = {
+                "verdict": "yes" if yes else "no",
+                "axes": "other" if parent else "depth",
+                "family": "routing",
+            }
+            b[case] = dict(a[case], verdict="yes" if parent else "uncertain")
+    assert review.agreement(a, b) == {"n": 8, "same": 7, "kappa": 0.75, "discordant": ["S0"]}
+    result = review.summarize(key, a)
+    assert result["contrasts"]["S-N"] == {"both": 1, "first_only": 1, "difference": 1}
+    assert result["totals"]["S"]["strict"] == 1
+    assert result["totals"]["N"]["strict"] == 0
+    assert review.summarize(key, b)["totals"]["N"]["inclusive"] == 2

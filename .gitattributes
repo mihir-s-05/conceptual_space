@@ -4,3 +4,4 @@
 *.toml text eol=lf
 *.yml text eol=lf
 *.lock text eol=lf
+docs/formalization/*.tsv text eol=lf
