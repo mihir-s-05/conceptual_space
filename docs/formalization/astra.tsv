@@ -1,0 +1,49 @@
+case	verdict	axes	family	evidence
+001	yes	memory	full_attention	The gated average over prior chunks disappears. Every earlier token now has an individual causal attention score.
+002	yes	depth	fixed_depth	The last two blocks previously bypassed queries and MLPs on nonpositive scores. Every position now executes both with narrower late MLPs.
+003	yes	depth	ffn_only_routing	Former bypasses now compute gated attention on every row. Only the MLP uses the positive-score index.
+004	yes	depth	fixed_depth	Two optional MLP updates after blocks two and four disappear. All tokens take six complete blocks.
+005	yes	memory	full_attention	A query in group two can now individually select any value in group one instead of a single pooled value.
+006	yes	memory	periodic_full_attention	Even-numbered visits now address individual distant positions previously reduced to two summaries per old segment.
+007	yes	depth	fixed_depth	Setting routed=False on all six visits removes per-token skipping in the final four. The width change is secondary.
+008	yes	depth	fixed_depth	Both refinement MLPs now execute on all rows, including the rows previously excluded by the router.
+009	yes	sharing	untie	Six separately instantiated blocks replace two passes over the same three. The fourth visit can now learn independently of the first.
+010	yes	depth	fixed_depth	Four ordinary blocks replace the routed stack. No token now skips the query and MLP via the selection mask.
+011	yes	depth	fixed_depth	Removing both conditional refinements eliminates the optional per-position MLP path even as the dense stack grows.
+012	yes	memory	periodic_full_attention	Visits three and six score a distant token separately where every parent visit previously used its chunk mean.
+013	yes	depth	ffn_only_routing	The score mask once selected queries and MLP updates together. Every row now receives attention before MLP selection.
+014	yes	sharing	untie	A single walk over six blocks replaces two walks over three. Corresponding visits can learn different weights.
+015	yes	depth	fixed_depth	The four-block stack disables all routing, removing the parent's bypass of late attention and MLP updates.
+016	yes	memory	periodic_full_attention	Blocks indexed 2 and 5 can directly select earlier individual values beyond the previous chunk. Every parent block pooled those chunks.
+017	yes	depth	fixed_depth	All five blocks process every position. The parent's final three blocks could bypass both updates at a position.
+018	yes	memory	periodic_full_attention	Every third visit uses full causal attention in place of the parent's pooled distant chunks.
+019	yes	depth	fixed_depth	The last half of the stack now runs attention and a narrower MLP for every token. Routed blocks could skip both.
+020	yes	sharing	untie	Removing the middle attention and MLP aliases allows blocks 4 and 5 to diverge from blocks 2 and 3.
+021	yes	sharing	untie	Visits four through six have new block instances instead of reusing the first three.
+022	yes	sharing	untie	Previously tied middle attention and feed-forward modules now own independent parameters on each visit.
+023	yes	sharing	untie	The second traversal of three shared blocks becomes visits through three separately parameterized blocks.
+024	yes	sharing	untie	A copied state initializes each second visit equally but the new Block has its own parameters. The parent reused the same object.
+025	yes	memory	periodic_full_attention	Every second visit can read exact past positions across chunks. The parent only read gated summaries outside the current chunk.
+026	yes	sharing	untie	The child removes both attention and MLP aliases across the two pairs of middle visits, allowing independent gradients and weights.
+027	yes	memory	full_attention	Finite per-head distance penalties leave all causal positions individually addressable. Previously distant segments supplied only summaries.
+028	yes	sharing	untie	Visits four and five no longer reuse the attention and MLP modules of visits two and three.
+029	yes	memory	full_attention	Query tiling in groups of 128 still scores every individual causal key. The parent collapsed distant chunks to means.
+030	yes	depth	fixed_depth	The new five-block loop omits routed blocks, so the late position-wise bypass no longer exists.
+031	yes	sharing	untie	Six distinct blocks replace repeated use of three. The remaining parity assertion does not tie weights.
+032	yes	memory	full_attention	The keys in a completed group of four now receive distinct scores from later groups, replacing pooled keys.
+033	yes	memory	full_attention	Older values previously available only through group means are individually selectable at every visit.
+034	yes	sharing	untie	Two pairs of middle blocks lose shared attention and MLP objects. Their weights may now differ.
+035	yes	memory	previous_block_retention	A new block's first query can still address the preceding completed block token by token. The parent pooled every completed group at a boundary regardless of group size.
+036	yes	depth	fixed_depth	The parent routed its final two blocks. Deleting those routes forces each query and MLP update to run.
+037	yes	memory	periodic_full_attention	Every third layer has exact global reads. The rest lose the distant summary path in favor of two local segments.
+038	yes	depth	fixed_depth	The routed class remains defined but is never instantiated. All six blocks must process every position.
+039	yes	memory	periodic_full_attention	Every third block now scores distant tokens individually. All parent blocks relied on gated averages for old chunks.
+040	yes	memory	full_attention	Replacing chunk attention throughout with causal attention removes the restriction to one summary per earlier chunk.
+041	yes	sharing	untie	Middle blocks previously pointed at two earlier attention and MLP pairs. The references are gone, so the parameters can diverge.
+042	yes	memory	full_attention	Every visit can now select a distant token directly rather than reading only learned segment summaries.
+043	yes	sharing	untie	The second cycle now owns separate blocks, allowing the first and fourth transformations to differ.
+044	yes	sharing	untie	Removing explicit attention and MLP reassignment frees the second use of each middle pair to learn independently.
+045	yes	sharing	untie	Six distinct block instances replace three invoked twice, releasing cross-visit parameter equality.
+046	yes	depth	fixed_depth	Five mandatory attention and MLP blocks replace a stack where later query and MLP work could be skipped per token.
+047	yes	sharing	untie	Both pairs of shared attention and MLP weights in the middle of the stack become independent.
+048	yes	depth	fixed_depth	Six fixed blocks replace five blocks and two selectively indexed refinements. No token has an optional update.
