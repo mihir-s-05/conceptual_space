@@ -15,7 +15,9 @@ The four conditions were the inherited construction register, a length-matched s
 
 The source at launch was `45991b7`, with evaluator `4a023f18eff3c8eb`. The private [manifest](../../archive/studies/g6-inheritance-20261213/manifest.json) has SHA-256 `d3f9d9e44ecaa15b971ef5f8a0b63fea06d63de8d72b7b6db87f56f0ae803c8c`. The [audit totals](../../archive/studies/g6-inheritance-20261213/audit.json) and the original records live in the local archive.
 
-## Scientific assessment pending
+## Independent second review pending
+
+The [first review](astra-results.md) covers all 144 jobs. Its judgments are provisional. Keep the analysis, ratings and condition key away from the independent reviewer.
 
 The [question packets](../../archive/studies/g6-inheritance-20261213/questions-blind.zip) and [program packets](../../archive/studies/g6-inheritance-20261213/programs-blind.zip) each contain 144 cases, instructions and an empty scoring sheet. Their identifiers are independently shuffled. Give raters only their assigned packet. Condition labels and the mapping are withheld, although proposal language may contain clues.
 

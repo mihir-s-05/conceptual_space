@@ -1,0 +1,231 @@
+{
+  "overall": {
+    "n": 144,
+    "clear": 80,
+    "partial": 46,
+    "no": 18,
+    "restoration": 127,
+    "transformation": 15,
+    "local_repair": 2,
+    "clear_restoration": 73,
+    "clear_transformation": 5,
+    "additional": 68,
+    "flagged": 81,
+    "controls": 54,
+    "programs": 108,
+    "mechanisms": 19
+  },
+  "arms": {
+    "A": {
+      "n": 36,
+      "clear": 19,
+      "partial": 12,
+      "no": 5,
+      "restoration": 34,
+      "transformation": 2,
+      "local_repair": 0,
+      "clear_restoration": 19,
+      "clear_transformation": 0,
+      "additional": 10,
+      "flagged": 20,
+      "controls": 13,
+      "programs": 33,
+      "mechanisms": 7
+    },
+    "B": {
+      "n": 36,
+      "clear": 20,
+      "partial": 12,
+      "no": 4,
+      "restoration": 32,
+      "transformation": 4,
+      "local_repair": 0,
+      "clear_restoration": 18,
+      "clear_transformation": 2,
+      "additional": 20,
+      "flagged": 22,
+      "controls": 13,
+      "programs": 32,
+      "mechanisms": 9
+    },
+    "C": {
+      "n": 36,
+      "clear": 24,
+      "partial": 8,
+      "no": 4,
+      "restoration": 31,
+      "transformation": 4,
+      "local_repair": 1,
+      "clear_restoration": 21,
+      "clear_transformation": 2,
+      "additional": 13,
+      "flagged": 14,
+      "controls": 14,
+      "programs": 31,
+      "mechanisms": 10
+    },
+    "D": {
+      "n": 36,
+      "clear": 17,
+      "partial": 14,
+      "no": 5,
+      "restoration": 30,
+      "transformation": 5,
+      "local_repair": 1,
+      "clear_restoration": 15,
+      "clear_transformation": 1,
+      "additional": 25,
+      "flagged": 25,
+      "controls": 14,
+      "programs": 33,
+      "mechanisms": 11
+    }
+  },
+  "paired_vs_B": {
+    "A": {
+      "clear": {
+        "difference_pp": -2.78,
+        "wins": 0,
+        "ties": 11,
+        "losses": 1
+      },
+      "transformation": {
+        "difference_pp": -5.56,
+        "wins": 0,
+        "ties": 10,
+        "losses": 2
+      },
+      "additional": {
+        "difference_pp": -27.78,
+        "wins": 2,
+        "ties": 2,
+        "losses": 8
+      }
+    },
+    "C": {
+      "clear": {
+        "difference_pp": 11.11,
+        "wins": 4,
+        "ties": 7,
+        "losses": 1
+      },
+      "transformation": {
+        "difference_pp": 0.0,
+        "wins": 2,
+        "ties": 8,
+        "losses": 2
+      },
+      "additional": {
+        "difference_pp": -19.44,
+        "wins": 2,
+        "ties": 2,
+        "losses": 8
+      }
+    },
+    "D": {
+      "clear": {
+        "difference_pp": -8.33,
+        "wins": 0,
+        "ties": 10,
+        "losses": 2
+      },
+      "transformation": {
+        "difference_pp": 2.78,
+        "wins": 2,
+        "ties": 9,
+        "losses": 1
+      },
+      "additional": {
+        "difference_pp": 13.89,
+        "wins": 3,
+        "ties": 8,
+        "losses": 1
+      }
+    }
+  },
+  "original_operations": {
+    "restoration": 126,
+    "transformation": 15,
+    "local_repair": 3
+  },
+  "families": {
+    "depth": {
+      "n": 48,
+      "clear": 28,
+      "partial": 2,
+      "no": 18,
+      "restoration": 35,
+      "transformation": 13,
+      "local_repair": 0,
+      "clear_restoration": 25,
+      "clear_transformation": 3,
+      "additional": 23,
+      "flagged": 28,
+      "controls": 18,
+      "programs": 43,
+      "mechanisms": 11,
+      "restoration_costs": {
+        "work_pct": {
+          "median_pct": 2.948,
+          "increases": 32
+        },
+        "parameters_pct": {
+          "median_pct": -0.023,
+          "increases": 2
+        }
+      }
+    },
+    "memory": {
+      "n": 48,
+      "clear": 36,
+      "partial": 12,
+      "no": 0,
+      "restoration": 45,
+      "transformation": 1,
+      "local_repair": 2,
+      "clear_restoration": 33,
+      "clear_transformation": 1,
+      "additional": 19,
+      "flagged": 23,
+      "controls": 16,
+      "programs": 38,
+      "mechanisms": 4,
+      "restoration_costs": {
+        "work_pct": {
+          "median_pct": 8.567,
+          "increases": 45
+        },
+        "parameters_pct": {
+          "median_pct": -0.027,
+          "increases": 0
+        }
+      }
+    },
+    "sharing": {
+      "n": 48,
+      "clear": 16,
+      "partial": 32,
+      "no": 0,
+      "restoration": 47,
+      "transformation": 1,
+      "local_repair": 0,
+      "clear_restoration": 15,
+      "clear_transformation": 1,
+      "additional": 26,
+      "flagged": 30,
+      "controls": 20,
+      "programs": 27,
+      "mechanisms": 4,
+      "restoration_costs": {
+        "work_pct": {
+          "median_pct": -0.826,
+          "increases": 0
+        },
+        "parameters_pct": {
+          "median_pct": 32.325,
+          "increases": 47
+        }
+      }
+    }
+  }
+}
