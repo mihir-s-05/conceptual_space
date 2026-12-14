@@ -1,5 +1,7 @@
 # Running the conditional depth pilot
 
+The completed three-round pilot has a [results report](results.md) and [48 case records](cases.tsv).
+
 Read the [prospective protocol](protocol.md) before opening any ratings. The pilot requires the local g6-inheritance-20261213 archive, TinyStories manifest, the original evaluator and [WSL CPU sandbox](../../README.md). Set CSPACE_WSL_VENV to the Linux path to the installed evaluator environment. The run command uses paid model inference through the existing Responses configuration. All evaluation is CPU engineering only.
 
 Choose a new study name for a new pilot. Commands below show the first round. Repeat for 2 and 3 after each selection. Run from the checkout root using the project Python environment.
