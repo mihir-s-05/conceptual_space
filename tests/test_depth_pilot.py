@@ -7,6 +7,7 @@ from test_group_workspace import CHECK, PROPOSAL, WRITE, offline  # noqa: F401
 from cspace.agents.campaign import Campaign, JobPlan
 from cspace.agents.llm import ScriptedLLM
 from experiments import depth_pilot as pilot
+from experiments import depth_results as results
 from experiments import depth_selection as selection
 
 
@@ -96,3 +97,20 @@ def test_protected_opening_can_be_resource_dominated():
     assert selection.select(rows) == [start, detour]
     assert selection.select([start]) == [start]
     assert selection.select([]) == []
+
+
+def test_repeated_first_round_pairs_share_a_parent():
+    rows = [
+        dict.fromkeys(results.METRICS, value) | {"round": 1, "arm": arm, "root": "depth1", "branch": branch}
+        for branch in (1, 2)
+        for arm, value in [("S", int(branch == 1)), ("N", int(branch == 2))]
+    ]
+    assert results.summarize(rows)["metrics"]["fact"] == {
+        "S": 1,
+        "N": 1,
+        "ahead": 0,
+        "tied": 1,
+        "behind": 0,
+    }
+    with pytest.raises(ValueError, match="Incomplete matched block"):
+        results.summarize(rows[:-1])
