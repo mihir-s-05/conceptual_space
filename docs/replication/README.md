@@ -1,5 +1,7 @@
 # Three-condition replication
 
+The [54-job results](results.md) include the [joined case table](cases.tsv) and [parent-level comparisons](summary.json). To verify the reported contrasts from the published sheets without access to the study archive, run `python -m pytest -q tests/test_replication_review.py -k published_replication`.
+
 Read the [prospective protocol](protocol.md) and [earlier pilot sensitivity analysis](pilot/README.md). The experiment compares self-formalization (S), factual observations with the same permission to revise rules (D), and experimental uncertainties (N). The frozen single-generation design keeps FLOP estimates out of selection. There is no score for merely writing down a possible new problem.
 
 ## Running a new study

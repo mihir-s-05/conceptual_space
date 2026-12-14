@@ -1,3 +1,4 @@
+import csv
 from types import SimpleNamespace
 
 import pytest
@@ -5,6 +6,50 @@ import pytest
 from experiments import replication
 from experiments import replication_analysis as analysis
 from experiments import replication_review as review
+
+
+def test_published_replication_from_locked_sheets():
+    """Reproduce the reported endpoint without a local campaign archive or inference."""
+    out = replication.PROTOCOL.parent
+    with (out / "cases.tsv").open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file, delimiter="\t"))
+    assert sorted((r["block"], r["arm"]) for r in rows) == sorted(
+        (f"{r['branch']}/{r['rep']}", r["arm"]) for r in replication.schedule()
+    )
+    sheets = {}
+    for kind in review.LABELS:
+        for reader in ("manual", "model"):
+            sheet = review.ratings(out / f"{reader}-{kind}.tsv", kind, len(rows))
+            assert sorted(sheet) == sorted(r[kind] for r in rows)
+            sheets[reader, kind] = sheet
+    summary = replication.load(out / "summary.json")
+    for r in rows:
+        assert r["block"].split("/")[0] == r["root"]
+        assert r["status"] == "completed"
+        labels = {k: v[r[k[1]]]["label"] for k, v in sheets.items()}
+        assert r["operation"] == labels["manual", "programs"]
+        assert r["model_operation"] == labels["model", "programs"]
+        assert r["model_uptake"] == labels["model", "questions"]
+        changed = r["operation"] == "transformation"
+        clear = labels["manual", "questions"] == "clear"
+        alt = r["model_operation"] == "transformation" and r["model_uptake"] == "clear"
+        expected = {
+            "transformed": changed,
+            "uptake": clear,
+            "success": changed and clear,
+            "model_success": alt,
+            "both": changed and clear and alt,
+        }
+        for key, value in expected.items():
+            assert int(r[key]) == value
+            r[key] = int(value)
+    assert analysis.overview(rows) == summary["contrasts"]
+    for key, count in summary["generation"].items():
+        assert sum(int(r[key]) for r in rows) == count
+    assert (
+        analysis.agreement([r["success"] for r in rows], [r["model_success"] for r in rows])
+        == summary["success"]
+    )
 
 
 def test_live_status_includes_new_arms(monkeypatch):

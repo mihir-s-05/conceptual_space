@@ -1,0 +1,55 @@
+case	label	evidence
+001	transformation	Outside layers 2 and 5, the heads routed to local_attention lose their pooled distant-memory path and attend only within the current and previous 16-token segments.
+002	restoration	The second pass now uses an independent second_qk projection instead of shared Q/K weights with a low-rank adapter.
+003	restoration	Blocks 3 and 4 now copy MLP state from blocks 1 and 2 instead of sharing their MLP module objects.
+004	transformation	Non-global blocks lose gated older-chunk memory and attend only to the current and preceding chunks, while layers 2 and 5 gain full causal attention.
+005	restoration	The routed full-or-quarter FFN is replaced by `self.mlp(self.norm2(x))` for every token, retaining a sigmoid gate.
+006	transformation	Routing now selects a past chunk per eight-query group rather than one chunk for the entire query block, changing the cross-token attention path.
+007	transformation	The adapter moves from modifying token values before causal attention to modifying the aggregated attention output, changing its cross-token path.
+008	restoration	Removing the assignments such as `self.blocks[3].mlp = self.blocks[0].mlp` restores untied FFN weights across layers.
+009	transformation	Refinement attention now updates only positions `offset::2` via `index_add`, instead of applying attention to every token.
+010	transformation	The loop routes each token to one of two disjoint expert slices, whereas the parent applied the full nonshared slice only to positive-score tokens.
+011	transformation	Alongside full causal attention, two KV heads are repeated across four query heads, introducing grouped KV sharing.
+012	restoration	The later MLPs now receive weight copies instead of sharing the earlier MLP modules, restoring untied weights.
+013	restoration	Attention and the always-computed FFN half lose their router scaling, while the other FFN half remains token-selected.
+014	restoration	Chunked local attention with gated memory is replaced by full causal attention using is_causal=True.
+015	restoration	The second pass now uses separately allocated output projections instead of sharing each block’s attention projection.
+016	restoration	Chunked local attention with gated memory is replaced by full causal attention using is_causal=True.
+017	restoration	Removing assignments such as `self.blocks[3].attn = self.blocks[1].attn` reverses cross-block weight tying.
+018	restoration	Removing the assignments that share MLPs between blocks 0–2 and 3–5 restores independently owned FFN weights.
+019	repair	The extension remains restricted to positive router scores, but its contribution is tapered as scores approach zero.
+020	restoration	Removing the assignments that share MLPs between blocks 0–2 and 3–5 restores independently owned FFN weights.
+021	restoration	The exact-memory branch replaces separately gated local and distant attention with a single full causal attention call.
+022	restoration	The base FFN path is no longer multiplied by `(2.0 - flat_gate)`, and the FFN router is untied from the attention router.
+023	restoration	The routed full-or-quarter FFN is replaced by `self.mlp(self.norm2(x))` for every token, retaining a sigmoid gate.
+024	restoration	Removing the assignments tying blocks 3 and 4’s MLPs to earlier blocks removes those explicit weight ties.
+025	transformation	Routing now selects a block for each group of eight queries using `::Q`, rather than one block for the entire chunk.
+026	transformation	Routing now chooses a chunk for each group of eight queries using `summary_logits[..., ::R, :]`, instead of one chunk for the whole block.
+027	repair	The same selected tokens receive updates, but their gates are multiplied by a clamped score-dependent ramp.
+028	transformation	The loop assigns positive and negative scores separate half-width expert slices, restricting positive tokens from the full nonshared FFN they previously used.
+029	restoration	Removing the assignments that share MLPs between blocks 0–2 and 3–5 restores independently owned FFN weights.
+030	restoration	Blocks 3 and 4 now share only MLP w3 with blocks 1 and 2, rather than sharing the entire MLPs.
+031	transformation	While layers 2 and 5 regain full causal attention, other layers lose compressed memory and attend only within the current and previous chunks.
+032	restoration	The FFN now runs as `self.mlp(z)` for all tokens instead of restricting part of its computation to tokens with positive scores.
+033	restoration	FFN routing now uses a separate `ff_router` instead of sharing attention’s router, and the base FFN branch no longer has gate-dependent scaling.
+034	transformation	The FFN now uses a separately trainable ff_router instead of sharing router, changing weight ownership.
+035	repair	The same selected tokens receive the update, but their gate coefficient changes to `2 * tanh(2 * scores)`.
+036	transformation	Routing now selects a potentially different past chunk for each group of eight queries instead of one chunk for the entire query block.
+037	transformation	Routing changes from one chosen chunk per block to a separate chosen chunk for each group of eight queries.
+038	restoration	All layers now use full causal attention, replacing local-plus-pooled memory with an incidental head-wise distance bias.
+039	restoration	The second pass reuses each block’s attention in the parent, while the child allocates n_layers independent blocks.
+040	restoration	All blocks now use the exact-memory path, which executes full causal attention; previously only blocks 2 and 5 did.
+041	transformation	With USE_SUMMARIES=False, the active output is local + zero, removing distant attention from every layer.
+042	restoration	The exact-memory branch replaces local attention plus gated older-chunk memory with full causal attention.
+043	restoration	The upper FFN half now runs on all tokens instead of only those with positive router scores.
+044	transformation	The new loop routes positive-score tokens through only the first routed channel block and nonpositive tokens through the second, replacing the positive-only full routed block.
+045	uncertain	The FFN switches to a new router, but the omitted attention-score computation leaves prior weight sharing unverified.
+046	repair	The extension remains eligible only when the score is positive, but its gate now ramps up over scores from 0 to 0.25.
+047	uncertain	Blocks 1 and 4 now use full causal attention, but the diff does not show how their previous attention path worked.
+048	restoration	Blocks 3 and 4 copy MLP parameters from blocks 1 and 2 instead of sharing their MLP objects.
+049	repair	The FFN still selects tokens with scores above zero, while the selected extension now uses a clamped ramp to smooth its gate.
+050	uncertain	The default rank changes from 16 to 64, but the diff does not show whether an active ValueAdapter uses that default.
+051	transformation	Routing now chooses a block for each eight-query group rather than one block for the entire chunk, changing cross-token access.
+052	restoration	Removing the assignments that share MLPs between blocks 0–2 and 3–5 restores independently owned FFN weights.
+053	restoration	The second pass now uses an independent output projection initialized from block.attn.proj instead of sharing that projection’s weights.
+054	restoration	Removing the assignments that reuse blocks 0–2’s MLPs in blocks 3–5 restores untied MLP ownership.

@@ -1,0 +1,55 @@
+case	label	evidence
+001	partial	The proposal compares fully independent attention with tied attention and states that neither has adapters, so it does not isolate a second-pass value subspace from extra output directions.
+002	clear	The proposal compares eight-query refreshes with a matched 32-query block-first control, using later-position and long-delay retrieval probes.
+003	clear	The proposed ramp targets the hard-threshold boundary and compares against the hard-gated seed and a detached-ramp control.
+004	clear	Selecting chunks every eight queries and comparing against a matched block-first control tests whether later queries benefit from more responsive addressing.
+005	clear	The proposal compares a joint local/pooled softmax against a matched hybrid using a query-only memory gate, testing whether joint competition improves prediction and long-context behavior.
+006	partial	The proposal removes both low-rank MLP-input adapters and tests untying the MLPs, rather than testing the adapters’ contribution, rank, or separate gate/value bases.
+007	clear	The proposal compares a tapered extension gate with a matched hard-jump ablation, directly testing the hard-threshold discontinuity while retaining the fallback.
+008	clear	The matched ablation compares post-attention with pre-attention FFN routing at a fixed FLOP horizon, directly testing the value of post-retrieval information.
+009	partial	Untying whole FFNs tests full-layer specialization while retaining the adapters, rather than testing their gate/value corrections or a different rank or basis.
+010	no	The proposal alternates refinement-attention queries while retaining the conditional FFNs, without testing fallback coverage, gate gradients, or extension starvation.
+011	clear	The proposal compares rank-64 second-pass value adaptation against a matched post-attention adapter at equal-FLOP checkpoints, testing both early learning and placement-specific gains.
+012	partial	The adapter-retaining ablation tests their value with independent FFNs, not whether they help later shared FFNs at fixed compute.
+013	partial	The matched ablation retains the same post-attention router, testing sparse versus dense execution rather than whether post-retrieval information improves allocation.
+014	clear	The proposal compares shared and independent FFNs at fixed FLOP horizons, including copy gain by delay, directly testing the shared model’s long-delay retrieval.
+015	clear	Selecting exactly one conditional group per token removes occupancy-dependent compute variation, while the fixed-group ablation tests whether content-dependent routing adds value.
+016	partial	Replacing shared FFNs with independent full matrices tests unsharing, not the benefit or rank/basis design of depth-specific low-rank preactivations.
+017	clear	The proposal compares eight-query microblock routing against a matched control that broadcasts the original block-first choice, directly testing whether later queries benefit from finer addressing.
+018	clear	The proposal compares a fully active 448-channel refinement FFN with a matched control that masks 336 channels for nonpositive router scores, testing the effects of hard thresholding and extension starvation.
+019	partial	The proposal replaces four-token summaries with exact-token attention rather than testing forced coverage against full-segment learned selection.
+020	clear	The matched tied-FFN ablation compares budgeted loss and copy gain by delay against independent FFNs while examining FLOPs and steps.
+021	partial	The proposal replaces grouped memory with exact attention in two layers, testing a related retrieval limitation without comparing forced coverage against full-segment learned selection.
+022	clear	The proposal compares independent FFN routers using post-attention versus pre-attention residuals at matched FLOP budgets.
+023	clear	The same-width hard-routing ablation compares quarter-fallback sparsity against dense sigmoid gating, testing whether threshold jumps and uneven channel exposure matter.
+024	partial	The proposal replaces pooled memory with exact global heads and compares retrieval against the seed, rather than testing forced four-token coverage against learned selection.
+025	clear	The proposed ramp is compared with a matched discontinuous split ablation to test whether the hard-threshold discontinuity matters.
+026	clear	Replacing query-gated split attention with a joint causal softmax in the two exact layers directly tests the joint-softmax alternative against the seed.
+027	clear	It compares tied and untied FFNs at equal-FLOP checkpoints and measures copy gain by delay, testing whether sharing preserves long-delay retrieval.
+028	clear	The proposal compares the gated seed with a model using joint causal softmax in two layers, directly testing a joint local/global alternative.
+029	clear	The proposal tests the hard-threshold concern by making the selected FFN update continuous at the routing boundary and comparing it with the discontinuous sparse seed.
+030	clear	Routing each eight-query group separately versus repeating the first group’s selection directly tests whether shorter routing spans improve access to chunks relevant to later queries.
+031	partial	Replacing all attention modules with exact dense attention tests token-level access, not forced coverage against full-segment learned selection or its proposed causes.
+032	clear	The smooth-ramp versus matched hard-gate comparison tests whether the threshold discontinuity affects prediction while preserving the shared prefix and inactive-token extension starvation.
+033	partial	The proposal unties full-rank w12 while keeping the low-rank adapters unchanged, testing reduced sharing rather than the adapters’ fixed-compute benefit or rank/basis tradeoff.
+034	partial	The proposal tests a recency prior against zero-slope dense attention, rather than testing forced four-token coverage or isolating its proposed sources of gains.
+035	clear	The matched tied-FFN control is compared with the independent model and seed at equal-FLOP checkpoints, including copy gain across delays.
+036	clear	The matched ablation repeats the first-query decision across subgroups, directly testing whether later-position routing improves on that shared choice.
+037	partial	The matched comparison measures tied versus independent FFNs’ copy_gain, but does not give the tied model extra equal-FLOP updates.
+038	clear	The matched control compares independent second-pass value and output projections at fixed FLOP milestones.
+039	clear	The matched tied-FFN control tests shared versus independent FFNs on long-delay copy gain at fixed-FLOP horizons.
+040	clear	The proposed matched hybrid compares query-gated split normalization with joint local/global softmax in the same two exact-attention layers.
+041	clear	The independent post-attention router is compared with a matched dense control that reuses the attention router, testing whether separate routing helps.
+042	clear	The all-exact gated ablation is compared with dense joint-softmax attention, directly testing whether joint local/global normalization improves on a query-only gate.
+043	clear	The proposal compares constant-width post-attention sign routing with a matched position-parity ablation to test learned routing against even tokenwise compute.
+044	partial	The matched ablation restores pooled branches, but does not test forced four-token coverage against learned selection or isolate the cause of fixed-budget gains.
+045	clear	The proposed dense 448-channel FFN is compared with a similarly active-width hard-routed control to test whether removing the threshold improves dev loss.
+046	clear	The proposal compares a second-pass value adapter with a matched adapter before the output projection under fixed-FLOP tests.
+047	clear	The proposal tests first-query routing by comparing independent eight-query chunk selections with a matched control that broadcasts the first selection across the block.
+048	clear	The proposal compares matched value-side and output-side adapters against a no-adapter ablation at shared FLOP checkpoints.
+049	partial	The ablation restores both FFN sharing and its adapters, so it tests the combined tradeoff rather than isolating whether depth-specific gate/value preactivations help shared FFNs.
+050	clear	The proposed early-budget comparison of independent-output models with and without the value adapter tests its incremental benefit beyond pass-specific output directions.
+051	clear	The matched ablation compares post-attention with pre-attention routing while tracking loss and routing work.
+052	clear	The proposal compares an all-exact query-gated split-attention ablation with a matched joint-softmax model, directly testing one comparison in the question.
+053	clear	The matched control replaces content-sign expert selection with position-based selection at equal active compute, testing whether post-attention routing adds value.
+054	clear	The proposal compares independent FFN routers against a matched shared-router control to test attention–FFN objective interference.

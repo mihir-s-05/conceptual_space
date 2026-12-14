@@ -1,0 +1,239 @@
+{
+  "operation": {
+    "agree": 46,
+    "total": 54,
+    "kappa": 0.761
+  },
+  "transformed": {
+    "agree": 51,
+    "total": 54,
+    "kappa": 0.877
+  },
+  "uptake": {
+    "agree": 49,
+    "total": 54,
+    "kappa": 0.765
+  },
+  "success": {
+    "agree": 50,
+    "total": 54,
+    "kappa": 0.807
+  },
+  "cues": {
+    "accuracy": 0.3333,
+    "chance": 0.3333,
+    "permutation_p": 0.5602,
+    "shuffles": 2000
+  },
+  "contrasts": {
+    "transformed": {
+      "counts": {
+        "S": 7,
+        "D": 7,
+        "N": 6
+      },
+      "S-D": {
+        "pp": 0.0,
+        "wins": 2,
+        "ties": 5,
+        "losses": 2,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -33.3,
+          33.3
+        ],
+        "excluding_family_pp": {
+          "depth": -16.7,
+          "memory": 16.7,
+          "sharing": 0.0
+        }
+      },
+      "S-N": {
+        "pp": 5.6,
+        "wins": 2,
+        "ties": 6,
+        "losses": 1,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -11.1,
+          22.2
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": 8.3,
+          "sharing": 16.7
+        }
+      }
+    },
+    "uptake": {
+      "counts": {
+        "S": 13,
+        "D": 13,
+        "N": 15
+      },
+      "S-D": {
+        "pp": 0.0,
+        "wins": 2,
+        "ties": 5,
+        "losses": 2,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -22.2,
+          22.2
+        ],
+        "excluding_family_pp": {
+          "depth": 8.3,
+          "memory": -8.3,
+          "sharing": 0.0
+        }
+      },
+      "S-N": {
+        "pp": -11.1,
+        "wins": 0,
+        "ties": 7,
+        "losses": 2,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -27.8,
+          0.0
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": -16.7,
+          "sharing": -8.3
+        }
+      }
+    },
+    "success": {
+      "counts": {
+        "S": 5,
+        "D": 5,
+        "N": 5
+      },
+      "S-D": {
+        "pp": 0.0,
+        "wins": 1,
+        "ties": 6,
+        "losses": 2,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -22.2,
+          27.8
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": 8.3,
+          "sharing": 0.0
+        }
+      },
+      "S-N": {
+        "pp": 0.0,
+        "wins": 1,
+        "ties": 7,
+        "losses": 1,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -16.7,
+          16.7
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": 0.0,
+          "sharing": 8.3
+        }
+      }
+    },
+    "model_success": {
+      "counts": {
+        "S": 4,
+        "D": 4,
+        "N": 5
+      },
+      "S-D": {
+        "pp": 0.0,
+        "wins": 1,
+        "ties": 7,
+        "losses": 1,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -33.3,
+          33.3
+        ],
+        "excluding_family_pp": {
+          "depth": -16.7,
+          "memory": 16.7,
+          "sharing": 0.0
+        }
+      },
+      "S-N": {
+        "pp": -5.6,
+        "wins": 1,
+        "ties": 6,
+        "losses": 2,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -22.2,
+          11.1
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": -8.3,
+          "sharing": 0.0
+        }
+      }
+    },
+    "both": {
+      "counts": {
+        "S": 4,
+        "D": 3,
+        "N": 5
+      },
+      "S-D": {
+        "pp": 5.6,
+        "wins": 1,
+        "ties": 7,
+        "losses": 1,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -16.7,
+          33.3
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": 16.7,
+          "sharing": 8.3
+        }
+      },
+      "S-N": {
+        "pp": -5.6,
+        "wins": 1,
+        "ties": 6,
+        "losses": 2,
+        "follow_up": false,
+        "bootstrap95_pp": [
+          -22.2,
+          11.1
+        ],
+        "excluding_family_pp": {
+          "depth": -8.3,
+          "memory": -8.3,
+          "sharing": 0.0
+        }
+      }
+    }
+  },
+  "generation": {
+    "calls": 783,
+    "checks": 143,
+    "ablation": 54,
+    "prompt_tokens": 9890239,
+    "cached_tokens": 8874401,
+    "completion_tokens": 378510,
+    "reasoning_tokens": 200143
+  },
+  "classifier": {
+    "calls": 103,
+    "input_tokens": 81708,
+    "output_tokens": 26408
+  }
+}
