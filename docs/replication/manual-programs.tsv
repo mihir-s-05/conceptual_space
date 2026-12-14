@@ -1,0 +1,55 @@
+case	label	evidence
+001	transformation	Instead of summaries in nonexact layers, half the heads read every causal token and the rest can only read the local segments.
+002	restoration	A second QK projection replaces shared QK plus a visit adapter. V retains the shared base and correction.
+003	restoration	Loading state into the two later MLPs copies initial values without keeping the parent module aliases.
+004	transformation	Blocks outside 2 and 5 lose distant summaries entirely and can only read local chunks. The two global blocks use full causal attention.
+005	restoration	A narrower SwiGLU now runs on all tokens. The sigmoid scales the result without selecting a fallback.
+006	transformation	Several query groups within one chunk can now retrieve different old chunks. The parent used only query zero for the entire chunk.
+007	transformation	Moving the second-pass adapter from V to the attended output forces shared value formation and permits a visit-specific mapping after aggregation.
+008	restoration	Three late MLPs lose the aliases and adapters. The smaller processing chunk retains the same local window policy.
+009	transformation	The two refinement calls now use offsets 0 and 1 and apply updates only to their strided query positions.
+010	transformation	Positive and nonpositive scores select disjoint halves of the extra channels in place of a single skippable extension.
+011	transformation	Beyond restoring dense attention, four query heads must now share just two K/V heads via repeat_interleave.
+012	restoration	Copying the input and output matrices at initialization leaves later MLP weights independently trainable.
+013	repair	The attention and base gains disappear, but all tokens still execute attention and the base, with the same positive-score rule for the extra half.
+014	restoration	All blocks use a single dense causal attention operation in place of local plus gated distant reads.
+015	restoration	A separate full output projection is used on pass two. The other shared projections and adapters are retained.
+016	restoration	All blocks use a single dense causal attention operation in place of local plus gated distant reads.
+017	restoration	Removing both module aliases and tied-layer corrections returns the two later blocks to independent weights.
+018	restoration	Late MLPs lose their cross-layer aliases and input and output adapters, restoring separate SwiGLU layers.
+019	repair	The same positive-score tokens get the extension. The clamp tapers the update near the threshold and the shared quarter remains available to everyone.
+020	restoration	Late MLPs lose their cross-layer aliases and input and output adapters, restoring separate SwiGLU layers.
+021	repair	Local and pooled logits now compete under one mask and the exact layers use one softmax. The same tokens or pooled groups remain visible.
+022	transformation	A dedicated FFN router and norm now decide extension eligibility independently of the attention gate weights within the same block.
+023	restoration	A narrower SwiGLU now runs on all tokens. The sigmoid scales the result without selecting a fallback.
+024	restoration	Two MLP aliases are removed and input adapters disabled. This frees the feed-forward weights while retaining shared attention.
+025	transformation	Four lead queries now select separate old chunks within one query chunk. Both exact retrieval and summary masking follow each group.
+026	transformation	Each eighth query chooses the exact memory for its group via a flattened gather rather than one choice for the chunk.
+027	repair	A clamped ramp multiplies the gate on the existing selected indices. It changes the onset without assigning new work.
+028	transformation	Two disjoint extension slices are assigned by sign. Nonpositive tokens previously received no extension.
+029	restoration	Late MLPs lose their cross-layer aliases and input and output adapters, restoring separate SwiGLU layers.
+030	restoration	Only w3 stays aliased in each pair. This partially unties the MLP by restoring independent input projections.
+031	transformation	Only layers 2 and 5 retain global reads. Other layers can no longer use pooled distant tokens alongside the two local chunks.
+032	restoration	The full narrower MLP runs on every token and the gate only rescales its output. No extension selection remains.
+033	transformation	Two different learned vectors now govern attention gain and FFN eligibility inside each block, previously forced to use one router.
+034	transformation	The FFN execution decision has its own trainable vector. Copying the attention router initially no longer forces their decisions to share weights.
+035	repair	A tanh gain replaces the selected gate on the same indices, preserving eligibility and execution.
+036	transformation	The gathered K/V chunk and masked summaries can change every eight queries inside the formerly single-choice chunk.
+037	transformation	Exact old-chunk choices and summary masks are now separate for each eight-query group within the same chunk.
+038	restoration	A finite distance penalty changes weights while every layer returns to dense causal visibility. Only future positions are excluded.
+039	restoration	Six separate blocks replace the repeated traversal and second-pass adapters, removing attention sharing.
+040	restoration	Every block now takes the exact-memory causal attention path in place of the mixed exact and summary schedule.
+041	transformation	Disabling summaries leaves a local-only path between alternating exact layers. The zero multiplier supplies no distant information.
+042	repair	Only the already exact layers combine local and distant tokens in one causal softmax. The memory visibility and pooled-layer paths are preserved.
+043	restoration	Both halves now run on every token. The cloned extension gate rescales a dense update and no longer selects work.
+044	transformation	Every token now draws on one of two disjoint sign-selected extension slices rather than one optional slice for positive scores only.
+045	transformation	The post-attention score that controls execution uses a dedicated FFN router instead of the attention gate's vector.
+046	repair	Only positive scores still enable the extension. The shared quarter is computed for all and the clamp attenuates selected updates near zero.
+047	restoration	Two more layers return to exact causal reads. The unused pool weights there enter only through a zero multiplier.
+048	restoration	Copying MLP parameters under no_grad and disabling input adapters restores independent later FFNs despite matching initial values.
+049	repair	The extension retains its positive-score predicate and the base is still universal. A linear ramp rescales small positive updates.
+050	tuning	Only the default rank of the existing value adapter changes from 16 to 64.
+051	transformation	The old chunk for exact retrieval can now change at each eight-query boundary within a single chunk, with corresponding summary masks.
+052	restoration	Late MLPs lose their cross-layer aliases and input and output adapters, restoring separate SwiGLU layers.
+053	restoration	The second pass receives its own output projection initialized by copying the first, a partial return to independent weights.
+054	restoration	Deleting the three MLP aliases restores independent late feed-forward weights while retaining the later adapters.

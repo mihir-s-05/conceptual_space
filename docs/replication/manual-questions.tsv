@@ -1,0 +1,55 @@
+case	label	evidence
+001	partial	The main and tied control both omit adapters and test whole attention sharing. They do not isolate the second-pass value subspace or compare its placement.
+002	clear	Refreshing retrieval every eight queries versus repeating the block-first address in the same gather layout tests address staleness.
+003	clear	The ramp targets the hard onset while a forward-identical detached version probes the additional gradient.
+004	clear	Comparing four selections against the broadcast block-first choice while matching geometry directly targets relevance to later queries.
+005	clear	Two dense layers are kept fixed while pooled summaries compete jointly or use a query-only gate.
+006	partial	The main and the main comparator both drop the input adapters and target whole-MLP tying. No prediction compares the tied control directly with the adapter seed.
+007	clear	A matched hard-jump control keeps conditional work and fallback fixed to test smoothing the extension boundary.
+008	clear	The pre-attention control matches the independent router and fixed base to test what retrieval adds.
+009	partial	Untying all FFN projections with adapters held fixed tests overall specialization, leaving the specific contribution of gate/value updates unresolved.
+010	no	Alternating attention queries and a dense masked control test attention work. They leave the questioned FFN fallback and threshold alone.
+011	clear	A rank-64 value correction competes against the same rank after attention, with a delayed-copy prediction to distinguish retrieved features from output capacity.
+012	clear	A matched adapter-on versus adapter-off contrast asks whether late preactivation updates pay for their work, albeit with the FFNs now untied.
+013	clear	Removing attention gating and fixing base gain directly targets router conflict and suppression. The sparse versus dense ablation does not isolate those effects.
+014	clear	Both sharing designs use smaller query chunks and the prediction compares equal-budget loss and delayed copying. Throughput remains open.
+015	clear	Fixing active width tackles occupancy drift, and the fixed-first-group control probes whether post-attention content selection adds value.
+016	partial	Averaging paired FFNs tests independent weights across the full module. Both versions keep the same adapters and do not isolate the proposed input corrections.
+017	clear	The ablation retains the group layout but broadcasts a single address, testing whether later groups need different memories.
+018	clear	The same-width masked comparison tests the threshold and extension coverage while preserving dense matrix work.
+019	partial	Comparing exact split and exact joint attention tests normalization and token fidelity, leaving forced coverage versus learned segment selection unresolved.
+020	clear	With alternating attention and no adapters in either model, the commitment compares tying at fixed work and forecasts long-delay copy gain.
+021	partial	The main contrast changes the number of exact layers. The grouped layers keep the same coverage rule and neither arm tests learned segment selection.
+022	clear	The ablation moves the independent FFN decision before attention, targeting the contribution of retrieved information.
+023	clear	An equal-width hard quarter-fallback comparison targets continuous gradients versus sparse exposure, despite unequal work.
+024	partial	Both new models discard pooled groups and test where to place exact heads, leaving the coverage tradeoff bundled into the seed contrast.
+025	clear	Comparing the ramp against the otherwise identical discontinuous split targets the threshold with the fallback preserved.
+026	clear	Replacing split attention only in exact layers tests old-key competition against the parent while leaving pooled layers unchanged.
+027	clear	The seed comparison isolates MLP sharing with adapters intact and sets an explicit tolerance for lost delayed retrieval.
+028	partial	The ablation compares two global layers to local-only access. Joint versus gated normalization is listed as an unresolved alternative.
+029	clear	The revised commitment smooths the conditional jump and uses a surrogate derivative to test the gradient explanation.
+030	clear	The stated test varies selection granularity at fixed gather shape and predicts better copy beyond the local window.
+031	partial	The matched test varies KV sharing in two exact models. Neither varies how the parent selects or pools summaries.
+032	clear	The narrow ramp directly tests the output jump against a hard gate while acknowledging that inactive tokens still cannot train the extension.
+033	clear	Untying w12 alone against the seed targets gate/value specialization, with a second control reallocating freedom to output projections.
+034	no	The matched test targets a recency bias within dense attention. Neither the prediction nor the control tests the source of a four-token coverage effect.
+035	clear	Holding adapter removal fixed, the matched control restores the three FFN ties and the proposal checks delayed retrieval as well as loss.
+036	clear	The eight-query selector competes with the original address in each subgroup and the proposal flags the remaining summary-gradient confound.
+037	clear	The comparison uses the same local and global visits and sets a quantitative longest-delay copy threshold against the tied control.
+038	clear	Swapping which of the value and output maps gets full pass-specific capacity targets the value versus output explanation directly.
+039	clear	The tied no-adapter control and copy predictions directly address the sharing tradeoff under equal training work.
+040	clear	The matched hybrid switches only the two exact layers between joint normalization and the query-gated split.
+041	clear	A dense shared-router control tests whether separating the extension weights reduces interference even with the base gain held constant.
+042	clear	An all-exact gated comparison lets the worker test joint competition without pooling as the alternative explanation.
+043	clear	Holding token work constant and contrasting sign with position tests post-retrieval specialization without variable total width.
+044	partial	Toggling the entire pooled branch tests its marginal value and work, but cannot distinguish forced coverage from learned segment selection or pooling statistics.
+045	clear	The fixed-width model competes with a hard control matched at expected occupancy to test whether the threshold hurts prediction.
+046	clear	The matched adapter moves from before to after attention with the new QK maps held fixed, and delayed copy is predicted to favor the value side.
+047	clear	A repeated block-first choice in the same tensor layout tests whether refreshed addresses help delayed retrieval.
+048	clear	The same-sized output correction competes with the value adapter and a no-adapter control at fixed work.
+049	partial	Both the MLP ties and associated adapters change in the comparison. The stated target is their combined cost, without testing the input updates separately.
+050	clear	Removing value adapters only in the independent-output variant tests what they add beyond freeing the output map.
+051	clear	The ablation holds the separate router and mandatory half fixed and moves the router input across the retrieval step.
+052	clear	Both main and control expose exact tokens throughout, directly comparing joint attention with query-gated split attention.
+053	clear	One expert per token removes workload drift and an equal-work position assignment tests whether content routing earns its cost.
+054	clear	A function-matched shared control tests whether separate FFN weights help with conflicting gate updates, retaining sparse execution.
