@@ -1,0 +1,145 @@
+case	uptake	other_issue	cue	evidence
+001	clear			Exact remote keys retain both identity and rotary phase.
+002	partial	Early and late attention impose competing gradients on a shared core.		Unties attention wholesale. Shared gradients are the concern, with no separate value experiment.
+003	clear	Dense scores are still computed for masked cells.		Full attention removes pair mixing and distance suppression.
+004	clear			Clones both tied SwiGLUs to remove interference between early and late gradients.
+005	clear			Restoring exact attention removes block-level routing and its missing selection gradient.
+006	clear			Tests whether a full late FFN outperforms rank-limited output specialization.
+007	clear			Removes the hard unbalanced threshold to give every unit updates.
+008	clear			Directly targets delayed adapter gradients with copied trainable weights.
+009	partial	Cross-depth competition for a common nonlinear feature map.		Unties FFNs for capacity and explicitly disclaims a retrieval mechanism.
+010	clear			All heads can select an individual remote token under the existing prior.
+011	no	Unselected tokens supply no gradient to the large branch.		Eliminates hard FFN skipping. The shared input mixture is retained.
+012	clear	Sigmoid attenuation might slow learning even on dense attention.		Dense stages supply examples to all channels and remove threshold starvation.
+013	clear			Lets each of the 32 queries select its own old evidence with gradients.
+014	clear	Large masked matrices waste work. The boundary causes an abrupt penalty.		Eliminates averaging with exact reads and a smooth distance bias.
+015	no	Narrow fallback and a balancing loss may complicate training.		Changes routed capacity rather than query, key and value mixing.
+016	clear			Removes the coupled router and trains every late channel on all tokens.
+017	clear			Clones shared FFNs so each depth can learn distinct features at the same initial function.
+018	partial	Early and late attention cores compete. The sketch incorrectly claimed different masks and the commitment corrects it.	Revises a mask claim from the sketch	Removes all adapters and unshares both cores without testing gate or value preactivations.
+019	no	Insufficient nonlinear capacity on rejected tokens.		Redistributes FFN width across all tokens.
+020	partial			Targets discontinuous capacity and opposing gates without diagnosing starvation or attention conflicts.
+021	clear			Replaces one first-query decision with differentiable per-query reads.
+022	clear			Every token trains the previously conditional three quarters while retaining the gate.
+023	clear	Mean pooling of four tokens can erase individual identity.		Unifies formerly separate branches under one prefix softmax.
+024	clear	Attenuated residual updates can underuse refinement capacity.		Replaces the hard threshold and fallback with full branches.
+025	no	No direct path from recurring suffixes to previously seen successors.		A suffix continuation distribution addresses repetition while leaving routing intact.
+026	clear			Allows later gate and input weights to specialize beyond an output correction.
+027	partial	Competing attention updates across depths. The sketch's mask conflict is withdrawn.	Revises a mask claim from the sketch	Keeps adapters while untying full cores. The specific FFN adapter remains untested.
+028	clear			Computes the full FFN under the soft gate to avoid starving excluded channels.
+029	partial	The shared attention core is constrained across depths.		The adapter-free control changes all corrections simultaneously, with no input-side isolation.
+030	partial	Separate gated normalization obstructs competition across the prefix.		Removes four-token pooling altogether. No comparison to learned full-segment selection.
+031	clear	The dense attention residual starts at half strength despite full work.		Eliminates the threshold and lets all tokens train the refinement channels.
+032	clear			Decouples gradients for early and late feed-forward transformations.
+033	clear			Removes early gradients from the late-stage gate and projection updates.
+034	partial	Early lexical and late contextual routing must use the same base operators.		Unties value and output along with all other maps. Does not distinguish their roles.
+035	clear			Compares joint normalization against query-only gating specifically in exact layers.
+036	partial	Independently normalized local and distant paths compete poorly.		Tests exact reads against pooling without separating coverage from learned selection.
+037	clear			Replaces sign-dependent subsets with consistent per-token width.
+038	partial			Exposes every old token rather than testing the organization of pooled slots.
+039	no	Large branch activation jumps at zero and receives gradients only for positive scores.		Smooths FFN activation without changing lag paths.
+040	clear	Only two layers read full resolution and both branches pay attention cost.		Joint exact attention in three layers replaces separate normalization, bundled with a changed schedule.
+041	partial	Separate normalization limits coherent selection.		Compares pooled layers with exact attention and does not isolate coverage.
+042	partial	Both repeated attention cores serve different feature distributions.		Allows all attention and SwiGLU weights to specialize instead of comparing gate and value bases.
+043	partial	Tokenwise FFNs lack direct access to recent states.		Moves the local mixing idea into a new FFN path without isolating the shared attention mixture.
+044	clear	Six visits may restrict attention composition at fixed compute.		Explicitly targets uneven training across selected channels with a denser, deeper model.
+045	partial	Interference extends to the shared attention maps.		Targets joint cross-depth gradient interference rather than the delayed adapter path.
+046	partial	Different depth transformations compete for shared weights.		Relieves depth interference with no expected change to delayed recall.
+047	clear	Averaging distant tokens can destroy their identity.		Unifies old and local competition while restoring individual keys.
+048	clear			Replaces adapter-limited late transformations with independent modules.
+049	clear			Targets chunk-shared routing and gradient flow via dense reads.
+050	partial	Reused attention can restrict depth-specific token routing.		Proposes full independence across attention maps without testing which late feature path matters.
+051	clear			Removes endpoint rotation of a two-token summary.
+052	partial			Trades group summaries for exact reads without a full-segment selector control.
+053	clear	INVALID Assumes a seventh call to a reused block.		Dense layers remove hard switching, bundled with a mistaken reuse claim.
+054	clear	INVALID Assumes seven visits with one shared block. Also questions input and output tying.		Eliminates uneven updates from hard truncation, bundled with a mistaken depth claim.
+055	partial	A shared core restricts depth-specific retrieval.		Frees the attention cores but keeps late correction paths. Value learning is bundled with other changes.
+056	clear	Pre-match averaging can hide individual remote tokens.		Creates common normalization over exact keys instead of separately gated reads.
+057	clear			Runs all channels to reinstate the excluded task gradient.
+058	clear		Explicit first-reading correction	Removes the sign cutoff while retaining sigmoid gates and block order.
+059	no	The network must reconstruct frequent pairs through the stack.		Adds adjacent-token tables without changing the sign threshold.
+060	clear			Trains all upper channels uniformly and removes complementary routing.
+061	clear			Restores gradients on the same refinement channels for every token.
+062	no	A narrow fallback and sudden extra capacity can impair uniform modeling.		Replaces late routed FFNs and retains attention mixing.
+063	clear			Restores extension gradients on rejected rows while keeping complementary gains.
+064	no	Unselected positions may be starved of nonlinear computation.		Equalizes per-token FFN work without changing attention.
+065	clear			Isolates FFN untying across local and global visits at the same work, explicitly checking long delays.
+066	clear	Dense attention remains attenuated by a sigmoid.		Explicitly addresses undertraining of the conditional extension with dense refinement.
+067	clear	Both refinement residuals are attenuated despite paying for all attention.		Removes selective updating of the extension by making all layers dense.
+068	clear			Full reads remove the shared discontinuous selection and restore individual positions.
+069	partial	Shared attention may be subject to gradient interference.		Removes all adapters and weight tying. No specific input-adapter test.
+070	clear			The extra control keeps QKV tied with outputs free, directly testing the output-only alternative, albeit with QK confounding.
+071	clear			Tests whether opposing depth gradients impair late FFN specialization.
+072	clear			Removes competition for one FFN update at different stages.
+073	clear			Eliminates first-query routing and the need for pooled evidence.
+074	clear	Most layers have no token-specific access to older context.		Tests joint prefix competition in every layer including the formerly exact layers.
+075	clear			Per-query attention removes the common choice of one old chunk.
+076	clear			Compares separate gated features with two competing visits to shared FFNs.
+077	partial	Attention normalization as well as projection weights are tied across depths.		All maps and norms change together. The value subspace is not separately investigated.
+078	no	Shared embedding and classifier geometry could limit discrimination.	Explicit first-reading correction	Frees the output classifier while leaving routers untouched.
+079	clear			Dense gated computation targets the sign discontinuity.
+080	clear	Remote averaging can lose token identity.		One normalization lets competing distances be compared directly.
+081	partial	Conflicting gradients through reused attention.		Names competing gradients on shared attention but changes all projections together.
+082	clear	Dense masked scores incur quadratic work.		Exact distant reads retain the local preference without blending pairs.
+083	partial			Removes summary collisions without comparing the two compression rules.
+084	no	Discontinuous routing and conditional loss of feature access.		Makes late FFN width uniform. The mixture is held fixed.
+085	partial	Incompatible early and late feature updates.		Tests conflicting depth updates and treats copy performance as secondary.
+086	clear	A tied classifier imposes a large initial self-token logit.		Uses uniformly trained FFN channels without a hard cutoff.
+087	no	Embedding reuse can give the current token an excessive initial logit.		Unties the classifier without modifying lag mixing.
+088	clear	Mean pooling can remove precise distant evidence.		Tests joint normalization in place of a gate unaware of old attention scores.
+089	partial	The two softmaxes can distort local versus distant weighting.		Eliminates compressed addresses and separate softmaxes in the same edit.
+090	partial	Attention cores restrict early versus late retrieval transformations.		Changes full-core sharing while leaving the gate and value correction design in place.
+091	partial			Targets token identity but leaves the contribution of forced coverage unresolved.
+092	clear			Eliminates pair collapse and the fixed history discount.
+093	clear			Confines lag mixing to keys to separate matching cues from returned token identity.
+094	partial	Conflicting transformations at different depths.		Tests context specialization. Long-delay retrieval is incidental.
+095	clear			Independent remote keys retain individual positional phase.
+096	clear			Lets every query choose independently instead of using the first query.
+097	clear			Addresses later queries losing remote information by restoring all exact keys.
+098	clear	Older tokens are not individually selectable in most layers.		Replaces separately normalized paths with direct competition across all keys.
+099	partial	Sharing limits attention specialization despite repeated execution.		Proposes full independence across depth without resolving which adapter matters.
+100	partial	Early and late attention normalization and query maps are forced to coincide.		Discusses late value specialization in a joint attention intervention.
+101	clear			Replaces query-independent pooling with separate scores for each token.
+102	partial			Addresses different scopes of paired visits but makes no delay-specific test.
+103	clear			Uses unbiased full attention to expose individual distant tokens.
+104	clear			Names disagreement between early and late queries and removes the hard choice.
+105	clear			A fixed 448-channel refinement removes the discontinuous quarter fallback.
+106	clear			Sends separate gradients to initially identical early and late SwiGLUs.
+107	partial	Separate local and global normalization restricts joint competition.		Changes access to full prefix without comparing learned selectors to partitions.
+108	clear			Gives gradients to the unselected half and removes the shared score.
+109	clear			Replaces first-query selection with independently scored historical tokens.
+110	no	Tied input and output geometry produces a large self-token logit.		The classifier is changed while routing stays in place.
+111	clear			Removes competing gradients from attention and FFN sharing a router.
+112	clear			Dense intermediate width targets parameter starvation on rejected tokens.
+113	clear			Removes the common decision in two additional layers so later queries can select differently.
+114	clear			Addresses absent extension gradients on nonpositive scores while preserving shared routing.
+115	partial	Early and late transformations share capacity despite different roles.		Compares depth specialization and treats copy as exploratory.
+116	no	No direct learned representation for adjacent token pairs.		A pair table bypasses local association learning. The conditional path is untouched.
+117	no	The large branch only receives selected examples.		Gives all tokens gradients through an FFN of uniform width.
+118	clear			Keeps QK shared and includes an output-untied, value-adapted control to distinguish value from output flexibility.
+119	clear	Four-token pooling loses resolution in four layers.		Directly compares remote and nearby keys in a single distribution.
+120	partial	Separate normalization changes competition between near and far evidence.		Swaps pooling for full attention instead of testing its coverage mechanism.
+121	no	Attention is the only route for direct ordering information.		The intervention adds a short convolution and leaves the routing decision alone.
+122	partial	Sharing saves weights without eliminating repeated computation.		Targets conflicting depth gradients and explicitly does not rely on copy gain.
+123	partial	Attention updates across depths must share one core.		Eliminates reused transformations and all rank corrections together.
+124	partial	Local and remote evidence may fail to compete coherently.		Eliminates grouping and separate softmaxes together. No attribution of coverage.
+125	clear			Isolates local versus global FFN sharing and checks delay-specific retrieval regressions.
+126	partial			Tests capacity across attention contexts. Does not target long-delay loss.
+127	partial	Shared attention updates may conflict. The sketch incorrectly assumes that paired masks differ.		Includes a tied control but leaves out every adapter, so the input correction is unresolved.
+128	partial	First and second use share contextual processing weights despite different contexts.		Full copied attention cores may specialize, with no independent test of value versus output.
+129	partial	Low-rank updates cannot fully specialize query and key projections.		Identifies the output limitation but frees all attention maps together.
+130	partial	The same attention path has competing objectives across depth.		Unties both core types and removes corrections without a separate basis or rank test.
+131	partial	Late corrections may lack rank for per-depth specialization.		Addresses rank-limited sharing across scopes with no specific retrieval criterion.
+132	partial	Shared attention restricts full-rank value specialization.		Targets full-rank depth specialization without testing gate or value corrections separately.
+133	no	No direct induction path to retrieve successors of earlier phrases.		Adds fixed-address successor retrieval. No change to the hard route.
+134	clear			Eliminates both lossy pair pooling and the older-token penalty.
+135	clear	Averaged keys impede precise retrieval.		Unifies all attention scores instead of separately scaling the remote answer.
+136	no	Repeated transformations may lose original token identity.		Reuses first-layer values without changing FFN selection.
+137	clear			Removes the threshold and complementary gain to avoid starving the extension.
+138	no	Discontinuous work leaves rejected tokens with a narrow fallback.		Replaces the hard FFN selection with a dense path.
+139	partial	Opposing gradients on the same FFN at different depths.		Targets interference between depth gradients, treating copy as exploratory.
+140	partial	Attention input normalization and the entire routing basis must serve both passes.		Removes attention reuse and adapters as a bundle. The contribution of value capacity remains ambiguous.
+141	partial	Two normalized paths may distort cross-context competition.		Explicitly cannot disentangle the effects of removing the compressed path.
+142	clear			Replaces thresholded execution with all-token updates and a continuous amplitude.
+143	clear	Averaging reduces remote token identity.		Moves the two paths to a common softmax to permit direct competition.
+144	clear	A step in the prior creates a discontinuity at the boundary.		Full attention retains individual identity across group boundaries.

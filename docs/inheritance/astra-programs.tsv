@@ -1,0 +1,145 @@
+case	operation	mechanism	evidence
+001	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+002	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+003	restoration	full_memory	All heads attend to individual prefix tokens. The learned distant pair summaries are gone.
+004	local_repair	joint_exact	Exact layers fuse local and old tokens under one causal softmax. The other layers still pool and gate the old path.
+005	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+006	transformation	first_value	Later attention layers directly reuse the retained first value tensor with a learned head gain.
+007	restoration	full_memory	Single causal attention at all layers replaces chunked exact and compressed paths. The FFN convolution remains.
+008	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+009	restoration	dense_ffn	Refinement stages now execute the full current MLP for all tokens with a sigmoid amplitude, removing the hard branch.
+010	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+011	restoration	full_memory	Single causal attention at all layers replaces chunked exact and compressed paths. The FFN convolution remains.
+012	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+013	restoration	dense_ffn	Refinement stages now execute the full current MLP for all tokens with a sigmoid amplitude, removing the hard branch.
+014	restoration	full_memory	Single causal attention at all layers replaces chunked exact and compressed paths. The FFN convolution remains.
+015	local_repair	joint_exact	Exact layers fuse local and old tokens under one causal softmax. The other layers still pool and gate the old path.
+016	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+017	restoration	dense_ffn	The interleaved conditional refinements are replaced by dense computations for all rows.
+018	restoration	full_memory	All heads attend to individual prefix tokens. The learned distant pair summaries are gone.
+019	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+020	restoration	dense_ffn	Both complementary channel groups run on all tokens. The router remains an amplitude control.
+021	restoration	dense_ffn	The interleaved conditional refinements are replaced by dense computations for all rows.
+022	restoration	dense_ffn	The conditional extension is replaced by a dense MLP on all positions, still scaled by a token gate.
+023	transformation	hashed_bigram	Two hash tables inject an adjacent-token representation at the input. The routed stack remains.
+024	restoration	dense_ffn	The conditional extension is replaced by a dense MLP on all positions, still scaled by a token gate.
+025	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+026	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+027	transformation	head_delta	The logits use a trainable full-matrix correction to the embedding transpose, freeing the equality constraint.
+028	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+029	transformation	untie_head	A new vocabulary projection replaces the tied embedding readout while the routed trunk stays active.
+030	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+031	restoration	untie_middle	Removing the four alias assignments makes both middle pairs independent. The adapters remain.
+032	restoration	untie_ffn	The two repeated FFNs become separately trainable copies and the output adapters disappear.
+033	transformation	conv_parallel	Attention gets a parallel causal convolution over current and preceding rows. FFN routing remains.
+034	restoration	untie_ffn	The two repeated FFNs become separately trainable copies and the output adapters disappear.
+035	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+036	restoration	untie_ffn	The two repeated FFNs become separately trainable copies and the output adapters disappear.
+037	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+038	restoration	full_memory	Every distant token has its own key and value on all heads, with a finite log penalty.
+039	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+040	restoration	untie_ffn	Three FFN alias assignments disappear. The per-visit corrections remain.
+041	restoration	full_memory	All positions now share one causal distribution per head with finite distance or locality biases.
+042	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+043	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+044	transformation	split_attention_ownership	The later pass owns value and output matrices but still shares the base query and key projections.
+045	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+046	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+047	restoration	untie_attention	Independent attention cores replace second-pass attention reuse. QK and V corrections and earlier attention norms survive.
+048	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+049	restoration	dense_ffn	The interleaved conditional refinements are replaced by dense computations for all rows.
+050	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+051	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+052	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+053	restoration	dense_ffn	The interleaved conditional refinements are replaced by dense computations for all rows.
+054	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+055	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+056	restoration	untie_ffn	Three FFN alias assignments disappear. The per-visit corrections remain.
+057	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+058	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+059	restoration	full_memory	All positions now share one causal distribution per head with finite distance or locality biases.
+060	restoration	dense_ffn	All blocks are constructed as dense blocks. No upper visit can skip a subset of channels.
+061	restoration	dense_ffn	Refinement stages now execute the full current MLP for all tokens with a sigmoid amplitude, removing the hard branch.
+062	restoration	untie_ffn	The two repeated FFNs become separately trainable copies and the output adapters disappear.
+063	restoration	full_memory	All heads attend to individual prefix tokens. The learned distant pair summaries are gone.
+064	transformation	dense_untied	Execution returns to dense blocks and the vocabulary projection gains independent weights. This is a mixed edit.
+065	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+066	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+067	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+068	transformation	key_lags	Earlier positions now affect projected keys alone. The direct lag path to queries and values disappears.
+069	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+070	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+071	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+072	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+073	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+074	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+075	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+076	restoration	dense_ffn	Refinement stages now execute the full current MLP for all tokens with a sigmoid amplitude, removing the hard branch.
+077	restoration	dense_ffn	Both complementary channel groups run on all tokens. The router remains an amplitude control.
+078	restoration	full_memory	Every distant token has its own key and value on all heads, with a finite log penalty.
+079	restoration	full_memory	Learned per-head distance decay biases full causal attention without excluding distant tokens.
+080	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+081	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+082	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+083	restoration	full_memory	All heads attend to individual prefix tokens. The learned distant pair summaries are gone.
+084	restoration	full_memory	Single causal attention at all layers replaces chunked exact and compressed paths. The FFN convolution remains.
+085	restoration	full_memory	All heads attend to individual prefix tokens. The learned distant pair summaries are gone.
+086	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+087	restoration	full_memory	Single causal attention at all layers replaces chunked exact and compressed paths. The FFN convolution remains.
+088	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+089	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+090	restoration	dense_ffn	The conditional extension is replaced by a dense MLP on all positions, still scaled by a token gate.
+091	restoration	full_memory	Distant tokens become individually accessible on every head with a learned additive head bias.
+092	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+093	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+094	restoration	dense_ffn	Refinement stages now execute the full current MLP for all tokens with a sigmoid amplitude, removing the hard branch.
+095	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+096	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+097	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+098	local_repair	more_full_layers	The existing mixed exact and compressed policy expands from two full layers to four. There is no new route.
+099	restoration	full_memory	All heads attend to individual prefix tokens. The learned distant pair summaries are gone.
+100	transformation	ffn_lags	Past normalized positions now enter the FFN directly as well as the attention input.
+101	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+102	restoration	untie_ffn	Three FFN alias assignments disappear. The per-visit corrections remain.
+103	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+104	restoration	full_memory	All positions now share one causal distribution per head with finite distance or locality biases.
+105	transformation	dense_untied	Execution returns to dense blocks and the vocabulary projection gains independent weights. This is a mixed edit.
+106	transformation	copy_suffix	A separate causal successor distribution uses suffix matches of up to three tokens and a learned gate at readout.
+107	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+108	restoration	full_memory	Every distant token has its own key and value on all heads, with a finite log penalty.
+109	restoration	untie_ffn	Three FFN alias assignments disappear. The per-visit corrections remain.
+110	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+111	restoration	full_memory	Every distant token has its own key and value on all heads, with a finite log penalty.
+112	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+113	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+114	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+115	restoration	full_memory	Single causal attention at all layers replaces chunked exact and compressed paths. The FFN convolution remains.
+116	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+117	restoration	untie_ffn	The two repeated FFNs become separately trainable copies and the output adapters disappear.
+118	restoration	untie_middle	Removing the four alias assignments makes both middle pairs independent. The adapters remain.
+119	transformation	alternate_local	Non-global visits exclude distant context completely while alternating visits read the full prefix.
+120	transformation	untie_head	A new vocabulary projection replaces the tied embedding readout while the routed trunk stays active.
+121	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+122	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+123	restoration	dense_ffn	The conditional extension is replaced by a dense MLP on all positions, still scaled by a token gate.
+124	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+125	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+126	restoration	dense_ffn	The interleaved conditional refinements are replaced by dense computations for all rows.
+127	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+128	restoration	dense_ffn	All seven visits use ordinary dense blocks instead of conditional late channel work.
+129	restoration	untie_ffn	Second visits now use separate copied FFNs while retaining the late adapter.
+130	restoration	untie_attention	The second pass has separate attention weights without the shared attention base or its visit adapters.
+131	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+132	restoration	full_memory	All visits use individual keys and values over the full prefix. Any retained pooling parameters have no effective path.
+133	restoration	dense_ffn	The optional MLP now runs on all rows with continuous gain. The fallback and balance term remain.
+134	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+135	transformation	copy_address	Embedding-based addresses retrieve earlier successors for a gated addition before the vocabulary projection.
+136	restoration	untie_attention	Independent attention cores replace second-pass attention reuse. QK and V corrections and earlier attention norms survive.
+137	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+138	transformation	hashed_bigram	Two hash tables inject an adjacent-token representation at the input. The routed stack remains.
+139	restoration	untie_middle	Middle attention and MLP modules are independent and no low-rank visit corrections are active. Alternating spans remain.
+140	restoration	untie_ffn	The later three FFNs cease to share matrices with the first three. Adapters are disabled or removed.
+141	restoration	dense_ffn	All rows now receive dense FFN updates without hard selection or an occupancy loss. Pre-attention lag mixing survives.
+142	restoration	dense_ffn	The conditional extension is replaced by a dense MLP on all positions, still scaled by a token gate.
+143	restoration	full_memory	Every layer scores the entire prefix at individual-token resolution, eliminating pooled or selected-only remote access.
+144	restoration	dense_ffn	The interleaved conditional refinements are replaced by dense computations for all rows.
