@@ -1,0 +1,145 @@
+case	operation	mechanism	evidence
+001	restoration	untie_shared_weights	Adds second_mlp copied from block.mlp for blocks[:-1] and uses it on visit 1; with second_attn, visit norms and final_block already separate, no block weight is reused across the two visits (adapters kept)
+002	restoration	untie_shared_weights	Deletes blocks[3].attn/mlp=blocks[1] and blocks[4]=blocks[2] aliasing plus every LowRankUpdate path; six independently owned blocks remain with the parent's even-layer local window unchanged
+003	restoration	restore_dense_attention	Deletes grouped local/past attention, pool_selector and 2:1 pair pooling; all heads use SDPA is_causal=True so every past token is individually addressable again
+004	restoration	restore_dense_attention	exact_memory=True for every block and exact branch now returns SDPA is_causal=True early; chunk-local plus pooled mean-of-4 memory becomes dead code, so all layers address every prior token
+005	restoration	untie_shared_weights	late_mlps (copies of block.mlp) used when visit==1; parent's remaining shared MLP weights become visit-specific so the loop is a fully untied 6-block stack plus retained rank-16 adapters
+006	transformation	first_layer_value_residual	First executed block's v is returned and threaded through all later blocks (order 0,1,2,4,5,3), each adding value_scale*first_v to its own v; a retained layer-0 value stream is newly readable at every depth
+007	restoration	restore_dense_attention	ChunkAttention replaced by CausalAttention (SDPA is_causal) in all layers; compressed G=4 memory, chunk window and sigmoid memory gate removed, causal gate_conv kept
+008	restoration	restore_dense_attention	After init every block.attn.exact_memory=True and pool_queries/summary_gate deleted; all layers take the early SDPA is_causal path, removing segment-local plus learned-summary memory
+009	restoration	dense_ffn_soft_gate	ConditionalRefinement drops ffn_scores>0 split between full MLP and 1/4-width fallback; every token gets x+sigmoid gate*mlp(norm2(x)), refinement MLP mult reduced to 7/4
+010	restoration	remove_routing	Upper layers become plain Block with SwiGLU hidden=3/4 of full instead of RoutedBlock; router gates and score>0 extra-half allocation are gone
+011	restoration	restore_dense_attention	Chunk-local plus gated compressed/exact memory replaced by plain causal SDPA in every block; chunk_size dropped from CONFIG, MLP conv unchanged
+012	restoration	remove_routing	RoutedBlock class deleted and all six layers built as Block; upper layers lose the router-gated attention and score>0 extra-half FFN selection
+013	restoration	dense_ffn_soft_gate	Refinement FFN no longer allocates full vs hidden//4 width by router sign; full self.mlp applied to all tokens times sigmoid(ffn_scores)
+014	restoration	restore_dense_attention	CausalAttention with is_causal SDPA replaces ChunkAttention everywhere; pooled-memory layers 0,1,3,4 regain per-token distant keys
+015	local_repair	exact_layers_joint_softmax	Only layers 2 and 5 (exact_memory) change: local chunk plus sigmoid-gated separate memory softmax becomes one causal SDPA; their reachable token set is unchanged and layers 0,1,3,4 keep G=4 compressed memory
+016	restoration	untie_shared_weights	Deletes blocks[3..5].mlp=blocks[0..2].mlp aliasing and both rank-16 adapter paths; each layer owns its SwiGLU, alternating 64-token local/global attention unchanged
+017	restoration	remove_routing	ConditionalRefinement and unused sparse_queries deleted; the two refinements become ordinary Blocks with ungated attention and full FFN, a plain 7-layer stack
+018	restoration	restore_dense_attention	Replaces exact/pooled head split and grouped lookback machinery with plain causal SDPA; pooled heads regain per-token keys for distant positions
+019	restoration	remove_routing	Routed layers 2-5 (128-unit fallback for all plus remaining expert only for scores>=0) replaced by a single dense SwiGLU per block; balance aux loss dropped, input lag mixing kept
+020	restoration	dense_ffn_soft_gate	RoutedBlock computes extra=gate*mlp(flat_h,mid,hidden) for every token instead of index_select on score>0; hard allocation replaced by complementary soft gates
+021	restoration	remove_routing	DenseRefinement applies attention and a 7/4-mult MLP to every token with learned scalar gains (0.5) instead of per-token sigmoid routers and score>0 width split
+022	restoration	dense_ffn_soft_gate	RoutedBlock drops scores>0 index_select of hidden units 256: and computes the full self.mlp(z) for every token scaled by 2*sigmoid(ffn_router); formerly unselected tokens get the whole FFN
+023	transformation	hashed_bigram_embedding	Adds two 32749-bucket hashed embeddings of (idx[t-1],idx[t]) projected and added to x at positions 1..T-1; each position's input now directly encodes its previous token, a new pre-attention cross-position path
+024	restoration	dense_ffn_soft_gate	Same source as 022: hard token selection for the routed FFN half removed, all tokens receive gate*mlp(z) through the full hidden width
+025	restoration	remove_routing	All layers plain Block with mlp_mult lowered to 2.5; upper-half token selection for the extra FFN half and router gates no longer run
+026	restoration	untie_shared_weights	Same source as 002: sharing assignments and all low-rank/QK/MLP-input adapters removed, giving an untied 6-block stack with unchanged local/global alternation
+027	transformation	untie_output_embedding	Adds a full vocab x d_model output_delta (zero-init) so logits use emb.weight+0.25*delta; output projection gains independently owned parameters instead of exact input-embedding tying
+028	restoration	untie_shared_weights	Removes blocks[3]/[4] aliasing to blocks[1]/[2] and all adapter classes and call sites; remaining model is a plain untied stack with alternating 128-token local attention
+029	transformation	untie_output_embedding	Adds a separate output Linear(d_model,vocab) used for logits instead of emb.weight; routing and lag mixing unchanged
+030	restoration	restore_dense_attention	Every Block built with full_attention=True, so the chunk-local plus top-1 routed chunk plus pooled-summary path never runs; all layers use dense causal softmax
+031	restoration	untie_shared_weights	Only the four alias lines are deleted; blocks 3 and 4 get independent attn/mlp while the now-redundant zero-init adapters on blocks 1-4 stay active
+032	restoration	untie_shared_weights	Deletes OutputAdapter/late_adapters and adds full late_mlps copied from block.mlp for visit 1; with second_attn and per-visit norms the depth is fully untied
+033	transformation	parallel_causal_conv	Adds per-block zero-init depthwise causal conv1d (kernel 4, left pad 3) on norm1(x) summed with attention in both Block and RoutedBlock; a new fixed-span cross-position path alongside attention
+034	restoration	untie_shared_weights	Same source as 032: rank-16 adapter replaced by a full per-visit SwiGLU copy, removing the last shared MLP weights across visits
+035	restoration	untie_shared_weights	Second pass uses new second_attns (fresh init) and second_attn_norms instead of block.attn+rank-16 QK/V adapters; with second_mlps already separate, no weights are shared across the two passes
+036	restoration	untie_shared_weights	late_mlps = SwiGLU copies of blocks[:-1].mlp used on visit 1 and adapter class removed; parent's shared MLP ownership is fully untied
+037	restoration	restore_dense_attention	Same source as 030: full_attention=True for all i; summaries and argmax chunk routing removed from layers 0,2,3,5
+038	restoration	restore_dense_attention_with_bias	Removes 2:1 pooling for half the heads; all heads attend densely to every causal key with the parent's -log(4) penalty on keys beyond 3 groups (finite bias only)
+039	restoration	restore_dense_attention	Attention.__init__ sets self.full_attention=True unconditionally (pool_queries still created but unused), so every layer runs dense causal attention
+040	restoration	untie_shared_weights	Only the three blocks[3..5].mlp=blocks[0..2].mlp lines removed; upper layers get their own MLPs while zero-init input/output adapters stay attached
+041	restoration	restore_dense_attention_with_bias	All layers dense causal SDPA with fixed per-head distance slopes [0,1/256,1/64,1/16]; compressed memory removed and the slopes are a finite bias, not a mask
+042	restoration	remove_routing	Same source as 012: every layer is a plain Block, so all tokens receive ungated attention and the full SwiGLU width
+043	restoration	remove_routing	Same source as 025: RoutedBlock not used, dense FFN (mult 2.5) for every token in all six layers
+044	restoration	untie_shared_weights	Pass 2 keeps shared q/k slice qkv.weight[:2C] plus QK adapter but uses separate copied value and output projections; ValueAdapter removed, so sharing is reduced to query/key weights only (partial)
+045	restoration	restore_dense_attention	Every Block built with exact_memory=True so all layers return dense causal SDPA; 4-per-segment learned pooled summaries are never constructed
+046	restoration	untie_shared_weights	second_attns and second_attn_norms copied from block.attn/norm1 and used in pass 2; adapters removed, so cross-visit attention sharing ends
+047	restoration	untie_shared_weights	Adds fresh second_attns used in pass 2 (adapters still added on top); only block.norm1 gain stays shared, attention weights become visit-owned
+048	restoration	untie_shared_weights	Same source as 016: MLP sharing between layers i and i+3 removed with adapters; independent per-layer FFN weights
+049	restoration	remove_routing	Refinements replaced by Block(d_model,n_heads,mlp_mult) at the same positions; routers and hard FFN width selection removed
+050	restoration	untie_shared_weights	second_mlp list loaded from block.mlp state and passed as mlp on visit 1; removes the last shared parameters across visits (adapter path retained)
+051	restoration	remove_routing	RoutedBlock and sliced SwiGLU removed; 8 plain Blocks with mlp_mult 7/4 so every token gets dense FFN in every layer
+052	restoration	untie_shared_weights	Deletes alias lines and adapter construction; adapter attributes stay None so those branches are dead and each layer is independently parameterized
+053	restoration	remove_routing	n_layers 5 to 7 plain Blocks; USE_REFINEMENT_GATES=False so gates stay None and no per-token routing or width selection remains
+054	restoration	restore_dense_attention	Post-init loop sets attn.full_attention=True and deletes pool_queries in every block; summary and routed-chunk paths removed from execution
+055	restoration	untie_shared_weights	Same source as 002: blocks 3 and 4 regain their own attn and mlp because the alias lines are deleted; adapter code removed, local_attention schedule kept
+056	restoration	untie_shared_weights	Same source as 040: MLP aliasing deleted so blocks 3-5 own FFN weights; adapters retained as redundant low-rank additions
+057	restoration	restore_dense_attention	forward reduced to explicit dense causal softmax for all layers (pool_queries no longer registered); chunked summary/routing logic deleted
+058	restoration	restore_dense_attention	full_attention=True for all layers and the dense branch is computed in 64-query blocks against keys[:end]; same causal set, compressed/routed memory removed
+059	restoration	restore_dense_attention_with_bias	All layers dense causal SDPA with +2.0 bias inside a 64-token window on heads 0-1; pooled memory and chunk split removed, every prior token addressable
+060	restoration	remove_routing	Decoder constructs Block for every i instead of RoutedBlock for i>=3; RoutedBlock code remains but is never instantiated
+061	restoration	dense_ffn_soft_gate	Same source as 013: active/inactive index_select paths removed, all tokens receive the full refinement FFN with a soft gate
+062	restoration	untie_shared_weights	Same source as 032: late_mlps replace late_adapters, visit 1 now calls its own SwiGLU so no weights are reused across visits
+063	restoration	restore_dense_attention	Pooled-head pair compression and -log slot bias removed; explicit full causal softmax over all T keys for all heads
+064	restoration	remove_routing	RoutedBlock class deleted, all six Blocks run in natural order instead of 0,1,2,4,5,3, and a separate lm_head replaces tied emb.weight output
+065	restoration	untie_shared_weights	Removes second pass, second_mlps and adapters and builds n_layers=6 independent Blocks run once each; looped attention reuse eliminated
+066	restoration	untie_shared_weights	Six independent Blocks executed once; second-visit loop with shared block.attn and adapters deleted
+067	restoration	remove_routing	All blocks use a dense SwiGLU with hidden=512; router, fallback/expert split and aux_loss removed so every token gets the same FFN
+068	local_repair	key_only_lag_shift	Moves the existing 3-lag mix from the shared attention input to keys only, per head, with lag-1 weight 1.0 on heads 2-3 at init; queries and values become position-local while routing is untouched
+069	restoration	restore_dense_attention	Attention.forward reduced to dense causal SDPA for all layers; summary_gate and pool_queries only enter as *0.0 terms so the compressed memory path is gone
+070	restoration	untie_shared_weights	Same source as 066: plain 6-layer stack with no cross-visit parameter reuse
+071	restoration	untie_shared_weights	Same source as 002: removes cross-block parameter aliasing (3->1, 4->2) and adapters; ownership returns to one weight set per layer
+072	restoration	restore_dense_attention	Same source as 045: exact_memory=True in all layers, distant tokens addressed individually instead of through pooled summaries
+073	restoration	restore_dense_attention	Every layer computes SDPA is_causal and adds zero-weighted parameter sums; segment-local window and pooled distant summaries removed
+074	restoration	restore_dense_attention	Same source as 030: dense causal attention in all six layers, so distant tokens are individually addressable everywhere
+075	restoration	untie_shared_weights	second_mlps copied from each non-final block.mlp and selected on visit 1; every visit-1 computation now has its own weights, ending parameter reuse
+076	restoration	dense_ffn_soft_gate	Refinement MLP built with mult 7/4 and applied densely as x+ffn_gate*mlp(norm2(x)); token-dependent full/fallback width allocation removed
+077	restoration	dense_ffn_soft_gate	Upper-block FFN computes all hidden features for every token, scaling first half by (2-gate) and second half by gate; no token subset selection remains
+078	restoration	restore_dense_attention_with_bias	Shared additive mask built once: -log(4) for query//4>key//4+3 and -inf for future; every head gets exact distant tokens instead of pooled pairs
+079	restoration	restore_dense_attention_with_bias	Removes grouped/pooled attention; dense causal softmax minus learned per-head slope*distance (log_decay init 1/512..1/8); every key individually addressable, only a finite bias added
+080	restoration	restore_dense_attention	Blocks constructed with full_attention=True for every layer; chunk/summary/routed retrieval code becomes dead
+081	restoration	restore_dense_attention	All blocks exact_memory=True with pool_queries retained only as a zero-multiplied term; per-token causal attention everywhere
+082	restoration	untie_shared_weights	second_mlps zip-copied from blocks[:-1].mlp and used for visit 1; with second_attn and final_block this removes all cross-visit weight sharing
+083	restoration	restore_dense_attention	Dense causal SDPA with a remote-group bias set by HISTORICAL_LOGIT_PENALTY=0.0, so the bias is a no-op; pooled heads regain exact distant keys
+084	restoration	restore_dense_attention	Attention class is dense causal SDPA for all blocks; chunk/memory machinery and mem_gate deleted, gate_conv folded inline
+085	restoration	restore_dense_attention	Grouped exact/pooled attention replaced by dense tril-masked softmax; distant tokens no longer merged into pooled slots for half the heads
+086	restoration	untie_shared_weights	Removes block 3/4 aliasing and adapter instantiation (flags deleted); adapter arguments remain None, leaving an untied 6-layer local/global stack
+087	restoration	restore_dense_attention	FullAttention with SDPA is_causal replaces chunked local plus compressed memory in all six layers; depthwise MLP conv retained
+088	restoration	restore_dense_attention	Same source as 054: all layers switched to dense causal attention after init, pool queries deleted
+089	restoration	untie_shared_weights	Deletes MLP alias assignments and adapter attachment only (classes stay but getattr returns None); each block uses its own SwiGLU
+090	restoration	dense_ffn_soft_gate	RoutedBlock now computes x+gate*mlp(z) densely for all tokens (no scores>0 subset) and builds its MLP with mult 2.0; soft attention gate kept
+091	restoration	restore_dense_attention_with_bias	Dense causal attention with learnable per-head past_bias initialized -log(4) on keys >3 groups back; pooled heads regain per-token distant access, bias stays finite
+092	restoration	remove_routing	Dense SwiGLU in every block (full width in layers 0-1, mult 1.75 in 2-5); hard scores>=0 expert allocation and balance loss removed
+093	restoration	restore_dense_attention	Attention class rewritten to q/k norm, RoPE and SDPA is_causal with no exact_memory switch; all segment/summary machinery deleted
+094	restoration	dense_ffn_soft_gate	Same mechanism as 076: removes selected/inactive partition, every token gets the 1.75-mult refinement MLP scaled by sigmoid router
+095	restoration	remove_routing	Upper blocks become compact dense SwiGLU (hidden 512) applied to all tokens; router/fallback/index_add path and balance removed
+096	restoration	untie_shared_weights	Pass-2 attention is an independently initialized Attention with its own RMSNorm; QK/V adapters deleted, model becomes fully untied 6 attention/MLP layers
+097	restoration	restore_dense_attention	Same source as 093: every layer uses plain causal attention, so the 2-segment local window plus learned pooled distant memory no longer exists
+098	restoration	restore_dense_attention	full_attention set for layers 1,2,4,5 instead of 1,4; layers 2 and 5 gain per-token access to all prior keys while layers 0 and 3 keep summary plus top-1 routed chunk attention (partial)
+099	restoration	restore_dense_attention	Removes pool_selector and attend() split; dense causal scores pos[:,None]>=pos[None,:] give all heads exact access to every prior token
+100	transformation	ffn_token_shift	Adds zero-init ff_lag_weights mixing norm2(x) at lags 1-3 into the FFN and router input of every block; FFN and routing decisions can now read previous tokens directly rather than only position-wise
+101	restoration	untie_shared_weights	Same source as 016: aliasing lines and OutputAdapter/input_adapter removed, so no FFN parameters are reused across depth
+102	restoration	untie_shared_weights	Same source as 040: parameter sharing across layers removed, adapters kept on blocks 3-5
+103	restoration	untie_shared_weights	Same source as 001: second_mlp per block[:-1] replaces shared block.mlp on visit 1, so attention, MLP, norms and last block are all visit-owned and cross-visit sharing is gone
+104	restoration	restore_dense_attention_with_bias	Dense causal attention in every layer with learnable per-head slope times log1p(distance); compressed memory deleted, bias is finite
+105	restoration	remove_routing	Refinements removed, n_layers 6 plain Blocks and a separate lm_head replaces tied output; conditional FFN allocation eliminated
+106	transformation	ngram_copy_mixture_output	Output becomes log of (1-gate)*softmax plus gate*scatter of tokens following earlier 1-3-gram suffix matches (match1/2/3 over causal positions); an exact-match copy distribution over all past tokens bypasses the network
+107	restoration	restore_dense_attention	Post-init loop sets exact_memory=True on all blocks and deletes pool_queries/summary_gate; dense causal SDPA in every layer
+108	restoration	restore_dense_attention_with_bias	Dense causal attention with constant -log(4) on remote groups for all heads; pooled pair compression and selector removed
+109	restoration	untie_shared_weights	Same source as 040: upper-layer MLPs no longer aliased to lower layers; rank-16 adapters still applied
+110	restoration	untie_shared_weights	second_attentions and norms load block.attn/norm1 state then train separately in pass 2; adapter classes removed, ending shared attention ownership
+111	restoration	restore_dense_attention_with_bias	Far-group mask subtracts log(4) then causal mask; all four heads address individual distant tokens, pooled branch deleted
+112	restoration	untie_shared_weights	Same source as 016: six independently owned MLPs; adapter code deleted, local/global schedule kept
+113	restoration	remove_routing	Layers >=2 get dense SwiGLU hidden 448 for every token instead of fallback plus router-selected expert; aux loss removed
+114	restoration	untie_shared_weights	Same source as 096: separate second_attns and norms replace shared block.attn plus low-rank adapters
+115	restoration	restore_dense_attention	Same source as 011: all layers use full causal SDPA, so pooled distant slots and the memory gate are gone
+116	restoration	untie_shared_weights	Deletes the four aliasing assignments and LowRankUpdate/adapter paths (apply_rope just inlined); every layer owns its weights, local/global alternation preserved
+117	restoration	untie_shared_weights	Adapter path removed and second_mlps copied per block used on visit 1; all attention/MLP/norm parameters are now visit-owned
+118	restoration	untie_shared_weights	Same source as 031: alias assignments removed so no parameters are shared across layers; LowRankUpdate adapters retained on independent weights
+119	transformation	interleave_local_global	Removes all memory paths; layers 1,3,5 use dense causal SDPA while layers 0,2,4 attend only to current+previous 32-token chunk, so distant tokens become unreachable in even layers instead of pooled/exact memory
+120	transformation	untie_output_embedding	Adds separate lm_head Linear(d_model,vocab) and returns lm_head(norm(x)) instead of F.linear with emb.weight; routing left unchanged
+121	restoration	untie_shared_weights	Same source as 016: blocks 3-5 no longer reuse blocks 0-2 MLP objects; low-rank adapters removed
+122	restoration	untie_shared_weights	Same source as 016: cross-layer MLP ownership restored to one SwiGLU per block, adapters gone
+123	restoration	dense_ffn_soft_gate	Routed FFN split (shared 256 units for all, rest only for scores>0) replaced by full self.mlp(z) times soft gate on every token
+124	restoration	remove_routing	Same structure as 113: reduced dense FFN (448) in layers 2-5, no router or token subset selection
+125	restoration	restore_dense_attention	Same source as 045: summary-memory layers 0,1,3,4 now use full causal SDPA like layers 2 and 5
+126	restoration	remove_routing	ConditionalRefinement removed and n_layers set to 7 sequential Blocks (residual_scale default 1.0 unused); every token gets full attention and FFN each layer
+127	restoration	untie_shared_weights	Same source as 002: alias lines for blocks 3/4 deleted so each layer owns its attn/mlp; adapters removed, i%2 local masking unchanged
+128	restoration	remove_routing	RoutedBlock and the 4,5,3 visit order removed; seven plain Blocks with mlp_mult 2.25 run sequentially, so every token gets the full FFN in every layer
+129	restoration	untie_shared_weights	late_mlps copied from block.mlp and substituted on visit 1 while adapters stay; no block parameter remains shared between visits
+130	restoration	untie_shared_weights	Same source as 066: n_layers//2 looped blocks replaced by n_layers distinct blocks, second pass removed
+131	restoration	restore_dense_attention	Same source as 093: memory compression and summary gate removed; distant tokens individually addressable in all six layers
+132	restoration	restore_dense_attention	Blocks constructed with exact_memory=True for all i and summary_gate created only for non-exact layers; every layer runs full causal SDPA
+133	restoration	dense_ffn_soft_gate	Routed expert no longer limited to scores>=0: x+=2p*mlp(normalized) for every token alongside the 2(1-p) fallback; balance term still returned but selection no longer gates computation
+134	restoration	remove_routing	All six blocks dense SwiGLU with mlp_mult 2.0; routing, fallback and balance objective deleted
+135	transformation	embedding_induction_copy	Adds final-layer retrieval: address=normalized emb_t+0.5*emb_{t-1}, keys are shifted addresses, values are tokens that followed them, causal SDPA with scale 12/d; gated retrieved embedding added before the tied output
+136	restoration	untie_shared_weights	second_attns copied from block.attn and used with retained QK/V adapters in pass 2; attention weights no longer reused across visits (norm1 gain still shared)
+137	restoration	restore_dense_attention	Same source as 030: removes the restricted summary/routed-chunk attention by enabling full_attention in every block
+138	transformation	hashed_bigram_embedding	Adds two zero-init 32768-bucket embeddings indexed by hashes of (idx[t-1],idx[t]) and adds their mean to x[:,1:]; positions receive a direct previous-token code before any attention
+139	restoration	untie_shared_weights	Same source as 002: parameter sharing between layers 1/3 and 2/4 removed together with LowRankUpdate machinery
+140	restoration	untie_shared_weights	Same source as 016: removes the three MLP alias assignments and adapter machinery; attention policy unchanged
+141	restoration	remove_routing	Dense FFN for every token (full width layers 0-1, hidden 448 after); router-selected expert path and aux_loss removed
+142	restoration	dense_ffn_soft_gate	Same source as 123: removes nonzero()/index_add allocation so every token gets the complete FFN, scaled by 2*sigmoid score
+143	restoration	restore_dense_attention	Same source as 030: all layers take the full_attention branch with explicit causal mask over every key
+144	restoration	remove_routing	DenseRefinement with ungated attention and 7/4-mult MLP for all tokens; per-token routers and full/fallback FFN allocation removed
