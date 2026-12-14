@@ -6,3 +6,4 @@
 *.lock text eol=lf
 docs/formalization/*.tsv text eol=lf
 docs/lineage/*.tsv text eol=lf
+docs/replication/**/*.tsv text eol=lf

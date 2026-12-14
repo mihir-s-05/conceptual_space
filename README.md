@@ -22,6 +22,12 @@ or an instruction to write their own rules. Reviewers see only code and recipes.
 In the [48-job results](docs/formalization/results.md), all four conditions
 changed a rule on every parent. Most changes restored a rule from the seed.
 
+The [conditional depth pilot](docs/depth/results.md) followed four starting models
+for three generations. The [three-condition replication](docs/replication/README.md)
+compares writing assumptions, recording code facts and listing experimental
+uncertainties on nine starting programs. It separates structural changes in code
+from whether the proposal addressed the inherited question.
+
 ## Optional shared campaigns
 
 The [five-generation study](docs/lineage.md) adds a private first reading of
