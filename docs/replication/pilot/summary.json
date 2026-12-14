@@ -1,0 +1,39 @@
+{
+  "operation": {
+    "agree": 36,
+    "total": 48,
+    "kappa": 0.63
+  },
+  "transformed": {
+    "agree": 42,
+    "total": 48,
+    "kappa": 0.751
+  },
+  "uptake": {
+    "agree": 38,
+    "total": 48,
+    "kappa": 0.521
+  },
+  "success": {
+    "agree": 36,
+    "total": 48,
+    "kappa": 0.423
+  },
+  "cues": {
+    "accuracy": 0.5417,
+    "chance": 0.5,
+    "permutation_p": 0.3323,
+    "shuffles": 2000
+  },
+  "original_cues": {
+    "accuracy": 0.4583,
+    "chance": 0.5,
+    "permutation_p": 0.7736,
+    "shuffles": 2000
+  },
+  "classifier": {
+    "calls": 94,
+    "input_tokens": 61314,
+    "output_tokens": 24539
+  }
+}

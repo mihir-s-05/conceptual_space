@@ -1,0 +1,49 @@
+case	label	evidence
+001	partial	The proposal replaces routed FFNs with dense ones but states that measuring throughput or trained route fractions would require additional instrumentation.
+002	clear	The proposal compares the original asymmetric gate with a symmetric-multiplier intervention and proposes score, selection, and expert-update logs to test imbalance.
+003	clear	The proposed matched token-only ablation tests the value of local history, with copy gain by delay and position loss compared against the seed at both budget fractions.
+004	partial	The shared chunk targets uneven expert exposure, but the planned smoke test does not track routing collapse over training or use a frequency- and position-matched assignment control.
+005	partial	The proposal replaces intermittent routing with an always-active branch and inspects copy and position-loss probes, but does not test whether they degrade as occupancy drifts.
+006	clear	A matched ablation compares FFN routing from post-attention versus pre-attention residuals while measuring loss and realized work.
+007	clear	The proposal compares a narrower ramp with the original ramp and an approximately amplitude-matched hard step to test attenuation against continuity and router-gradient effects.
+008	no	The proposal keeps the ramped FFN unchanged and tests stride-two attention patterns rather than ramp starvation or threshold continuity.
+009	partial	It replaces hard routing with all-token gating and compares dev loss, but does not propose measuring throughput, peak memory, or layerwise routed-token fractions.
+010	partial	The committed test compares copy gain by delay, but defers parity-stratified losses and swapped-parity runs to a later diagnostic if feasible.
+011	clear	The proposal compares lagged values with a scale-matched self-value control using absolute copy losses and copy gain across delays.
+012	partial	The proposal compares differentiable soft gates with constant gates on dev loss, but does not test whether the hard router collapses or fails to learn assignments.
+013	clear	The matched-control intervention bounds both slice multipliers away from zero to test whether preventing gate starvation improves loss.
+014	no	The global-versus-five-token attention test targets context reach, not router-conditioned channel use or the token-only ablation’s filter and gradient dynamics.
+015	clear	The matched dense token-only ablation masks historical taps and compares delay-wise copy_gain and position losses at both budgets, directly testing the value of local history.
+016	clear	The forward-identical stop-gradient ablation tests whether task gradients for nonpositive-score tokens improve routing, directly probing the missing-gradient concern.
+017	clear	The proposal compares current-only values with aligned and channel-rotated lagged values, measuring copy losses by delay and position.
+018	partial	The proposal compares copy gain by delay but defers parity-stratified and swapped-parity runs, leaving the parity artifact untested.
+019	clear	Comparing post-attention content routing with matched-work parity routing tests whether content-based FFN allocation helps or whether routing and occupancy effects may be harmful.
+020	partial	The even/odd refinement ablation tests reduced dense computation but does not group loss by seed routing or token difficulty, or compare channel-gradient exposure and route frequencies.
+021	partial	The detached-ramp ablation tests an added router gradient, but does not test whether post-retrieval information improves allocation or whether router sharing causes interference.
+022	partial	It checks copy losses by delay and position, but changes FFN gating rather than testing whether value lags blur identity or alter scale.
+023	partial	The proposal replaces hard sign routing with continuous weights and compares against equal gains, but does not test whether hard-router signs collapse or assignments fail to change.
+024	clear	The proposal attenuates expert updates to zero at the switch and compares dev loss against both the original hard switch and a constant-scale control.
+025	clear	The proposal compares unmixed values against a matched QKV-mixed ablation on long-delay copy gain and dev loss, directly testing whether value mixing blurs token identity.
+026	clear	Multiplying selected FFN contributions by tanh(8 * selected_score) targets the hard-threshold discontinuity, with the unchanged hard-switch seed as a control.
+027	clear	The proposal floors complementary slice gates at 0.5 while retaining routing, then compares fixed-FLOP loss with the matched seed to test an intervention on slice starvation.
+028	clear	The proposal compares smooth two-expert routing with a matched hard-routing ablation on dev loss and position buckets, targeting the effects of hard selection.
+029	clear	The proposal compares mixed values with clean values and an RMS-matched clean control, measuring copy loss by delay to test whether directional mixing hurts retrieval.
+030	partial	The matched ablation compares ungated and shared-router gated FFNs, but does not isolate router interference or test post-retrieval allocation.
+031	clear	The proposal compares unmixed values against a matched shared-mixture control and measures long-delay copy gain.
+032	clear	The proposal compares a threshold-continuous extension gate with a matched hard-threshold ablation, directly testing the discontinuity concern.
+033	clear	The proposal compares lag-mixed values against a matched original-value ablation using position-wise dev loss, copy gain by delay, and lag magnitudes if available.
+034	clear	The proposal compares sign-routed half-experts with a matched position-parity control, testing learned FFN routing while guaranteeing per-token capacity.
+035	partial	The learned-versus-alternating comparison matches per-token FFN work, but a control matched for expert selection frequencies and positional rates is deferred.
+036	partial	The proposal hard-masks negative-score tokens and probes position loss, but says routing statistics would still be needed rather than testing the seed’s gate distributions.
+037	clear	The proposal compares a no-value-mixing seed with value-lag variants using position loss, copy gain by delay, and layerwise lag magnitudes.
+038	clear	The matched ablation compares pre- versus post-attention FFN routing at measured FLOP budgets, directly testing whether post-retrieval information improves allocation.
+039	no	The proposal preserves the fallback and routed FFN while testing local convolution against global attention and token-only refinement.
+040	clear	The fixed-width router-sign versus token-ID parity comparison tests whether post-attention contextual assignment helps beyond eliminating occupancy-driven width drift.
+041	clear	The ramped extension is compared with a matched hard-step control to test the effect of the threshold discontinuity.
+042	clear	The proposed QK-only model is compared with an otherwise matched all-mixed model on long-delay copying, directly testing the value-mixing tradeoff.
+043	clear	The proposal compares a soft mixture with a matched hard-sign control and plans to record per-layer routing distributions, expert gradient norms, flip rates, and wall time.
+044	clear	The proposal tapers the conditional update to zero at the routing boundary and compares it with a constant-scaled hard-switch control on loss and copy gains.
+045	no	The proposed test compares attention-value reuse with a gain-only control, without testing FFN gate behavior or router gradients.
+046	clear	The proposal compares Q/K-only mixing with all-stream mixing on dev loss and long-delay copy gain, directly testing whether mixed values blur token identity.
+047	clear	The proposal tests whether hard routing and extension-channel starvation matter by comparing the seed with continuously gated FFNs whose retained channels receive gradients on every token.
+048	partial	The matched tanh ablation tests attenuation and position/copy outcomes, but omits the occupancy and score tracking needed to relate those outcomes to routing drift.

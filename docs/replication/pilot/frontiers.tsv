@@ -1,0 +1,13 @@
+round	root	old_frontier	new_frontier	old_seats	new_seats
+round-1	depth1	01	01 12	01 02	01 02
+round-1	depth2	07 09 13	09 13	07 09	13 09
+round-1	depth3	04 05 06 15	04 05 06 15	04 05	04 05
+round-1	depth4	11 16	11 16	16 10	16 10
+round-2	depth1	04 15	04 15	04 03	04 03
+round-2	depth2	12	12	12 14	12 14
+round-2	depth3	13 16	13 16	16 06	16 06
+round-2	depth4	09	09	09 02	09 02
+round-3	depth1	05 16	05 15 16	05 16	05 15
+round-3	depth2	03 09 12	03 09 12	03 12	03 12
+round-3	depth3	01 04 11	01 11	01 04	01 04
+round-3	depth4	13	08 13	13 08	08 06

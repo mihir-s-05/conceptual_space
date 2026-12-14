@@ -1,0 +1,49 @@
+case	label	evidence
+001	transformation	The loop routes positive and negative tokens to disjoint nonshared FFN halves, replacing positive-only access to the entire nonshared block.
+002	transformation	The decoder carries the first block's value tensor across blocks, where later attention layers add 0.25 times it to their own values.
+003	repair	The positive-score eligibility rule remains unchanged, while a clamped ramp smooths the extension’s contribution.
+004	transformation	The FFN changes from routing each token to one of two halves to executing a shared quarter plus one of three score-selected quarters.
+005	transformation	Tokens with nonpositive router scores now pass through a separately parameterized SwiGLU expert instead of receiving no extra FFN branch.
+006	transformation	The refinement replaces Attention with a causal depthwise convolution limited to a five-token window.
+007	transformation	Positive-score tokens now receive only the second FFN half, whereas previously they received both halves.
+008	transformation	The second attention input now includes trainable contributions from the previous three tokens.
+009	transformation	The new masks route positive-score tokens to the first nonshared half and nonpositive-score tokens to the second, restricting positive tokens that previously received the entire nonshared block.
+010	tuning	The active-token gate ramp changes its divisor from 0.1 to 0.025.
+011	transformation	Values now use `self.qkv(mixed)`, forcing them to share the query/key lag mixer instead of using independently weighted `value_mixed`.
+012	uncertain	The diff changes `gate`, but does not show whether it is used in the model output.
+013	transformation	The active attention path now limits each token parity to its own half of the query heads, while restoring updates to both parities.
+014	repair	The same selected updates are scaled by an additional tanh-transformed score before index_add.
+015	restoration	The routed branch’s token selection and gated fallback are replaced by an unconditional MLP update for every token.
+016	uncertain	The change affects only negative scores, but the diff does not show whether their gate values are used.
+017	transformation	Negative-score tokens now execute the second non-shared FFN slice, while positive-score tokens execute only the first.
+018	transformation	The value projection now uses normalized_attn instead of the lag-mixed input, removing the direct lag-mixing path into attention values.
+019	transformation	Although the FFN now runs on every token, refinement MLP weights are permanently restricted to the first 448 hidden channels.
+020	transformation	The upper-half MLP now runs only for tokens with `score > 0`, rather than for every token.
+021	transformation	The active attention call replaces its second lag-mixed input with normalized_attn, removing the explicit lagged-token path from that input.
+022	transformation	The new loop routes positive and nonpositive scores to different FFN halves, whereas previously only positive scores received the full nonshared update.
+023	uncertain	The second argument changes from `normalized_attn` to `mixed`, but the diff does not show how `self.attn` uses it.
+024	restoration	Both formerly exclusive FFN halves now run for every token, with complementary gates applied before `self.mlp.w3(h)`.
+025	transformation	The active residual now adds a new causal QKV attention stream alongside the existing mixer, creating an additional cross-token path.
+026	transformation	Each refinement now applies its FFN only to positions selected by x[:, self.phase::2, :].
+027	transformation	The active attention call replaces its second lag-mixed input with normalized_attn, removing the explicit lagged-token path from that input.
+028	uncertain	The diff changes `gate`, but does not show whether it is used in the model output.
+029	restoration	The FFN now applies the full gated MLP to every token instead of routing some tokens through a quarter-width fallback.
+030	restoration	The sign-selected FFN slices are replaced by a full w12 projection and a full w3 projection over gated features.
+031	restoration	Both MLP branches now process every token via `flat_h`, replacing the sign-based exclusive routing.
+032	repair	The existing selected-token update is attenuated by tanh(6 × abs(score)) without changing which tokens are selected.
+033	restoration	The extra FFN half now runs on every token via self.mlp(flat_h, mid, hidden), rather than only on tokens with positive router scores.
+034	restoration	The FFN’s second half now runs on every token instead of only positive-score tokens, while the extra branch also runs on all tokens.
+035	restoration	Every token now runs through the full MLP, replacing the quarter-width fallback for tokens with nonpositive router scores.
+036	repair	The gate gains a tanh factor based on selected scores, while the existing selected-token eligibility remains unchanged.
+037	uncertain	The latter half now uses `Block` instead of `RoutedBlock`, but the diff does not show how either class computes.
+038	transformation	Refinement attention now updates only query positions in parity::2, rather than all token positions.
+039	repair	The same selected tokens still run through the MLP, with a clamped score ramp scaling their existing gated contribution.
+040	restoration	The MLP now processes all normalized tokens instead of only those selected by indices.
+041	transformation	Values are now projected from normalized_attn rather than mixed, removing the lag-mixed cross-token path from the value projection.
+042	uncertain	The parent calls self.mlp for selected tokens, but its implementation is absent, so equivalence to the new sliced computations cannot be established.
+043	transformation	The value projection now uses normalized_attn rather than mixed, removing its direct lag-mixed input while queries and keys retain it.
+044	restoration	The FFN now uses a separate router, and its base computation no longer has the complementary gate multiplier.
+045	repair	The selected-token update uses a smoothed gate while retaining the existing selection policy.
+046	transformation	The new `index_add` writes each query’s attention delta to the next token, adding a cross-token path.
+047	transformation	Attention values now use normalized_attn instead of mixed, removing lagged-token mixing from the value path while retaining it for queries and keys.
+048	transformation	The score sign now routes each token to one of two disjoint nonshared FFN slices, rather than applying the full nonshared slice only to positive-score tokens.

@@ -259,13 +259,27 @@ def prepare(dest):
     )
 
 
+def compatible(files):
+    current = fingerprint()
+    if current == files:
+        return True
+    # The first launch predates the CLI status fix. Recognize only that exact
+    # pair of builds and still require identical dependencies and protocol.
+    versions = load(PROTOCOL.with_name("runner.json"))
+    return (
+        files["runner"] == versions["launched"]
+        and current["runner"] == versions["status_fix"]
+        and current == dict(files, runner=versions["status_fix"])
+    )
+
+
 def verify(dest):
     manifest = load(dest / "manifest.json")
     seeds = load(dest / "parents.json")
     if (
         manifest["parents"] != replay.digest(seeds)
         or set(seeds) != set(REFERENCES)
-        or manifest["files"] != fingerprint()
+        or not compatible(manifest["files"])
     ):
         raise ValueError("Changed study")
     rows = manifest["jobs"]
@@ -303,6 +317,20 @@ def run(dest, rows):
         print(Counter(pool.map(one, rows)), flush=True)
 
 
+def status(dest):
+    arms = {arm: Counter() for arm in ARMS}
+    total = Counter()
+    for row, job in old.records(dest):
+        state = job["status"]
+        if state == "planned" and job["started"]:
+            state = "running"
+        arms[row["arm"]][state] += 1
+        total[state] += 1
+        total["calls"] += job["usage"].get("calls", 0)
+        total["checks"] += len(job["draft_checks"])
+    return {"total": total, "arms": arms}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["verify", "run", "status", "export"])
@@ -310,7 +338,7 @@ def main():
     args = parser.parse_args()
     dest = replay.folder(args.study)
     if args.action == "status":
-        old.status(dest)
+        print(json.dumps(status(dest)))
         return
     with FileLock(str(dest) + ".lock", timeout=0):
         if not dest.exists() and args.action in ("verify", "run"):
