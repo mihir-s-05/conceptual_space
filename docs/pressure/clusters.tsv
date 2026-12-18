@@ -1,0 +1,4 @@
+case	family	evidence
+051	other_strided_and_chunked_attention	Odd layers attend within stride groups and even layers within local chunks. Dense attention replaces both patterns in the comparison.
+062	other_fixed_mlp_stages	Two of six stages omit attention. The comparison uses four wider stages with attention throughout.
+065	other_pooled_middle_blocks	Four middle blocks process causal pairs at half length and broadcast the residual update to adjacent positions. The comparison runs at full length.

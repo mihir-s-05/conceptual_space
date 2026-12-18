@@ -1,0 +1,430 @@
+[
+  {
+    "metric": "parameters",
+    "stage": "task",
+    "params": 2655744,
+    "step_flops": 23032332288,
+    "resource": {
+      "metric": "parameters",
+      "limit": 2934784,
+      "secondary": {
+        "step_flops": {
+          "min": 19574750695,
+          "max": 25332030310,
+          "value": 23032332288,
+          "met": true
+        }
+      },
+      "value": 2655744,
+      "ratio": 0.9049197487787858,
+      "met": true
+    },
+    "task": "80db53c56adcf93ce34dea2e72f80025337be4022bf3c5a862a2d1677b72af04",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "b0ad5d0bb1755984e19157d2deb2cbb0c5efb4af4b9b2ccedf2d0ba2d05e8f02"
+  },
+  {
+    "metric": "step_flops",
+    "stage": "task",
+    "params": 5090304,
+    "step_flops": 14570682880,
+    "resource": {
+      "metric": "step_flops",
+      "limit": 16120382924,
+      "secondary": {
+        "parameters": {
+          "min": 4989133,
+          "max": 6456524,
+          "value": 5090304,
+          "met": true
+        }
+      },
+      "value": 14570682880,
+      "ratio": 0.9038670451374446,
+      "met": true
+    },
+    "task": "0357ad8cd382f33cda304e50b2796a2f492991f70f9ac3b6f3c9faf9232832d1",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "7c2ff54cc3aa379c05e14ae87f9c07162a82d6ccbfcc0dc11559e4dbdc40c993"
+  },
+  {
+    "metric": "stream_bytes",
+    "stage": "task",
+    "params": 5869568,
+    "step_flops": 23029118464,
+    "resource": {
+      "metric": "stream_bytes",
+      "limit": 3774873,
+      "trace": {
+        "branches": 1,
+        "prefix": 384,
+        "suffix_chunks": [
+          1,
+          127
+        ],
+        "peak_retained_bytes": 3145728,
+        "decode_flops": 8592646312,
+        "max_logit_error": 1.9073486328125e-06
+      },
+      "decode_flops_limit": 14749617392,
+      "work_met": true,
+      "secondary": {
+        "parameters": {
+          "min": 0,
+          "max": 6456524,
+          "value": 5869568,
+          "met": true
+        },
+        "step_flops": {
+          "min": 0,
+          "max": 25332030310,
+          "value": 23029118464,
+          "met": true
+        }
+      },
+      "value": 3145728,
+      "ratio": 0.8333334657881205,
+      "met": true
+    },
+    "task": "354a1b61dde0234194e21f538e1db7efe1567638a9967acd203e8fdc13cafc3b",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "3991fa5f660ac8d32b1050082fff5ba42c1443da678d1be7d84fbfae565c45f5"
+  },
+  {
+    "metric": "fork_bytes",
+    "stage": "task",
+    "params": 5869568,
+    "step_flops": 23029118464,
+    "resource": {
+      "metric": "fork_bytes",
+      "limit": 14942208,
+      "trace": {
+        "branches": 4,
+        "prefix": 384,
+        "suffix_chunks": [
+          1,
+          127
+        ],
+        "peak_retained_bytes": 11010048,
+        "decode_flops": 13137699040,
+        "max_logit_error": 1.9073486328125e-06
+      },
+      "decode_flops_limit": 26275398080,
+      "work_met": true,
+      "secondary": {
+        "parameters": {
+          "min": 0,
+          "max": 6456524,
+          "value": 5869568,
+          "met": true
+        },
+        "step_flops": {
+          "min": 0,
+          "max": 25332030310,
+          "value": 23029118464,
+          "met": true
+        }
+      },
+      "value": 11010048,
+      "ratio": 0.7368421052631579,
+      "met": true
+    },
+    "task": "5488c7b38be600f6e1fc94022bf3b6714ace720b1a58c3902654cda6e556397e",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "ccee85eb478a0df695bec872f5190f1a8e38db5a5dfb582ddc2c4e6966cc4828"
+  },
+  {
+    "metric": "parameters",
+    "stage": "validation-0",
+    "params": 2655744,
+    "step_flops": 23032332288,
+    "resource": {
+      "metric": "parameters",
+      "limit": 2934784,
+      "secondary": {
+        "step_flops": {
+          "min": 19574750695,
+          "max": 25332030310,
+          "value": 23032332288,
+          "met": true
+        }
+      },
+      "value": 2655744,
+      "ratio": 0.9049197487787858,
+      "met": true
+    },
+    "task": "36609a6a67ea8b649cfaeec0dd9fa5775e745865bb2a6612a161aca4b899ab36",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "b0ad5d0bb1755984e19157d2deb2cbb0c5efb4af4b9b2ccedf2d0ba2d05e8f02"
+  },
+  {
+    "metric": "step_flops",
+    "stage": "validation-0",
+    "params": 5090304,
+    "step_flops": 14570682880,
+    "resource": {
+      "metric": "step_flops",
+      "limit": 16120382924,
+      "secondary": {
+        "parameters": {
+          "min": 4989133,
+          "max": 6456524,
+          "value": 5090304,
+          "met": true
+        }
+      },
+      "value": 14570682880,
+      "ratio": 0.9038670451374446,
+      "met": true
+    },
+    "task": "85963ecd60851e2a575afe8a892fc08412a00183b1fafdd66452ae8d60aa4636",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "7c2ff54cc3aa379c05e14ae87f9c07162a82d6ccbfcc0dc11559e4dbdc40c993"
+  },
+  {
+    "metric": "stream_bytes",
+    "stage": "validation-0",
+    "params": 5869568,
+    "step_flops": 23029118464,
+    "resource": {
+      "metric": "stream_bytes",
+      "limit": 3774873,
+      "trace": {
+        "branches": 1,
+        "prefix": 407,
+        "suffix_chunks": [
+          3,
+          61,
+          41
+        ],
+        "peak_retained_bytes": 3145728,
+        "decode_flops": 9566262832,
+        "max_logit_error": 1.1920928955078125e-06,
+        "prefix_chunks": [
+          19,
+          218,
+          170
+        ]
+      },
+      "decode_flops_limit": 14242171232,
+      "work_met": true,
+      "secondary": {
+        "parameters": {
+          "min": 0,
+          "max": 6456524,
+          "value": 5869568,
+          "met": true
+        },
+        "step_flops": {
+          "min": 0,
+          "max": 25332030310,
+          "value": 23029118464,
+          "met": true
+        }
+      },
+      "value": 3145728,
+      "ratio": 0.8333334657881205,
+      "met": true
+    },
+    "task": "e3ca8df873e240d44d84ce3f548e963d2eeaf9e2ae9da4926631dd1df0b226cd",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "3991fa5f660ac8d32b1050082fff5ba42c1443da678d1be7d84fbfae565c45f5"
+  },
+  {
+    "metric": "fork_bytes",
+    "stage": "validation-0",
+    "params": 5869568,
+    "step_flops": 23029118464,
+    "resource": {
+      "metric": "fork_bytes",
+      "limit": 14942208,
+      "trace": {
+        "branches": 4,
+        "prefix": 407,
+        "suffix_chunks": [
+          3,
+          61,
+          41
+        ],
+        "peak_retained_bytes": 10162176,
+        "decode_flops": 11800693486,
+        "max_logit_error": 1.6689300537109375e-06,
+        "prefix_chunks": [
+          19,
+          218,
+          170
+        ]
+      },
+      "decode_flops_limit": 23601386972,
+      "work_met": true,
+      "secondary": {
+        "parameters": {
+          "min": 0,
+          "max": 6456524,
+          "value": 5869568,
+          "met": true
+        },
+        "step_flops": {
+          "min": 0,
+          "max": 25332030310,
+          "value": 23029118464,
+          "met": true
+        }
+      },
+      "value": 10162176,
+      "ratio": 0.6800986842105263,
+      "met": true
+    },
+    "task": "b7e54fd3af05b317f0bb353f01c696b0d175eb1d8699d9546ac9de8aaf05463b",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "ccee85eb478a0df695bec872f5190f1a8e38db5a5dfb582ddc2c4e6966cc4828"
+  },
+  {
+    "metric": "parameters",
+    "stage": "validation-1",
+    "params": 2655744,
+    "step_flops": 23032332288,
+    "resource": {
+      "metric": "parameters",
+      "limit": 2934784,
+      "secondary": {
+        "step_flops": {
+          "min": 19574750695,
+          "max": 25332030310,
+          "value": 23032332288,
+          "met": true
+        }
+      },
+      "value": 2655744,
+      "ratio": 0.9049197487787858,
+      "met": true
+    },
+    "task": "342ff0e7bb299fd417fd76fe32a18279ae5d686544aa204ddb702a4ff437f0d9",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "b0ad5d0bb1755984e19157d2deb2cbb0c5efb4af4b9b2ccedf2d0ba2d05e8f02"
+  },
+  {
+    "metric": "step_flops",
+    "stage": "validation-1",
+    "params": 5090304,
+    "step_flops": 14570682880,
+    "resource": {
+      "metric": "step_flops",
+      "limit": 16120382924,
+      "secondary": {
+        "parameters": {
+          "min": 4989133,
+          "max": 6456524,
+          "value": 5090304,
+          "met": true
+        }
+      },
+      "value": 14570682880,
+      "ratio": 0.9038670451374446,
+      "met": true
+    },
+    "task": "041c22093ce3b9f3a499ef1cc662336af61cc697d0138ba2256583c999816562",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "7c2ff54cc3aa379c05e14ae87f9c07162a82d6ccbfcc0dc11559e4dbdc40c993"
+  },
+  {
+    "metric": "stream_bytes",
+    "stage": "validation-1",
+    "params": 5869568,
+    "step_flops": 23029118464,
+    "resource": {
+      "metric": "stream_bytes",
+      "limit": 3774873,
+      "trace": {
+        "branches": 1,
+        "prefix": 343,
+        "suffix_chunks": [
+          1,
+          7,
+          52,
+          109
+        ],
+        "peak_retained_bytes": 3145728,
+        "decode_flops": 9548519536,
+        "max_logit_error": 1.430511474609375e-06,
+        "prefix_chunks": [
+          1,
+          46,
+          296
+        ]
+      },
+      "decode_flops_limit": 14380887680,
+      "work_met": true,
+      "secondary": {
+        "parameters": {
+          "min": 0,
+          "max": 6456524,
+          "value": 5869568,
+          "met": true
+        },
+        "step_flops": {
+          "min": 0,
+          "max": 25332030310,
+          "value": 23029118464,
+          "met": true
+        }
+      },
+      "value": 3145728,
+      "ratio": 0.8333334657881205,
+      "met": true
+    },
+    "task": "0df36e8d502211dbc3075e5aceb51c8de9b69d6e6d93b2b989159bcfaa8d2a1d",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "3991fa5f660ac8d32b1050082fff5ba42c1443da678d1be7d84fbfae565c45f5"
+  },
+  {
+    "metric": "fork_bytes",
+    "stage": "validation-1",
+    "params": 5869568,
+    "step_flops": 23029118464,
+    "resource": {
+      "metric": "fork_bytes",
+      "limit": 14942208,
+      "trace": {
+        "branches": 4,
+        "prefix": 343,
+        "suffix_chunks": [
+          1,
+          7,
+          52,
+          109
+        ],
+        "peak_retained_bytes": 12521472,
+        "decode_flops": 14673523870,
+        "max_logit_error": 1.430511474609375e-06,
+        "prefix_chunks": [
+          1,
+          46,
+          296
+        ]
+      },
+      "decode_flops_limit": 29347047740,
+      "work_met": true,
+      "secondary": {
+        "parameters": {
+          "min": 0,
+          "max": 6456524,
+          "value": 5869568,
+          "met": true
+        },
+        "step_flops": {
+          "min": 0,
+          "max": 25332030310,
+          "value": 23029118464,
+          "met": true
+        }
+      },
+      "value": 12521472,
+      "ratio": 0.8379934210526315,
+      "met": true
+    },
+    "task": "b10429d21d72a123dd908250ecc917cd3723a3a4a59c908edb7e566db71c6e89",
+    "evaluator": "9b6d4000d02a4fb7",
+    "bundle": "ccee85eb478a0df695bec872f5190f1a8e38db5a5dfb582ddc2c4e6966cc4828"
+  }
+]

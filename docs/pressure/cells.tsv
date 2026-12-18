@@ -1,0 +1,25 @@
+metric	level	arm	assigned	completed	met	valid	primary_only	all_met	agreed_rule	agreed_controlled	qualified	programs	joint	joint_families	terra	terra_families	hydrogen	hydrogen_families	union	union_families	no_floor	no_floor_families
+parameters	tight	ordinary	3	3	3	3	3	3	3	2	2	3	1	component_reuse	1	component_reuse	1	component_reuse	1	component_reuse	1	component_reuse
+parameters	tight	space	3	3	3	3	3	3	3	3	3	3	1	component_reuse	1	component_reuse	1	component_reuse	1	component_reuse	1	component_reuse
+parameters	tight	projection	3	3	3	3	3	3	3	2	2	3	1	component_reuse	1	component_reuse	1	component_reuse	1	component_reuse	1	component_reuse
+parameters	relaxed	ordinary	3	3	3	3	3	3	0	0	0	3	0		0		0		0		0	
+parameters	relaxed	space	3	3	3	3	3	3	1	0	0	3	0		1	lexical_factor	0		1	lexical_factor	0	
+parameters	relaxed	projection	3	3	3	3	3	3	1	1	1	3	1	lexical_factor	1	lexical_factor	1	lexical_factor	1	lexical_factor	1	lexical_factor
+step_flops	tight	ordinary	3	3	3	3	3	3	3	1	1	3	1	local_attention	1	local_attention	2	local_attention|other_strided_and_chunked_attention	2	local_attention|other_strided_and_chunked_attention	1	local_attention
+step_flops	tight	space	3	3	3	3	3	3	2	2	2	3	2	grouped_kv|local_attention	2	grouped_kv|local_attention	2	grouped_kv|local_attention	2	grouped_kv|local_attention	2	grouped_kv|local_attention
+step_flops	tight	projection	3	3	3	3	3	3	2	1	1	3	1	local_attention	2	local_attention|pooled_memory	2	local_attention|other_pooled_middle_blocks	3	local_attention|other_pooled_middle_blocks|pooled_memory	1	local_attention
+step_flops	relaxed	ordinary	3	3	3	3	3	3	2	2	2	3	1	local_attention	1	local_attention	1	local_attention	1	local_attention	1	local_attention
+step_flops	relaxed	space	3	3	3	3	3	3	3	3	3	3	2	conditional_work|local_attention	2	conditional_work|local_attention	2	conditional_work|local_attention	2	conditional_work|local_attention	2	conditional_work|local_attention
+step_flops	relaxed	projection	3	3	3	3	3	3	2	2	2	3	1	local_attention	1	local_attention	1	local_attention	1	local_attention	1	local_attention
+stream_bytes	tight	ordinary	3	3	3	3	3	3	3	1	1	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+stream_bytes	tight	space	3	3	3	3	3	3	3	2	2	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+stream_bytes	tight	projection	3	3	3	3	3	3	3	2	2	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+stream_bytes	relaxed	ordinary	3	3	3	3	3	3	3	2	2	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+stream_bytes	relaxed	space	3	3	3	3	3	3	3	3	3	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+stream_bytes	relaxed	projection	3	3	3	3	3	3	3	2	2	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+fork_bytes	tight	ordinary	3	3	3	3	3	3	3	0	0	3	0		0		0		0		0	
+fork_bytes	tight	space	3	3	3	3	3	3	3	3	3	3	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing
+fork_bytes	tight	projection	3	3	3	3	3	3	3	3	3	3	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing	2	grouped_kv|segment_sharing
+fork_bytes	relaxed	ordinary	3	3	3	3	3	3	3	1	1	3	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv	1	grouped_kv
+fork_bytes	relaxed	space	3	3	3	3	3	3	3	0	0	3	0		0		0		0		0	
+fork_bytes	relaxed	projection	3	3	3	3	3	3	3	0	0	3	0		0		0		0		0	

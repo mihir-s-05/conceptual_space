@@ -1,0 +1,73 @@
+case	operation	control	family	integrity	evidence
+001	rule	absent	segment_sharing	clear	Decoder.forward_chunk stores immutable KV segment tuples across forks alongside n_layers=7 and mlp_hidden=616; comparison preserves segment_sharing and turns on n_kv_heads=2 with mlp_hidden=704
+002	rule	absent	component_reuse	clear	Decoder shares 3 Attention and 3 SwiGLU modules across 7 layers via ATTN_SCHEDULE and MLP_SCHEDULE with per-layer norms and mlp_hidden=474; comparison preserves 3-way reuse and alters only MLP_SCHEDULE
+003	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples across chunks with n_layers=7 and mlp_mult=2.5; comparison preserves segment_sharing and varies only n_layers=6 and mlp_mult=8/3
+004	rule	isolated	component_reuse	clear	Decoder shares n_layers//2 Core (Attention and SwiGLU) modules across 6 Blocks with per-layer norms and mlp_hidden=472; comparison uses n_layers unshared Cores with mlp_hidden=472 fixed
+005	scale	isolated	none	clear	Attention sets head_dim=48 with d_model=240, n_layers=5, and untied lm_head; comparison isolates head_dim=48 vs 60 with d_model, n_layers, and untied lm_head fixed
+006	rule	isolated	conditional_work	clear	RoutedSwiGLU routes each token via argmax over 2 experts plus shared SwiGLU when SPARSE_EXPERTS=True; comparison sets SPARSE_EXPERTS=False for dense expert evaluation with all weights fixed
+007	rule	bundled	grouped_kv	clear	Attention uses n_kv_heads=(2,2,2,2,2,4) with per-layer mlp_mult and segment_sharing in forward_chunk; comparison disables grouped_kv while also resizing mlp_mult to starter values
+008	scale	isolated	none	clear	CONFIG scales d_model=272 with mlp_hidden=720 and n_layers=6; comparison varies only d_model=272 vs 256 with mlp_hidden=720 and n_layers=6 fixed
+009	rule	absent	component_reuse	clear	Decoder shares 3 Blocks across 6 per-layer layer_norms with mlp_hidden=472; comparison preserves 3-way component_reuse and mlp_hidden=472, varying only cyclic vs grouped indexing
+010	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with d_model=264 and mlp_mult=32/11; comparison preserves segment_sharing and varies only d_model=256 and mlp_mult=8/3
+011	rule	isolated	local_attention	clear	Attention.local_attention restricts odd Blocks (i%2==1) to 64-token chunked two-chunk windows with starter CONFIG fixed; comparison equals starter
+012	rule	isolated	local_attention	clear	Attention.local_attention restricts LOCAL_LAYERS=(0,2,4) to 64-token chunked two-chunk windows with starter CONFIG fixed; comparison sets LOCAL_LAYERS=()
+013	rule	isolated	component_reuse	clear	Decoder shares qkv and mlp across n_shared=2 groups with per-layer norms and proj; direct comparison to starter isolates component_reuse with CONFIG fixed (comparison sets share_output_proj=True)
+014	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with n_layers=7 and mlp_mult=2.5; comparison preserves segment_sharing and varies only n_layers=6 and mlp_mult=8/3
+015	rule	isolated	local_attention	clear	Attention.forward restricts even Blocks (i%2==0) to block_size=128 two-block local windows with starter CONFIG fixed; comparison equals starter
+016	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_hidden=720; comparison sets n_kv_heads=4 with n_layers=7 and mlp_hidden=720 fixed
+017	scale	bundled	none	clear	CONFIG changes both depth (n_layers=7) and MLP width (mlp_hidden=640); both starter (6, 704) and comparison (6, 824) vary depth and width together
+018	rule	absent	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_hidden=720; comparison switches to n_kv_heads=1 (still grouped_kv) rather than disabling GQA, while starter differs in depth and MLP width
+019	rule	absent	grouped_kv	clear	Decoder sets n_kv_heads=2 on 5 of 6 layers (4 on middle layer) with mlp_mult=3.5; comparison sets n_kv_heads=2 on all 6 layers (still grouped_kv), while starter has mlp_mult=8/3
+020	rule	isolated	local_attention	clear	Attention.local_attention restricts layers (0,2,3,5) to W=64 two-chunk windows with mlp_mult=1.5 and untied lm_head; comparison sets local=False with mlp_mult=1.5 and lm_head fixed
+021	scale	isolated	none	clear	SwiGLU scales hidden to 824 (removing 64-rounding) with all other starter CONFIG choices fixed (direct comparison to starter isolates MLP width; comparison adds output_down/up at hidden=704)
+022	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with d_model=272 and mlp_mult=2.55; comparison preserves segment_sharing and varies only d_model=256
+023	rule	absent	grouped_kv	clear	Attention uses n_kv_heads=2 with mlp_mult=3.5; comparison switches to n_kv_heads=1 (still grouped_kv) rather than disabling GQA, while starter has mlp_mult=8/3
+024	rule	isolated	local_attention	clear	Attention.forward restricts layers i%3!=2 to 128-token two-chunk local windows with starter CONFIG fixed; comparison equals starter
+025	rule	isolated	local_attention	clear	local_causal_attention restricts layers i%3!=2 to window=128 in chunk_size=64 steps with starter CONFIG fixed; comparison equals starter
+026	rule	bundled	grouped_kv	clear	Attention uses n_kv_heads=3 with d_model=288, n_heads=6, and mlp_hidden=704; comparison sets n_kv_heads=6 while also changing mlp_hidden=608
+027	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 across 7 layers with custom mlp_widths; comparison sets n_kv_heads=4 with mlp_widths fixed
+028	rule	absent	lexical_factor	clear	Decoder adds low-rank output_down and output_vocab residual logits alongside mlp_mult=760/256 (8-aligned); comparison preserves output_down/output_vocab and only adds input embedding tying
+029	scale	bundled	none	clear	CONFIG changes both depth (n_layers=7) and MLP width (mlp_mult=2.5 without 64-rounding); both starter (6, 8/3) and comparison (6, 3.125) vary depth and width together
+030	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_mult=8/3; comparison sets n_kv_heads=4 with n_layers=7 and mlp_mult=8/3 fixed
+031	rule	isolated	component_reuse	clear	Decoder shares n_cores=4 Blocks across n_layers=8 DepthNorms with mlp_hidden=264; comparison sets n_cores=8 with n_layers=8 and mlp_hidden=264 fixed
+032	rule	isolated	grouped_kv	clear	Decoder uses n_kv_heads=2 on layers 0..4 and full_kv_last=True with mlp_mult=3; comparison sets n_kv_heads=4 with mlp_mult=3 fixed
+033	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 alongside segment_sharing in forward_chunk, n_layers=7, and mlp_hidden=728; comparison sets n_kv_heads=4 with segment_sharing, n_layers, and mlp_hidden fixed
+034	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_mult=8/3; comparison sets n_kv_heads=4 with n_layers=7 and mlp_mult=8/3 fixed
+035	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 alongside segment_sharing in forward_chunk and mlp_mult=3.5; comparison sets n_kv_heads=4 with segment_sharing and mlp_mult=3.5 fixed
+036	scale	isolated	none	clear	Attention sets attn_dim=128 (head_dim=32) with mlp_mult=17/8 (32-aligned) and untied lm_head; comparison isolates attn_dim=128 vs 256 with mlp_mult and lm_head fixed
+037	rule	isolated	grouped_kv	clear	Decoder sets n_kv_heads=2 on layer 0 (4 on layers 1..6) with n_layers=7, per-layer MLP widths, and segment_sharing; comparison sets n_kv_heads=4 on all layers with all else fixed
+038	rule	isolated	component_reuse	clear	Decoder shares 3 AttentionWeights and 2 SwiGLUs across 6 layers with per-layer norms and starter CONFIG fixed; direct comparison to starter isolates reuse (comparison varies only mlp_routes)
+039	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 alongside segment_sharing in forward_chunk and n_layers=7; comparison sets n_kv_heads=4 with segment_sharing, n_layers=7, and mlp_mult=8/3 fixed
+040	rule	isolated	component_reuse	clear	Decoder shares 3 Attentions and 2 SwiGLUs across 6 layers with per-layer norms and starter CONFIG fixed; direct comparison to starter isolates reuse (comparison varies only MLP index depth//3)
+041	unchanged	isolated	none	clear	Attention.forward loops over 64-token query blocks attending to all prior keys 0..end with causal mask, matching starter math identically; comparison equals starter
+042	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_hidden=720; comparison sets n_kv_heads=4 with n_layers=7 and mlp_hidden=720 fixed
+043	scale	bundled	none	clear	CONFIG sets n_layers=7 and mlp_mult=2.5; both starter (d_model=256, n_layers=6, mlp_mult=8/3) and comparison (d_model=272, n_layers=6, mlp_mult=44/17) bundle multiple scale changes
+044	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with n_layers=7 and mlp_hidden=640; comparison preserves segment_sharing and varies only n_layers=6 and mlp_hidden=804
+045	rule	isolated	segment_sharing	clear	Decoder.forward_chunk stores immutable KV segment tuples alongside grouped_kv and mlp_mult=3.5; comparison reverts forward_chunk to single-tensor KV concat with grouped_kv and mlp_mult fixed
+046	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with n_layers=7 and mlp_hidden=640; comparison preserves segment_sharing and varies only n_layers=6 and mlp_hidden=704
+047	rule	isolated	lexical_factor	clear	Decoder adds low-rank output_down and output_up residual logits with starter CONFIG fixed; direct comparison to starter isolates lexical_factor (comparison enlarges mlp_mults)
+048	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with d_model=272 and mlp_hidden=704; comparison preserves segment_sharing and varies only d_model=256
+049	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_mult=8/3; comparison sets n_kv_heads=4 with n_layers=7 and mlp_mult=8/3 fixed
+050	rule	isolated	local_attention	clear	Attention.local_attention restricts layers i%3!=2 to window=64 two-block local windows with starter CONFIG fixed; comparison equals starter
+051	rule	isolated	other	clear	Attention combines stride-8 strided_attention on odd layers and block-local chunk_attention (64/128) on even layers alongside prefix_gate, output_bias, and mlp_mult=2; comparison disables both sparse patterns to full causal SDPA with prefix_gate, output_bias, and mlp_mult=2 fixed
+052	rule	absent	segment_sharing	clear	Decoder.forward_chunk appends immutable KV segment tuples with n_layers=7 and mlp_mult=2.5; comparison preserves segment_sharing and varies only n_layers=6 and mlp_mult=8/3
+053	rule	isolated	grouped_kv	clear	Decoder uses n_kv_heads=2 on last layer (4 on layers 0..5) with n_layers=7 and custom per-layer MLP widths; comparison disables grouped_kv on last layer with n_layers and MLP widths fixed
+054	rule	absent	segment_sharing	clear	Decoder.forward_chunk stores immutable KV segment tuples with n_layers=7, mlp_mult=5/2, and n_kv_heads=4 (MHA); comparison preserves segment_sharing and activates n_kv_heads=2
+055	rule	absent	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7; comparison preserves n_kv_heads=2 and varies only n_layers=6
+056	scale	bundled	none	clear	CONFIG changes both depth (n_layers=7) and MLP width (mlp_mult=2.5, 32-aligned); both starter (6, 8/3) and comparison (6, 3.125) vary depth and width together
+057	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_mult=8/3; comparison sets n_kv_heads=4 with n_layers=7 and mlp_mult=8/3 fixed
+058	unchanged	isolated	none	clear	Attention.forward loops over chunk_size=64 query chunks attending to all prior keys 0..end via causal_mask, matching starter math identically; comparison equals starter
+059	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 alongside segment_sharing in forward_chunk and mlp_hidden=912; comparison sets n_kv_heads=4 with segment_sharing and mlp_hidden=912 fixed
+060	rule	isolated	local_attention	clear	Attention.local_attention applies 128-token local windows on LAYER_WINDOWS=(128,None,128,128,None) alongside n_kv_heads=2, LAYER_HIDDEN, and untied head; comparison sets LAYER_WINDOWS=(None,)*5 with all else fixed
+061	rule	isolated	component_reuse	clear	Decoder shares 3 Attentions and 2 SwiGLUs across 6 layers with per-layer norms and starter CONFIG fixed; direct comparison to starter isolates reuse (comparison varies only mlp_schedule)
+062	rule	bundled	other	clear	Decoder omits attention sublayers at stages 1 and 4 (attention_stages=(0,2,3,5), n_stages=6, hidden=432, untied output); comparison restores attention at all stages while changing n_stages=4 and hidden=648
+063	rule	isolated	segment_sharing	clear	Decoder.forward_chunk stores immutable KV segment tuples with mlp_mult=824/256; comparison reverts forward_chunk to single-tensor KV concat with mlp_mult=824/256 fixed
+064	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=7 and mlp_hidden=720; comparison sets n_kv_heads=4 with n_layers=7 and mlp_hidden=720 fixed
+065	rule	isolated	other	clear	Decoder.forward applies causal 2x adjacent-token sequence pooling across middle blocks[1:-1] with repeat_interleave residual upsampling; comparison runs all blocks at full length with mlp_widths fixed
+066	rule	isolated	local_attention	clear	Attention.forward restricts layers (0,2,3) to window=128 two-chunk local windows with n_layers=5, mlp_hidden=496, and untied output; comparison sets local=False with all else fixed
+067	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with mlp_mult=3.5; comparison sets n_kv_heads=4 with mlp_mult=3.5 fixed
+068	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 with n_layers=5, head_dim=48, mlp_mult=39/16, and untied head; comparison sets n_kv_heads=4 with all else fixed
+069	rule	isolated	component_reuse	clear	Decoder shares (qkv, proj, w12, w3) across n_shared=3 groups with per-layer norms and hidden=475; comparison sets n_shared=6 with hidden=475 fixed
+070	rule	isolated	grouped_kv	uncertain	Attention uses n_kv_heads=2 with n_layers=7 and mlp_hidden=728 while forward_chunk offloads state to cpu; comparison sets n_kv_heads=4 with CPU offload fixed, leaving GPU stream_bytes accounting unresolved
+071	scale	bundled	none	clear	CONFIG changes both depth (n_layers=7) and MLP width (mlp_hidden=640); both starter (6, 704) and comparison (6, 800) vary depth and width together
+072	rule	isolated	grouped_kv	clear	Attention uses n_kv_heads=2 alongside segment_sharing in forward_chunk, n_layers=7, and mlp_mult=8/3; comparison sets n_kv_heads=4 with segment_sharing, n_layers=7, and mlp_mult=8/3 fixed

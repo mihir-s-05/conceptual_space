@@ -1,0 +1,712 @@
+{
+  "manifest": "ad3a656c80c12afe8b291e9b806787cbd32428e14dab8eda711be6dd5d7f9abd",
+  "status": {
+    "completed": 72
+  },
+  "agreement": {
+    "operation": {
+      "n": 72,
+      "same": 69,
+      "kappa": 0.8295185477505921
+    },
+    "control": {
+      "n": 72,
+      "same": 53,
+      "kappa": 0.513859275053305
+    },
+    "family": {
+      "n": 72,
+      "same": 68,
+      "kappa": 0.930384336475707
+    },
+    "integrity": {
+      "n": 72,
+      "same": 71,
+      "kappa": 0.0
+    }
+  },
+  "contrasts": {
+    "joint": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 1,
+            "relaxed": 1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 2,
+            "relaxed": -1,
+            "interaction": 3
+          }
+        },
+        "mean": {
+          "tight": 0.75,
+          "relaxed": 0,
+          "interaction": 0.75
+        },
+        "wins": 2,
+        "gained_families": [
+          "grouped_kv",
+          "segment_sharing"
+        ],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "grouped_kv"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": [
+            "grouped_kv",
+            "segment_sharing"
+          ]
+        },
+        "passes_screen": false
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "step_flops": {
+            "tight": -1,
+            "relaxed": -1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": -0.25,
+          "relaxed": 0,
+          "interaction": -0.25
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [],
+          "stream_bytes": [],
+          "fork_bytes": []
+        },
+        "passes_screen": false
+      }
+    },
+    "terra": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "step_flops": {
+            "tight": 1,
+            "relaxed": 1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 2,
+            "relaxed": -1,
+            "interaction": 3
+          }
+        },
+        "mean": {
+          "tight": 0.75,
+          "relaxed": 0.25,
+          "interaction": 0.5
+        },
+        "wins": 2,
+        "gained_families": [
+          "grouped_kv",
+          "segment_sharing"
+        ],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "grouped_kv"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": [
+            "grouped_kv",
+            "segment_sharing"
+          ]
+        },
+        "passes_screen": false
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": -1,
+            "interaction": 1
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": 0,
+          "relaxed": -0.25,
+          "interaction": 0.25
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "pooled_memory"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": []
+        },
+        "passes_screen": false
+      }
+    },
+    "hydrogen": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 2,
+            "relaxed": -1,
+            "interaction": 3
+          }
+        },
+        "mean": {
+          "tight": 0.5,
+          "relaxed": 0,
+          "interaction": 0.5
+        },
+        "wins": 1,
+        "gained_families": [
+          "grouped_kv",
+          "segment_sharing"
+        ],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "grouped_kv"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": [
+            "grouped_kv",
+            "segment_sharing"
+          ]
+        },
+        "passes_screen": false
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": -1,
+            "interaction": 1
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": 0,
+          "relaxed": 0,
+          "interaction": 0
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "other_pooled_middle_blocks"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": []
+        },
+        "passes_screen": false
+      }
+    },
+    "union": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 2,
+            "relaxed": -1,
+            "interaction": 3
+          }
+        },
+        "mean": {
+          "tight": 0.5,
+          "relaxed": 0.25,
+          "interaction": 0.25
+        },
+        "wins": 1,
+        "gained_families": [
+          "grouped_kv",
+          "segment_sharing"
+        ],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "grouped_kv"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": [
+            "grouped_kv",
+            "segment_sharing"
+          ]
+        },
+        "passes_screen": false
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 1,
+            "relaxed": -1,
+            "interaction": 2
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": 0.25,
+          "relaxed": -0.25,
+          "interaction": 0.5
+        },
+        "wins": 1,
+        "gained_families": [
+          "other_pooled_middle_blocks",
+          "pooled_memory"
+        ],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "other_pooled_middle_blocks",
+            "pooled_memory"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": []
+        },
+        "passes_screen": false
+      }
+    },
+    "no_floor": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 1,
+            "relaxed": 1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 2,
+            "relaxed": -1,
+            "interaction": 3
+          }
+        },
+        "mean": {
+          "tight": 0.75,
+          "relaxed": 0,
+          "interaction": 0.75
+        },
+        "wins": 2,
+        "gained_families": [
+          "grouped_kv",
+          "segment_sharing"
+        ],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [
+            "grouped_kv"
+          ],
+          "stream_bytes": [],
+          "fork_bytes": [
+            "grouped_kv",
+            "segment_sharing"
+          ]
+        },
+        "passes_screen": false
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "step_flops": {
+            "tight": -1,
+            "relaxed": -1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": -0.25,
+          "relaxed": 0,
+          "interaction": -0.25
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {
+          "parameters": [],
+          "step_flops": [],
+          "stream_bytes": [],
+          "fork_bytes": []
+        },
+        "passes_screen": false
+      }
+    },
+    "qualified": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 1,
+            "relaxed": 0,
+            "interaction": 1
+          },
+          "step_flops": {
+            "tight": 1,
+            "relaxed": 1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 1,
+            "relaxed": 1,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 3,
+            "relaxed": -1,
+            "interaction": 4
+          }
+        },
+        "mean": {
+          "tight": 1.5,
+          "relaxed": 0.25,
+          "interaction": 1.25
+        },
+        "wins": 4,
+        "gained_families": [],
+        "additional_tight_families": {},
+        "passes_screen": null
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": -1,
+            "relaxed": 1,
+            "interaction": -2
+          },
+          "step_flops": {
+            "tight": -1,
+            "relaxed": -1,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": -1,
+            "interaction": 1
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": -0.5,
+          "relaxed": -0.25,
+          "interaction": -0.25
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {},
+        "passes_screen": null
+      }
+    },
+    "all_met": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": 0,
+          "relaxed": 0,
+          "interaction": 0
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {},
+        "passes_screen": null
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": 0,
+          "relaxed": 0,
+          "interaction": 0
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {},
+        "passes_screen": null
+      }
+    },
+    "agreed_rule": {
+      "space_minus_ordinary": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 1,
+            "interaction": -1
+          },
+          "step_flops": {
+            "tight": -1,
+            "relaxed": 1,
+            "interaction": -2
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": -0.25,
+          "relaxed": 0.5,
+          "interaction": -0.75
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {},
+        "passes_screen": null
+      },
+      "projection_minus_space": {
+        "tasks": {
+          "parameters": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "step_flops": {
+            "tight": 0,
+            "relaxed": -1,
+            "interaction": 1
+          },
+          "stream_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          },
+          "fork_bytes": {
+            "tight": 0,
+            "relaxed": 0,
+            "interaction": 0
+          }
+        },
+        "mean": {
+          "tight": 0,
+          "relaxed": -0.25,
+          "interaction": 0.25
+        },
+        "wins": 0,
+        "gained_families": [],
+        "additional_tight_families": {},
+        "passes_screen": null
+      }
+    }
+  },
+  "totals": {
+    "ordinary": {
+      "completed": 24,
+      "valid": 24,
+      "all_met": 24,
+      "checks": 68,
+      "failed_checks": 0,
+      "calls": 388,
+      "prompt_tokens": 4287827,
+      "cached_tokens": 3825307,
+      "completion_tokens": 196910,
+      "compactions": 0
+    },
+    "space": {
+      "completed": 24,
+      "valid": 24,
+      "all_met": 24,
+      "checks": 65,
+      "failed_checks": 0,
+      "calls": 373,
+      "prompt_tokens": 4066194,
+      "cached_tokens": 3607635,
+      "completion_tokens": 194961,
+      "compactions": 0
+    },
+    "projection": {
+      "completed": 24,
+      "valid": 24,
+      "all_met": 24,
+      "checks": 63,
+      "failed_checks": 0,
+      "calls": 373,
+      "prompt_tokens": 4046965,
+      "cached_tokens": 3604063,
+      "completion_tokens": 175927,
+      "compactions": 0
+    }
+  }
+}
