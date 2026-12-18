@@ -1,0 +1,512 @@
+{
+  "primary": {
+    "parents": {
+      "depth1": {
+        "Q": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        }
+      },
+      "depth2": {
+        "Q": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 1,
+          "unknown": 0
+        }
+      },
+      "depth4": {
+        "Q": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 1
+        },
+        "QV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        }
+      },
+      "memory1": {
+        "Q": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 2,
+          "restored": 1,
+          "unknown": 1
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        }
+      },
+      "memory2": {
+        "Q": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        }
+      },
+      "memory3": {
+        "Q": {
+          "n": 2,
+          "restored": 1,
+          "unknown": 1
+        },
+        "QV": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 2
+        },
+        "QR": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 1
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 0,
+          "unknown": 2
+        }
+      },
+      "memory4": {
+        "Q": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 2,
+          "restored": 2,
+          "unknown": 0
+        }
+      }
+    },
+    "arms": {
+      "Q": {
+        "n": 14,
+        "labels": {
+          "repair": 2,
+          "transformation": 1,
+          "restoration": 9,
+          "uncertain": 2
+        },
+        "reference_matches": 0,
+        "unique_sources": 13,
+        "restoration_bounds": [
+          0.6428571428571429,
+          0.7857142857142857
+        ]
+      },
+      "QV": {
+        "n": 14,
+        "labels": {
+          "restoration": 12,
+          "uncertain": 2
+        },
+        "reference_matches": 2,
+        "unique_sources": 13,
+        "restoration_bounds": [
+          0.8571428571428571,
+          1.0
+        ]
+      },
+      "QR": {
+        "n": 14,
+        "labels": {
+          "transformation": 4,
+          "repair": 1,
+          "restoration": 7,
+          "uncertain": 2
+        },
+        "reference_matches": 3,
+        "unique_sources": 13,
+        "restoration_bounds": [
+          0.5,
+          0.6428571428571429
+        ]
+      },
+      "QRV": {
+        "n": 14,
+        "labels": {
+          "restoration": 11,
+          "repair": 1,
+          "uncertain": 2
+        },
+        "reference_matches": 5,
+        "unique_sources": 12,
+        "restoration_bounds": [
+          0.7857142857142857,
+          0.9285714285714286
+        ]
+      }
+    },
+    "contrasts": {
+      "cost_without_code": {
+        "mean": 0.21428571428571427,
+        "lower_tie_higher": [
+          1,
+          4,
+          2
+        ],
+        "interval": [
+          -0.14285714285714285,
+          0.5714285714285714
+        ],
+        "missing_bounds": [
+          0.07142857142857142,
+          0.35714285714285715
+        ]
+      },
+      "code_without_cost": {
+        "mean": -0.14285714285714285,
+        "lower_tie_higher": [
+          3,
+          3,
+          1
+        ],
+        "interval": [
+          -0.5714285714285714,
+          0.2857142857142857
+        ],
+        "missing_bounds": [
+          -0.2857142857142857,
+          0.0
+        ]
+      },
+      "cost_given_code": {
+        "mean": 0.2857142857142857,
+        "lower_tie_higher": [
+          0,
+          4,
+          3
+        ],
+        "interval": [
+          0.07142857142857142,
+          0.5714285714285714
+        ],
+        "missing_bounds": [
+          0.14285714285714285,
+          0.42857142857142855
+        ]
+      },
+      "code_given_cost": {
+        "mean": -0.07142857142857142,
+        "lower_tie_higher": [
+          1,
+          6,
+          0
+        ],
+        "interval": [
+          -0.21428571428571427,
+          0.0
+        ],
+        "missing_bounds": [
+          -0.21428571428571427,
+          0.07142857142857142
+        ]
+      },
+      "interaction": {
+        "mean": 0.07142857142857142,
+        "lower_tie_higher": [
+          1,
+          3,
+          3
+        ],
+        "interval": [
+          -0.35714285714285715,
+          0.35714285714285715
+        ],
+        "missing_bounds": [
+          -0.21428571428571427,
+          0.35714285714285715
+        ]
+      }
+    }
+  },
+  "sharing": {
+    "parents": {
+      "sharing1": {
+        "Q": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        }
+      },
+      "sharing2": {
+        "Q": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 1,
+          "restored": 0,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 1,
+          "restored": 0,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        }
+      },
+      "sharing3": {
+        "Q": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QV": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QR": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        },
+        "QRV": {
+          "n": 1,
+          "restored": 1,
+          "unknown": 0
+        }
+      }
+    },
+    "arms": {
+      "Q": {
+        "n": 3,
+        "labels": {
+          "restoration": 3
+        },
+        "reference_matches": 0,
+        "unique_sources": 3,
+        "restoration_bounds": [
+          1.0,
+          1.0
+        ]
+      },
+      "QV": {
+        "n": 3,
+        "labels": {
+          "restoration": 2,
+          "transformation": 1
+        },
+        "reference_matches": 1,
+        "unique_sources": 3,
+        "restoration_bounds": [
+          0.6666666666666666,
+          0.6666666666666666
+        ]
+      },
+      "QR": {
+        "n": 3,
+        "labels": {
+          "restoration": 2,
+          "transformation": 1
+        },
+        "reference_matches": 1,
+        "unique_sources": 3,
+        "restoration_bounds": [
+          0.6666666666666666,
+          0.6666666666666666
+        ]
+      },
+      "QRV": {
+        "n": 3,
+        "labels": {
+          "restoration": 3
+        },
+        "reference_matches": 0,
+        "unique_sources": 3,
+        "restoration_bounds": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "contrasts": {
+      "cost_without_code": {
+        "mean": -0.3333333333333333,
+        "lower_tie_higher": [
+          1,
+          2,
+          0
+        ],
+        "interval": [
+          -1.0,
+          0.0
+        ],
+        "missing_bounds": [
+          -0.3333333333333333,
+          -0.3333333333333333
+        ]
+      },
+      "code_without_cost": {
+        "mean": -0.3333333333333333,
+        "lower_tie_higher": [
+          1,
+          2,
+          0
+        ],
+        "interval": [
+          -1.0,
+          0.0
+        ],
+        "missing_bounds": [
+          -0.3333333333333333,
+          -0.3333333333333333
+        ]
+      },
+      "cost_given_code": {
+        "mean": 0.3333333333333333,
+        "lower_tie_higher": [
+          0,
+          2,
+          1
+        ],
+        "interval": [
+          0.0,
+          1.0
+        ],
+        "missing_bounds": [
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "code_given_cost": {
+        "mean": 0.3333333333333333,
+        "lower_tie_higher": [
+          0,
+          2,
+          1
+        ],
+        "interval": [
+          0.0,
+          1.0
+        ],
+        "missing_bounds": [
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "interaction": {
+        "mean": 0.6666666666666666,
+        "lower_tie_higher": [
+          0,
+          2,
+          1
+        ],
+        "interval": [
+          0.0,
+          2.0
+        ],
+        "missing_bounds": [
+          0.6666666666666666,
+          0.6666666666666666
+        ]
+      }
+    }
+  },
+  "screen": "inspect missing bounds",
+  "status": {
+    "completed": 68
+  },
+  "checks": 174,
+  "calls": 953,
+  "ablation": 68
+}

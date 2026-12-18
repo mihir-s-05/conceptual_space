@@ -1,0 +1,100 @@
+{
+  "parents": {
+    "depth1": {
+      "space": 1,
+      "notes": 1
+    },
+    "depth4": {
+      "space": 0,
+      "notes": 1
+    },
+    "memory1": {
+      "space": 0,
+      "notes": 1
+    },
+    "memory3": {
+      "space": 1,
+      "notes": 1
+    },
+    "sharing1": {
+      "space": 0,
+      "notes": 1
+    },
+    "sharing3": {
+      "space": 1,
+      "notes": 0
+    }
+  },
+  "later_steps": {
+    "space": {
+      "first_step": 0,
+      "n": 12,
+      "completed": 12,
+      "ever": 3,
+      "operations": {
+        "transformation": 3,
+        "restoration": 6,
+        "uncertain": 2,
+        "repair": 1
+      },
+      "isolation": {
+        "both": 8,
+        "ablation": 2,
+        "neither": 1,
+        "parent": 1
+      },
+      "uptake": {
+        "clear": 6,
+        "partial": 4,
+        "no": 2
+      },
+      "tested": 3,
+      "upper": 5,
+      "hit_flops": 11,
+      "hit_params": 12,
+      "returned": 0,
+      "ablation": 11
+    },
+    "notes": {
+      "first_step": 0,
+      "n": 12,
+      "completed": 12,
+      "ever": 5,
+      "operations": {
+        "restoration": 6,
+        "transformation": 5,
+        "uncertain": 1
+      },
+      "isolation": {
+        "neither": 1,
+        "both": 7,
+        "ablation": 2,
+        "parent": 2
+      },
+      "uptake": {
+        "clear": 4,
+        "no": 3,
+        "partial": 5
+      },
+      "tested": 5,
+      "upper": 6,
+      "hit_flops": 11,
+      "hit_params": 12,
+      "returned": 0,
+      "ablation": 10
+    }
+  },
+  "space_minus_notes": -0.16666666666666666,
+  "unknown_bounds": [
+    -0.25,
+    0.0
+  ],
+  "wins": 1,
+  "ties": 2,
+  "losses": 3,
+  "follow_up": false,
+  "status": {
+    "agent_failure": 11,
+    "completed": 25
+  }
+}
