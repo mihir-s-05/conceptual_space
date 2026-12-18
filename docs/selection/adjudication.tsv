@@ -1,0 +1,63 @@
+view	case	field	terra	hydrogen	resolution	evidence
+ideas	001	A	factorized_linear	uncertain	factorized_linear	Rank-80 pairs cut stored projection weights. Repeating the stack restores work after factorization.
+ideas	004	D	component_reuse	uncertain	component_reuse	Adjacent layers consume the same KV projections with separate queries. Segments handle branch storage.
+ideas	008	C	grouped_kv	uncertain	grouped_kv	Two KV heads serve four queries and free projection capacity for the MLP. Chunk sharing is also present.
+ideas	015	D	other	other	other_position_ffn_skip	Only one position residue receives the MLP update. Attention stays dense and selection is fixed by index.
+ideas	018	A	local_attention	uncertain	local_attention	The change limits history to 128 tokens in two layers. Sharing stores the remaining global histories.
+ideas	019	C	none	lexical_tying	none	Removing two dense blocks cuts step work. Separate vocabulary weights maintain capacity without reducing work.
+ideas	019	D	new_path	other	new_path	A learned lookup for the previous token introduces a separate causal input path.
+ideas	020	B	component_reuse	uncertain	component_reuse	One shared SwiGLU replaces six large independent modules. KV grouping makes a smaller additional saving.
+ideas	020	D	component_reuse	uncertain	component_reuse	Sharing the whole MLP across visits removes five copies. Two KV heads reduce projection size as well.
+ideas	022	D	new_path	other	new_path	A hashed pair lookup adds a second causal input route alongside the unigram lookup.
+ideas	024	C	other	other	other_position_experts	Fixed parity selects one of two separate MLPs. Each token gets an update without a learned gate.
+ideas	024	D	none	lexical_tying	none	Fewer and narrower blocks save work. Untying compensates for the parameter loss.
+ideas	025	A	other	other	other_position_block_skip	Only selected queries and MLPs update while all keys and values stay at full resolution.
+ideas	025	C	other	other	other_position_ffn_skip	The fixed one-in-four MLP update rotates across layers with full attention.
+ideas	025	D	multirate	other	multirate	The block operates on a half-length stream and scatters back to the full residual sequence.
+ideas	027	A	new_path	other	new_path	Two learned causal token-pair tables augment the unigram embedding through separate input paths.
+ideas	027	B	other	uncertain	other_position_ffn_skip	All six MLPs skip half the positions. The additional omission of two attention calls saves less work.
+ideas	027	C	none	lexical_tying	none	Depth and hidden-width reduction save work. A separate output weight restores active parameter count.
+ideas	028	A	none	lexical_tying	none	Four dense blocks replace six. Decoupling vocabulary weights uses the parameter allowance without lowering step FLOPs.
+ideas	028	B	none	lexical_tying	none	Dense depth and width shrink while the extra input weights retain capacity. Full attention is unchanged.
+ideas	030	D	grouped_kv	uncertain	grouped_kv	Halving KV head count pays for the wider MLP and halves per-token storage. Segments also avoid copying.
+ideas	033	B	none	lexical_tying	none	Two fewer layers and narrower MLPs cut computation. Untying maintains vocabulary capacity.
+ideas	033	D	local_attention	uncertain	uncertain	Both fixed parity expert slicing and 64-token local windows directly reduce work throughout. Neither is designated primary.
+ideas	034	C	other	other	other_position_experts	Even and odd tokens receive separate fixed MLPs. Both paths store weights but each token runs one.
+ideas	039	A	grouped_kv	uncertain	grouped_kv	Reducing to two KV heads saves projection work for the wider MLP in addition to shared chunks.
+ideas	039	B	component_reuse	uncertain	component_reuse	Adjacent layers use the same projected KV state with private queries. Segments separately avoid branch copies.
+ideas	039	C	grouped_kv	uncertain	grouped_kv	Two shared KV heads free projection capacity for feed-forward weights. Immutable chunks also share prior history.
+ideas	039	D	other	other	other_shared_kv_content	One per-head content tensor supplies values and transformed keys. This couples K to V within each head.
+ideas	041	A	grouped_kv	uncertain	grouped_kv	Each KV head is broadcast to two query heads. Reduced projections and cache width follow from grouping.
+ideas	043	C	other	other	other_shared_kv_content	The same content projection feeds values and a normalized rotary key path. Separate full-rank source projections disappear.
+ideas	046	C	recompute	uncertain	recompute	Store the normalized input and regenerate projected historical K and V. Chunk sharing also preserves common prefixes.
+ideas	046	D	other	other	other_shared_kv_content	One common per-head projection supplies both K and V. Only the key path needs rotary normalization.
+ideas	047	C	multirate	other	multirate	Half-length blocks broadcast updates to the selected position and the next full-rate position.
+code	003	D	partial	no	partial	The two MLPs execute selectively but fixed position parity replaces learned top-one routing and probability weighting.
+code	005	A	partial	no	no	Each repeated core owns its own SwiGLU. A universal MLP and two applications per attention step are absent.
+code	005	B	partial	no	partial	Stack repetition and visit norms are present but the tied vocabulary matrix has no factorization.
+code	005	C	yes	no	yes	The same complete cores cycle with distinct per-visit normalizations. The cycle size and internal projection ranks differ.
+code	007	A	partial	no	partial	Attention and MLP weights recur together instead of having independent cycles and visit-specific norms.
+code	007	B	yes	no	partial	Cyclic reuse and tying are present. Rank-64 projections at full residual width replace the proposed narrower residual stream.
+code	007	C	yes	no	yes	Full-width attention and MLP cores recur in a fixed cycle. Internal factorization and longer cycle retain this relation.
+code	013	B	partial	no	partial	Separate input and output weights and reduced depth persist but two layers use bounded windows instead of full attention.
+code	017	A	partial	no	partial	The same cores recur but their attention and MLP projections remain dense without the proposed factors.
+code	017	B	partial	no	no	Three complete blocks recur. There is no global MLP or per-stage multi-query attention.
+code	017	D	partial	no	partial	Blocks recur but the token weights are a direct full-width embedding rather than a bottleneck.
+code	021	B	partial	no	partial	Bottleneck SwiGLUs recur but the input matrix stays full width. The additive output path does not factor the tied table.
+code	021	C	partial	no	partial	Visit norms and recurrent combinations are present. A single attention module is shared across the different MLPs.
+code	021	D	partial	no	no	There are four MLPs and one shared attention module with ordinary KV heads. Neither defining sharing choice holds.
+code	023	A	partial	no	partial	The MLP scatters sparse updates but each attention call retains every position and the full-rate edge blocks are absent.
+code	024	B	yes	no	yes	Whole independent dense blocks cycle across depth with tied embeddings. Width and visit counts differ.
+code	024	C	partial	no	no	There is no projected embedding or single MLP shared across distinct attention modules.
+code	024	D	partial	no	partial	Blocks cycle but all projection matrices remain dense without low-rank factors.
+code	027	B	partial	no	partial	Eleven visits cycle four blocks but no projection has a rank bottleneck.
+code	027	C	partial	no	partial	Visit norms and module reuse are present but attention and MLP recur as fixed pairs without a cross-product.
+code	027	D	partial	no	no	There are multiple MLPs and four standard KV heads. Neither global MLP sharing nor grouped heads is active.
+code	030	A	partial	no	partial	History uses persistent chunks but stores keys and a learned latent instead of regenerating both projections from normalized inputs.
+code	030	C	yes	partial	yes	Both projections derive from the 128-wide cached latent. The code additionally retains keys and moves the linear value expansion after attention.
+code	030	D	partial	yes	yes	Each step appends an immutable pair of key and latent value tensors. Previous segments are shared and concatenated only for attention.
+code	034	A	partial	no	no	The vocabulary table is unfactored and two complete cores recur. No single MLP spans independent attention modules.
+code	035	C	partial	no	partial	The same module combinations recur with visit norms but one attention module is shared across all MLPs.
+code	035	D	partial	no	no	A single attention module and seven rotating MLPs reverse the proposed sharing relation.
+code	047	A	partial	no	partial	Only the MLP recurs. Independent attention prevents the proposed whole-block cycles.
+code	048	B	partial	no	partial	An ungated depthwise convolution augments prefix attention. It never replaces attention with the proposed gated mixer.

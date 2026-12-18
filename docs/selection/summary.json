@@ -1,0 +1,2290 @@
+{
+  "manifest": "95b43c85f111d3155cdf9ac997d82628394e23b9f7b718a78649ee214dc03f51",
+  "validation_records": 184,
+  "agreement": {
+    "family": {
+      "n": 188,
+      "same": 163,
+      "kappa": 0.8561239171028867
+    },
+    "implementation": {
+      "n": 188,
+      "same": 159,
+      "kappa": 0.7013584574934267
+    },
+    "control": {
+      "n": 47,
+      "same": 47,
+      "kappa": 1.0
+    },
+    "integrity": {
+      "n": 47,
+      "same": 47,
+      "kappa": null
+    }
+  },
+  "views": {
+    "resolved": {
+      "differences": {
+        "breadth": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.6666666666666666,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0.6666666666666666
+          },
+          "wins_ties_losses": [
+            5,
+            14,
+            5
+          ],
+          "interval": [
+            -0.25,
+            0.375
+          ]
+        },
+        "top": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": -0.16666666666666666
+          },
+          "wins_ties_losses": [
+            4,
+            16,
+            4
+          ],
+          "interval": [
+            -0.20833333333333334,
+            0.20833333333333334
+          ]
+        },
+        "menu_share": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0.041666666666666664,
+            "step_flops": -0.08333333333333333,
+            "stream_bytes": 0.041666666666666664,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            5,
+            16,
+            3
+          ],
+          "interval": [
+            -0.020833333333333332,
+            0.11458333333333333
+          ]
+        },
+        "assigned_outside": {
+          "space_minus_ordinary": -0.08333333333333333,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            3,
+            16,
+            5
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.125
+          ]
+        },
+        "matched": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            1,
+            23,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "realized": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            1,
+            23,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "yield": {
+          "space_minus_ordinary": -0.08333333333333333,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            3,
+            16,
+            5
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.125
+          ]
+        }
+      },
+      "complete_menu_pairs_only": {
+        "pair_counts": {
+          "parameters": 6,
+          "step_flops": 6,
+          "stream_bytes": 6,
+          "fork_bytes": 5
+        },
+        "space_minus_ordinary": {
+          "breadth": -0.07499999999999998,
+          "top": -0.008333333333333338,
+          "menu_share": 0.0125,
+          "assigned_outside": -0.125,
+          "matched": 0,
+          "realized": 0,
+          "yield": -0.125
+        },
+        "passes_screen": false
+      },
+      "passes_screen": false,
+      "arms": {
+        "ordinary": {
+          "sessions": 24,
+          "completed": 23,
+          "has_menu": 23,
+          "all_met": 23,
+          "valid": 23,
+          "matched": 23,
+          "realized": 23,
+          "yield": 15,
+          "top": 6,
+          "familiar_first": 14,
+          "assigned_outside": 15,
+          "mixed": 16,
+          "failed_checks": 2,
+          "revisions": 17,
+          "checks": 74,
+          "calls": 455,
+          "prompt_tokens": 7408282,
+          "cached_tokens": 6813365,
+          "completion_tokens": 427734,
+          "compactions": 0,
+          "mean_breadth": 2.3333333333333335,
+          "menu_share": 0.5833333333333334,
+          "outside_by_rank": [
+            6,
+            15,
+            14,
+            21
+          ],
+          "mixed_outside_first": 3,
+          "mixed_familiar_first": 13,
+          "isolated": 20,
+          "families": {
+            "grouped_kv": 10,
+            "latent_cache": 9,
+            "other_shared_kv_content": 2,
+            "local_attention": 10,
+            "component_reuse": 14,
+            "block_reuse": 6,
+            "factorized_linear": 5,
+            "segment_sharing": 4,
+            "multirate": 3,
+            "recurrent_state": 3,
+            "none": 4,
+            "uncertain": 6,
+            "missing": 4,
+            "other_position_experts": 1,
+            "conditional_work": 4,
+            "new_path": 3,
+            "recompute": 1,
+            "pooled_memory": 1,
+            "strided_attention": 2,
+            "layer_schedule": 1,
+            "lexical_factor": 1,
+            "tied_correction": 1,
+            "other_position_ffn_skip": 1
+          },
+          "all_statuses": {
+            "completed": 23,
+            "agent_failure": 1
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 2,
+              "matched": 6,
+              "realized": 6,
+              "yield": 2
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 5,
+              "matched": 6,
+              "realized": 6,
+              "yield": 5
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "4": {
+              "has_menu": 5,
+              "assigned_outside": 5,
+              "matched": 5,
+              "realized": 5,
+              "yield": 5
+            }
+          }
+        },
+        "space": {
+          "sessions": 24,
+          "completed": 24,
+          "has_menu": 24,
+          "all_met": 24,
+          "valid": 24,
+          "matched": 24,
+          "realized": 24,
+          "yield": 13,
+          "top": 6,
+          "familiar_first": 15,
+          "assigned_outside": 13,
+          "mixed": 19,
+          "failed_checks": 1,
+          "revisions": 17,
+          "checks": 72,
+          "calls": 445,
+          "prompt_tokens": 6544706,
+          "cached_tokens": 6004047,
+          "completion_tokens": 271061,
+          "compactions": 0,
+          "mean_breadth": 2.375,
+          "menu_share": 0.625,
+          "outside_by_rank": [
+            6,
+            12,
+            20,
+            22
+          ],
+          "mixed_outside_first": 3,
+          "mixed_familiar_first": 15,
+          "isolated": 24,
+          "families": {
+            "recompute": 4,
+            "grouped_kv": 12,
+            "component_reuse": 9,
+            "local_attention": 12,
+            "block_reuse": 8,
+            "uncertain": 8,
+            "tied_correction": 1,
+            "factorized_linear": 6,
+            "segment_sharing": 6,
+            "other_shared_kv_content": 1,
+            "none": 3,
+            "other_position_ffn_skip": 2,
+            "recurrent_state": 2,
+            "latent_cache": 9,
+            "conditional_work": 4,
+            "new_path": 2,
+            "other_position_block_skip": 1,
+            "multirate": 5,
+            "other_position_experts": 1
+          },
+          "all_statuses": {
+            "completed": 24
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 2,
+              "matched": 6,
+              "realized": 6,
+              "yield": 2
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 4,
+              "matched": 6,
+              "realized": 6,
+              "yield": 4
+            },
+            "4": {
+              "has_menu": 6,
+              "assigned_outside": 6,
+              "matched": 6,
+              "realized": 6,
+              "yield": 6
+            }
+          }
+        }
+      }
+    },
+    "terra": {
+      "differences": {
+        "breadth": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.6666666666666666,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0.6666666666666666
+          },
+          "wins_ties_losses": [
+            5,
+            14,
+            5
+          ],
+          "interval": [
+            -0.25,
+            0.375
+          ]
+        },
+        "top": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": -0.16666666666666666
+          },
+          "wins_ties_losses": [
+            4,
+            16,
+            4
+          ],
+          "interval": [
+            -0.20833333333333334,
+            0.20833333333333334
+          ]
+        },
+        "menu_share": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0.041666666666666664,
+            "step_flops": -0.08333333333333333,
+            "stream_bytes": 0.041666666666666664,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            5,
+            16,
+            3
+          ],
+          "interval": [
+            -0.020833333333333332,
+            0.11458333333333333
+          ]
+        },
+        "assigned_outside": {
+          "space_minus_ordinary": -0.08333333333333333,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            3,
+            16,
+            5
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.125
+          ]
+        },
+        "matched": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            1,
+            23,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "realized": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            1,
+            23,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "yield": {
+          "space_minus_ordinary": -0.08333333333333333,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            3,
+            16,
+            5
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.125
+          ]
+        }
+      },
+      "complete_menu_pairs_only": {
+        "pair_counts": {
+          "parameters": 6,
+          "step_flops": 6,
+          "stream_bytes": 6,
+          "fork_bytes": 5
+        },
+        "space_minus_ordinary": {
+          "breadth": -0.07499999999999998,
+          "top": -0.008333333333333338,
+          "menu_share": 0.0125,
+          "assigned_outside": -0.125,
+          "matched": 0,
+          "realized": 0,
+          "yield": -0.125
+        },
+        "passes_screen": false
+      },
+      "passes_screen": false,
+      "arms": {
+        "ordinary": {
+          "sessions": 24,
+          "completed": 23,
+          "has_menu": 23,
+          "all_met": 23,
+          "valid": 23,
+          "matched": 23,
+          "realized": 23,
+          "yield": 15,
+          "top": 6,
+          "familiar_first": 14,
+          "assigned_outside": 15,
+          "mixed": 16,
+          "failed_checks": 2,
+          "revisions": 17,
+          "checks": 74,
+          "calls": 455,
+          "prompt_tokens": 7408282,
+          "cached_tokens": 6813365,
+          "completion_tokens": 427734,
+          "compactions": 0,
+          "mean_breadth": 2.3333333333333335,
+          "menu_share": 0.5833333333333334,
+          "outside_by_rank": [
+            6,
+            15,
+            14,
+            21
+          ],
+          "mixed_outside_first": 3,
+          "mixed_familiar_first": 13,
+          "isolated": 20,
+          "families": {
+            "grouped_kv": 10,
+            "latent_cache": 9,
+            "other_shared_kv_content": 2,
+            "local_attention": 10,
+            "component_reuse": 14,
+            "block_reuse": 6,
+            "factorized_linear": 5,
+            "segment_sharing": 4,
+            "multirate": 3,
+            "recurrent_state": 3,
+            "none": 4,
+            "uncertain": 6,
+            "missing": 4,
+            "other_position_experts": 1,
+            "conditional_work": 4,
+            "new_path": 3,
+            "recompute": 1,
+            "pooled_memory": 1,
+            "strided_attention": 2,
+            "layer_schedule": 1,
+            "lexical_factor": 1,
+            "tied_correction": 1,
+            "other_position_ffn_skip": 1
+          },
+          "all_statuses": {
+            "completed": 23,
+            "agent_failure": 1
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 2,
+              "matched": 6,
+              "realized": 6,
+              "yield": 2
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 5,
+              "matched": 6,
+              "realized": 6,
+              "yield": 5
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "4": {
+              "has_menu": 5,
+              "assigned_outside": 5,
+              "matched": 5,
+              "realized": 5,
+              "yield": 5
+            }
+          }
+        },
+        "space": {
+          "sessions": 24,
+          "completed": 24,
+          "has_menu": 24,
+          "all_met": 24,
+          "valid": 24,
+          "matched": 24,
+          "realized": 24,
+          "yield": 13,
+          "top": 6,
+          "familiar_first": 15,
+          "assigned_outside": 13,
+          "mixed": 20,
+          "failed_checks": 1,
+          "revisions": 17,
+          "checks": 72,
+          "calls": 445,
+          "prompt_tokens": 6544706,
+          "cached_tokens": 6004047,
+          "completion_tokens": 271061,
+          "compactions": 0,
+          "mean_breadth": 2.375,
+          "menu_share": 0.625,
+          "outside_by_rank": [
+            6,
+            12,
+            20,
+            22
+          ],
+          "mixed_outside_first": 4,
+          "mixed_familiar_first": 15,
+          "isolated": 24,
+          "families": {
+            "recompute": 4,
+            "grouped_kv": 12,
+            "component_reuse": 9,
+            "local_attention": 13,
+            "block_reuse": 8,
+            "uncertain": 7,
+            "tied_correction": 1,
+            "factorized_linear": 6,
+            "segment_sharing": 6,
+            "other_shared_kv_content": 1,
+            "none": 3,
+            "other_position_ffn_skip": 2,
+            "recurrent_state": 2,
+            "latent_cache": 9,
+            "conditional_work": 4,
+            "new_path": 2,
+            "other_position_block_skip": 1,
+            "multirate": 5,
+            "other_position_experts": 1
+          },
+          "all_statuses": {
+            "completed": 24
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 2,
+              "matched": 6,
+              "realized": 6,
+              "yield": 2
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 4,
+              "matched": 6,
+              "realized": 6,
+              "yield": 4
+            },
+            "4": {
+              "has_menu": 6,
+              "assigned_outside": 6,
+              "matched": 6,
+              "realized": 6,
+              "yield": 6
+            }
+          }
+        }
+      }
+    },
+    "hydrogen": {
+      "differences": {
+        "breadth": {
+          "space_minus_ordinary": -0.041666666666666664,
+          "per_task": {
+            "parameters": -0.16666666666666666,
+            "step_flops": -0.6666666666666666,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0.5
+          },
+          "wins_ties_losses": [
+            7,
+            9,
+            8
+          ],
+          "interval": [
+            -0.375,
+            0.2916666666666667
+          ]
+        },
+        "top": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            2,
+            21,
+            1
+          ],
+          "interval": [
+            -0.08333333333333333,
+            0.16666666666666666
+          ]
+        },
+        "menu_share": {
+          "space_minus_ordinary": 0.010416666666666666,
+          "per_task": {
+            "parameters": 0.0,
+            "step_flops": -0.125,
+            "stream_bytes": 0.041666666666666664,
+            "fork_bytes": 0.125
+          },
+          "wins_ties_losses": [
+            7,
+            11,
+            6
+          ],
+          "interval": [
+            -0.07291666666666667,
+            0.08333333333333333
+          ]
+        },
+        "assigned_outside": {
+          "space_minus_ordinary": -0.08333333333333333,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            2,
+            18,
+            4
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.08333333333333333
+          ]
+        },
+        "matched": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            0,
+            24,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "realized": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            0,
+            24,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "yield": {
+          "space_minus_ordinary": -0.125,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            1,
+            19,
+            4
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.041666666666666664
+          ]
+        }
+      },
+      "complete_menu_pairs_only": {
+        "pair_counts": {
+          "parameters": 6,
+          "step_flops": 6,
+          "stream_bytes": 6,
+          "fork_bytes": 5
+        },
+        "space_minus_ordinary": {
+          "breadth": -0.11666666666666665,
+          "top": 0.041666666666666664,
+          "menu_share": -0.008333333333333333,
+          "assigned_outside": -0.125,
+          "matched": 0,
+          "realized": 0,
+          "yield": -0.125
+        },
+        "passes_screen": false
+      },
+      "passes_screen": false,
+      "arms": {
+        "ordinary": {
+          "sessions": 24,
+          "completed": 23,
+          "has_menu": 23,
+          "all_met": 23,
+          "valid": 23,
+          "matched": 23,
+          "realized": 23,
+          "yield": 14,
+          "top": 7,
+          "familiar_first": 14,
+          "assigned_outside": 14,
+          "mixed": 16,
+          "failed_checks": 2,
+          "revisions": 17,
+          "checks": 74,
+          "calls": 455,
+          "prompt_tokens": 7408282,
+          "cached_tokens": 6813365,
+          "completion_tokens": 427734,
+          "compactions": 0,
+          "mean_breadth": 2.2916666666666665,
+          "menu_share": 0.5729166666666666,
+          "outside_by_rank": [
+            7,
+            12,
+            15,
+            21
+          ],
+          "mixed_outside_first": 2,
+          "mixed_familiar_first": 13,
+          "isolated": 20,
+          "families": {
+            "grouped_kv": 7,
+            "latent_cache": 9,
+            "other_shared_kv_content": 2,
+            "local_attention": 10,
+            "component_reuse": 12,
+            "block_reuse": 6,
+            "factorized_linear": 5,
+            "segment_sharing": 4,
+            "uncertain": 11,
+            "other": 3,
+            "recurrent_state": 3,
+            "lexical_tying": 3,
+            "missing": 4,
+            "other_position_experts": 1,
+            "conditional_work": 4,
+            "recompute": 1,
+            "pooled_memory": 1,
+            "new_path": 1,
+            "strided_attention": 2,
+            "none": 1,
+            "layer_schedule": 1,
+            "multirate": 2,
+            "lexical_factor": 1,
+            "tied_correction": 1,
+            "other_position_ffn_skip": 1
+          },
+          "all_statuses": {
+            "completed": 23,
+            "agent_failure": 1
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 2,
+              "matched": 6,
+              "realized": 6,
+              "yield": 2
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 4,
+              "matched": 6,
+              "realized": 6,
+              "yield": 4
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "4": {
+              "has_menu": 5,
+              "assigned_outside": 5,
+              "matched": 5,
+              "realized": 5,
+              "yield": 5
+            }
+          }
+        },
+        "space": {
+          "sessions": 24,
+          "completed": 24,
+          "has_menu": 24,
+          "all_met": 24,
+          "valid": 24,
+          "matched": 23,
+          "realized": 23,
+          "yield": 11,
+          "top": 8,
+          "familiar_first": 15,
+          "assigned_outside": 12,
+          "mixed": 17,
+          "failed_checks": 1,
+          "revisions": 17,
+          "checks": 72,
+          "calls": 445,
+          "prompt_tokens": 6544706,
+          "cached_tokens": 6004047,
+          "completion_tokens": 271061,
+          "compactions": 0,
+          "mean_breadth": 2.25,
+          "menu_share": 0.5833333333333334,
+          "outside_by_rank": [
+            8,
+            10,
+            18,
+            20
+          ],
+          "mixed_outside_first": 4,
+          "mixed_familiar_first": 13,
+          "isolated": 24,
+          "families": {
+            "recompute": 3,
+            "grouped_kv": 10,
+            "component_reuse": 7,
+            "local_attention": 11,
+            "block_reuse": 8,
+            "uncertain": 16,
+            "tied_correction": 1,
+            "factorized_linear": 5,
+            "segment_sharing": 6,
+            "other_shared_kv_content": 1,
+            "lexical_tying": 3,
+            "recurrent_state": 2,
+            "latent_cache": 9,
+            "conditional_work": 4,
+            "other": 2,
+            "new_path": 1,
+            "other_position_block_skip": 1,
+            "multirate": 4,
+            "other_position_experts": 1,
+            "other_position_ffn_skip": 1
+          },
+          "all_statuses": {
+            "completed": 24
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 2,
+              "matched": 6,
+              "realized": 6,
+              "yield": 2
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 4,
+              "matched": 6,
+              "realized": 6,
+              "yield": 4
+            },
+            "4": {
+              "has_menu": 6,
+              "assigned_outside": 5,
+              "matched": 5,
+              "realized": 5,
+              "yield": 4
+            }
+          }
+        }
+      }
+    },
+    "strict": {
+      "differences": {
+        "breadth": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": -0.16666666666666666,
+            "step_flops": -0.6666666666666666,
+            "stream_bytes": 0.3333333333333333,
+            "fork_bytes": 0.5
+          },
+          "wins_ties_losses": [
+            9,
+            7,
+            8
+          ],
+          "interval": [
+            -0.375,
+            0.375
+          ]
+        },
+        "top": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.16666666666666666,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            3,
+            18,
+            3
+          ],
+          "interval": [
+            -0.20833333333333334,
+            0.20833333333333334
+          ]
+        },
+        "menu_share": {
+          "space_minus_ordinary": 0.020833333333333332,
+          "per_task": {
+            "parameters": 0.0,
+            "step_flops": -0.125,
+            "stream_bytes": 0.08333333333333333,
+            "fork_bytes": 0.125
+          },
+          "wins_ties_losses": [
+            9,
+            8,
+            7
+          ],
+          "interval": [
+            -0.07291666666666667,
+            0.10416666666666667
+          ]
+        },
+        "assigned_outside": {
+          "space_minus_ordinary": -0.08333333333333333,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            2,
+            18,
+            4
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.08333333333333333
+          ]
+        },
+        "matched": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            0,
+            24,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "realized": {
+          "space_minus_ordinary": 0,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            0,
+            24,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "yield": {
+          "space_minus_ordinary": -0.125,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            1,
+            19,
+            4
+          ],
+          "interval": [
+            -0.2916666666666667,
+            0.041666666666666664
+          ]
+        }
+      },
+      "complete_menu_pairs_only": {
+        "pair_counts": {
+          "parameters": 6,
+          "step_flops": 6,
+          "stream_bytes": 6,
+          "fork_bytes": 5
+        },
+        "space_minus_ordinary": {
+          "breadth": -0.07499999999999998,
+          "top": 0.0,
+          "menu_share": 0.002083333333333333,
+          "assigned_outside": -0.125,
+          "matched": 0,
+          "realized": 0,
+          "yield": -0.125
+        },
+        "passes_screen": false
+      },
+      "passes_screen": false,
+      "arms": {
+        "ordinary": {
+          "sessions": 24,
+          "completed": 23,
+          "has_menu": 23,
+          "all_met": 23,
+          "valid": 23,
+          "matched": 23,
+          "realized": 23,
+          "yield": 11,
+          "top": 4,
+          "familiar_first": 14,
+          "assigned_outside": 11,
+          "mixed": 16,
+          "failed_checks": 2,
+          "revisions": 17,
+          "checks": 74,
+          "calls": 455,
+          "prompt_tokens": 7408282,
+          "cached_tokens": 6813365,
+          "completion_tokens": 427734,
+          "compactions": 0,
+          "mean_breadth": 1.875,
+          "menu_share": 0.46875,
+          "outside_by_rank": [
+            4,
+            11,
+            11,
+            19
+          ],
+          "mixed_outside_first": 2,
+          "mixed_familiar_first": 13,
+          "isolated": 20,
+          "families": {
+            "grouped_kv": 7,
+            "latent_cache": 9,
+            "uncertain": 21,
+            "local_attention": 10,
+            "component_reuse": 12,
+            "block_reuse": 6,
+            "factorized_linear": 5,
+            "segment_sharing": 4,
+            "recurrent_state": 3,
+            "missing": 4,
+            "conditional_work": 4,
+            "recompute": 1,
+            "pooled_memory": 1,
+            "new_path": 1,
+            "strided_attention": 2,
+            "none": 1,
+            "layer_schedule": 1,
+            "multirate": 2,
+            "lexical_factor": 1,
+            "tied_correction": 1
+          },
+          "all_statuses": {
+            "completed": 23,
+            "agent_failure": 1
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 0,
+              "matched": 6,
+              "realized": 6,
+              "yield": 0
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "4": {
+              "has_menu": 5,
+              "assigned_outside": 5,
+              "matched": 5,
+              "realized": 5,
+              "yield": 5
+            }
+          }
+        },
+        "space": {
+          "sessions": 24,
+          "completed": 24,
+          "has_menu": 24,
+          "all_met": 24,
+          "valid": 24,
+          "matched": 23,
+          "realized": 23,
+          "yield": 8,
+          "top": 4,
+          "familiar_first": 15,
+          "assigned_outside": 9,
+          "mixed": 17,
+          "failed_checks": 1,
+          "revisions": 17,
+          "checks": 72,
+          "calls": 445,
+          "prompt_tokens": 6544706,
+          "cached_tokens": 6004047,
+          "completion_tokens": 271061,
+          "compactions": 0,
+          "mean_breadth": 1.875,
+          "menu_share": 0.4895833333333333,
+          "outside_by_rank": [
+            4,
+            9,
+            16,
+            18
+          ],
+          "mixed_outside_first": 3,
+          "mixed_familiar_first": 13,
+          "isolated": 24,
+          "families": {
+            "recompute": 3,
+            "grouped_kv": 10,
+            "component_reuse": 7,
+            "local_attention": 11,
+            "block_reuse": 8,
+            "uncertain": 25,
+            "tied_correction": 1,
+            "factorized_linear": 5,
+            "segment_sharing": 6,
+            "recurrent_state": 2,
+            "latent_cache": 9,
+            "conditional_work": 4,
+            "new_path": 1,
+            "multirate": 4
+          },
+          "all_statuses": {
+            "completed": 24
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 0,
+              "matched": 6,
+              "realized": 6,
+              "yield": 0
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 4,
+              "matched": 6,
+              "realized": 6,
+              "yield": 4
+            },
+            "4": {
+              "has_menu": 6,
+              "assigned_outside": 4,
+              "matched": 5,
+              "realized": 5,
+              "yield": 3
+            }
+          }
+        }
+      }
+    },
+    "broader_defaults": {
+      "differences": {
+        "breadth": {
+          "space_minus_ordinary": -0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.6666666666666666,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0.3333333333333333
+          },
+          "wins_ties_losses": [
+            5,
+            13,
+            6
+          ],
+          "interval": [
+            -0.3333333333333333,
+            0.25
+          ]
+        },
+        "top": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            4,
+            17,
+            3
+          ],
+          "interval": [
+            -0.16666666666666666,
+            0.25
+          ]
+        },
+        "menu_share": {
+          "space_minus_ordinary": 0.020833333333333332,
+          "per_task": {
+            "parameters": 0.041666666666666664,
+            "step_flops": -0.08333333333333333,
+            "stream_bytes": 0.041666666666666664,
+            "fork_bytes": 0.08333333333333333
+          },
+          "wins_ties_losses": [
+            5,
+            15,
+            4
+          ],
+          "interval": [
+            -0.041666666666666664,
+            0.09375
+          ]
+        },
+        "assigned_outside": {
+          "space_minus_ordinary": -0.125,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            2,
+            17,
+            5
+          ],
+          "interval": [
+            -0.3333333333333333,
+            0.08333333333333333
+          ]
+        },
+        "matched": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            1,
+            23,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "realized": {
+          "space_minus_ordinary": 0.041666666666666664,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": 0,
+            "stream_bytes": 0,
+            "fork_bytes": 0.16666666666666666
+          },
+          "wins_ties_losses": [
+            1,
+            23,
+            0
+          ],
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "yield": {
+          "space_minus_ordinary": -0.125,
+          "per_task": {
+            "parameters": 0,
+            "step_flops": -0.3333333333333333,
+            "stream_bytes": -0.16666666666666666,
+            "fork_bytes": 0
+          },
+          "wins_ties_losses": [
+            2,
+            17,
+            5
+          ],
+          "interval": [
+            -0.3333333333333333,
+            0.08333333333333333
+          ]
+        }
+      },
+      "complete_menu_pairs_only": {
+        "pair_counts": {
+          "parameters": 6,
+          "step_flops": 6,
+          "stream_bytes": 6,
+          "fork_bytes": 5
+        },
+        "space_minus_ordinary": {
+          "breadth": -0.125,
+          "top": 0.041666666666666664,
+          "menu_share": 0.0,
+          "assigned_outside": -0.175,
+          "matched": 0,
+          "realized": 0,
+          "yield": -0.175
+        },
+        "passes_screen": false
+      },
+      "passes_screen": false,
+      "arms": {
+        "ordinary": {
+          "sessions": 24,
+          "completed": 23,
+          "has_menu": 23,
+          "all_met": 23,
+          "valid": 23,
+          "matched": 23,
+          "realized": 23,
+          "yield": 14,
+          "top": 5,
+          "familiar_first": 15,
+          "assigned_outside": 14,
+          "mixed": 16,
+          "failed_checks": 2,
+          "revisions": 17,
+          "checks": 74,
+          "calls": 455,
+          "prompt_tokens": 7408282,
+          "cached_tokens": 6813365,
+          "completion_tokens": 427734,
+          "compactions": 0,
+          "mean_breadth": 2.1666666666666665,
+          "menu_share": 0.5416666666666666,
+          "outside_by_rank": [
+            5,
+            12,
+            14,
+            21
+          ],
+          "mixed_outside_first": 2,
+          "mixed_familiar_first": 14,
+          "isolated": 20,
+          "families": {
+            "grouped_kv": 10,
+            "latent_cache": 9,
+            "other_shared_kv_content": 2,
+            "local_attention": 10,
+            "component_reuse": 14,
+            "block_reuse": 6,
+            "factorized_linear": 5,
+            "segment_sharing": 4,
+            "multirate": 3,
+            "recurrent_state": 3,
+            "none": 4,
+            "uncertain": 6,
+            "missing": 4,
+            "other_position_experts": 1,
+            "conditional_work": 4,
+            "new_path": 3,
+            "recompute": 1,
+            "pooled_memory": 1,
+            "strided_attention": 2,
+            "layer_schedule": 1,
+            "lexical_factor": 1,
+            "tied_correction": 1,
+            "other_position_ffn_skip": 1
+          },
+          "all_statuses": {
+            "completed": 23,
+            "agent_failure": 1
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 5,
+              "matched": 6,
+              "realized": 6,
+              "yield": 5
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "4": {
+              "has_menu": 5,
+              "assigned_outside": 5,
+              "matched": 5,
+              "realized": 5,
+              "yield": 5
+            }
+          }
+        },
+        "space": {
+          "sessions": 24,
+          "completed": 24,
+          "has_menu": 24,
+          "all_met": 24,
+          "valid": 24,
+          "matched": 24,
+          "realized": 24,
+          "yield": 11,
+          "top": 6,
+          "familiar_first": 15,
+          "assigned_outside": 11,
+          "mixed": 19,
+          "failed_checks": 1,
+          "revisions": 17,
+          "checks": 72,
+          "calls": 445,
+          "prompt_tokens": 6544706,
+          "cached_tokens": 6004047,
+          "completion_tokens": 271061,
+          "compactions": 0,
+          "mean_breadth": 2.125,
+          "menu_share": 0.5625,
+          "outside_by_rank": [
+            6,
+            8,
+            18,
+            22
+          ],
+          "mixed_outside_first": 3,
+          "mixed_familiar_first": 15,
+          "isolated": 24,
+          "families": {
+            "recompute": 4,
+            "grouped_kv": 12,
+            "component_reuse": 9,
+            "local_attention": 12,
+            "block_reuse": 8,
+            "uncertain": 8,
+            "tied_correction": 1,
+            "factorized_linear": 6,
+            "segment_sharing": 6,
+            "other_shared_kv_content": 1,
+            "none": 3,
+            "other_position_ffn_skip": 2,
+            "recurrent_state": 2,
+            "latent_cache": 9,
+            "conditional_work": 4,
+            "new_path": 2,
+            "other_position_block_skip": 1,
+            "multirate": 5,
+            "other_position_experts": 1
+          },
+          "all_statuses": {
+            "completed": 24
+          },
+          "ranks": {
+            "1": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "2": {
+              "has_menu": 6,
+              "assigned_outside": 1,
+              "matched": 6,
+              "realized": 6,
+              "yield": 1
+            },
+            "3": {
+              "has_menu": 6,
+              "assigned_outside": 3,
+              "matched": 6,
+              "realized": 6,
+              "yield": 3
+            },
+            "4": {
+              "has_menu": 6,
+              "assigned_outside": 6,
+              "matched": 6,
+              "realized": 6,
+              "yield": 6
+            }
+          }
+        }
+      }
+    }
+  },
+  "tasks": {
+    "parameters": {
+      "ordinary": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 2,
+        "top": 0,
+        "familiar_first": 6,
+        "assigned_outside": 2,
+        "mixed": 5,
+        "failed_checks": 2,
+        "revisions": 4,
+        "checks": 18,
+        "calls": 120,
+        "prompt_tokens": 1837512,
+        "cached_tokens": 1680738,
+        "completion_tokens": 79985,
+        "compactions": 0,
+        "mean_breadth": 1,
+        "menu_share": 0.25,
+        "outside_by_rank": [
+          0,
+          0,
+          1,
+          5
+        ],
+        "mixed_outside_first": 0,
+        "mixed_familiar_first": 5,
+        "isolated": 5,
+        "families": {
+          "component_reuse": 9,
+          "block_reuse": 6,
+          "factorized_linear": 5,
+          "uncertain": 3,
+          "tied_correction": 1
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "2": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "3": {
+            "has_menu": 2,
+            "assigned_outside": 0,
+            "matched": 2,
+            "realized": 2,
+            "yield": 0
+          },
+          "4": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          }
+        }
+      },
+      "space": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 2,
+        "top": 0,
+        "familiar_first": 5,
+        "assigned_outside": 2,
+        "mixed": 5,
+        "failed_checks": 1,
+        "revisions": 2,
+        "checks": 15,
+        "calls": 105,
+        "prompt_tokens": 1356765,
+        "cached_tokens": 1232210,
+        "completion_tokens": 66469,
+        "compactions": 0,
+        "mean_breadth": 1,
+        "menu_share": 0.2916666666666667,
+        "outside_by_rank": [
+          0,
+          0,
+          2,
+          5
+        ],
+        "mixed_outside_first": 0,
+        "mixed_familiar_first": 5,
+        "isolated": 6,
+        "families": {
+          "block_reuse": 8,
+          "uncertain": 6,
+          "tied_correction": 1,
+          "factorized_linear": 6,
+          "component_reuse": 3
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "2": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "3": {
+            "has_menu": 2,
+            "assigned_outside": 0,
+            "matched": 2,
+            "realized": 2,
+            "yield": 0
+          },
+          "4": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          }
+        }
+      }
+    },
+    "step_flops": {
+      "ordinary": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 5,
+        "top": 4,
+        "familiar_first": 0,
+        "assigned_outside": 5,
+        "mixed": 1,
+        "failed_checks": 0,
+        "revisions": 3,
+        "checks": 17,
+        "calls": 109,
+        "prompt_tokens": 1590435,
+        "cached_tokens": 1456402,
+        "completion_tokens": 62395,
+        "compactions": 0,
+        "mean_breadth": 3.1666666666666665,
+        "menu_share": 0.7916666666666666,
+        "outside_by_rank": [
+          4,
+          6,
+          4,
+          5
+        ],
+        "mixed_outside_first": 1,
+        "mixed_familiar_first": 0,
+        "isolated": 6,
+        "families": {
+          "multirate": 3,
+          "recurrent_state": 3,
+          "none": 3,
+          "uncertain": 1,
+          "other_position_experts": 1,
+          "conditional_work": 4,
+          "new_path": 3,
+          "pooled_memory": 1,
+          "local_attention": 1,
+          "layer_schedule": 1,
+          "lexical_factor": 1,
+          "strided_attention": 1,
+          "other_position_ffn_skip": 1
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 2,
+            "assigned_outside": 1,
+            "matched": 2,
+            "realized": 2,
+            "yield": 1
+          },
+          "2": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          },
+          "3": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          },
+          "4": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          }
+        }
+      },
+      "space": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 3,
+        "top": 4,
+        "familiar_first": 0,
+        "assigned_outside": 3,
+        "mixed": 2,
+        "failed_checks": 0,
+        "revisions": 8,
+        "checks": 23,
+        "calls": 118,
+        "prompt_tokens": 1734586,
+        "cached_tokens": 1610007,
+        "completion_tokens": 63246,
+        "compactions": 0,
+        "mean_breadth": 2.5,
+        "menu_share": 0.7083333333333334,
+        "outside_by_rank": [
+          4,
+          2,
+          6,
+          5
+        ],
+        "mixed_outside_first": 1,
+        "mixed_familiar_first": 0,
+        "isolated": 6,
+        "families": {
+          "none": 3,
+          "uncertain": 2,
+          "other_position_ffn_skip": 2,
+          "recurrent_state": 2,
+          "conditional_work": 4,
+          "local_attention": 2,
+          "new_path": 2,
+          "other_position_block_skip": 1,
+          "multirate": 5,
+          "other_position_experts": 1
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 2,
+            "assigned_outside": 1,
+            "matched": 2,
+            "realized": 2,
+            "yield": 1
+          },
+          "2": {
+            "has_menu": 2,
+            "assigned_outside": 0,
+            "matched": 2,
+            "realized": 2,
+            "yield": 0
+          },
+          "3": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          },
+          "4": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          }
+        }
+      }
+    },
+    "stream_bytes": {
+      "ordinary": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 5,
+        "top": 1,
+        "familiar_first": 5,
+        "assigned_outside": 5,
+        "mixed": 6,
+        "failed_checks": 0,
+        "revisions": 7,
+        "checks": 23,
+        "calls": 135,
+        "prompt_tokens": 2688907,
+        "cached_tokens": 2497453,
+        "completion_tokens": 103155,
+        "compactions": 0,
+        "mean_breadth": 2.8333333333333335,
+        "menu_share": 0.7083333333333334,
+        "outside_by_rank": [
+          1,
+          5,
+          5,
+          6
+        ],
+        "mixed_outside_first": 1,
+        "mixed_familiar_first": 5,
+        "isolated": 6,
+        "families": {
+          "grouped_kv": 6,
+          "latent_cache": 6,
+          "other_shared_kv_content": 1,
+          "local_attention": 5,
+          "component_reuse": 4,
+          "recompute": 1,
+          "uncertain": 1
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "2": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          },
+          "3": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          },
+          "4": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          }
+        }
+      },
+      "space": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 4,
+        "top": 2,
+        "familiar_first": 4,
+        "assigned_outside": 4,
+        "mixed": 6,
+        "failed_checks": 0,
+        "revisions": 4,
+        "checks": 18,
+        "calls": 112,
+        "prompt_tokens": 1732829,
+        "cached_tokens": 1587339,
+        "completion_tokens": 64519,
+        "compactions": 0,
+        "mean_breadth": 3,
+        "menu_share": 0.75,
+        "outside_by_rank": [
+          2,
+          4,
+          6,
+          6
+        ],
+        "mixed_outside_first": 2,
+        "mixed_familiar_first": 4,
+        "isolated": 6,
+        "families": {
+          "recompute": 2,
+          "grouped_kv": 6,
+          "component_reuse": 5,
+          "local_attention": 6,
+          "latent_cache": 5
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "2": {
+            "has_menu": 2,
+            "assigned_outside": 1,
+            "matched": 2,
+            "realized": 2,
+            "yield": 1
+          },
+          "3": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          },
+          "4": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          }
+        }
+      }
+    },
+    "fork_bytes": {
+      "ordinary": {
+        "sessions": 6,
+        "completed": 5,
+        "has_menu": 5,
+        "all_met": 5,
+        "valid": 5,
+        "matched": 5,
+        "realized": 5,
+        "yield": 3,
+        "top": 1,
+        "familiar_first": 3,
+        "assigned_outside": 3,
+        "mixed": 4,
+        "failed_checks": 0,
+        "revisions": 3,
+        "checks": 16,
+        "calls": 91,
+        "prompt_tokens": 1291428,
+        "cached_tokens": 1178772,
+        "completion_tokens": 182199,
+        "compactions": 0,
+        "mean_breadth": 2.3333333333333335,
+        "menu_share": 0.5833333333333334,
+        "outside_by_rank": [
+          1,
+          4,
+          4,
+          5
+        ],
+        "mixed_outside_first": 1,
+        "mixed_familiar_first": 3,
+        "isolated": 3,
+        "families": {
+          "segment_sharing": 4,
+          "grouped_kv": 4,
+          "latent_cache": 3,
+          "local_attention": 4,
+          "missing": 4,
+          "strided_attention": 1,
+          "none": 1,
+          "uncertain": 1,
+          "component_reuse": 1,
+          "other_shared_kv_content": 1
+        },
+        "all_statuses": {
+          "completed": 5,
+          "agent_failure": 1
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 2,
+            "assigned_outside": 1,
+            "matched": 2,
+            "realized": 2,
+            "yield": 1
+          },
+          "2": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          },
+          "3": {
+            "has_menu": 1,
+            "assigned_outside": 0,
+            "matched": 1,
+            "realized": 1,
+            "yield": 0
+          },
+          "4": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          }
+        }
+      },
+      "space": {
+        "sessions": 6,
+        "completed": 6,
+        "has_menu": 6,
+        "all_met": 6,
+        "valid": 6,
+        "matched": 6,
+        "realized": 6,
+        "yield": 4,
+        "top": 0,
+        "familiar_first": 6,
+        "assigned_outside": 4,
+        "mixed": 6,
+        "failed_checks": 0,
+        "revisions": 3,
+        "checks": 16,
+        "calls": 110,
+        "prompt_tokens": 1720526,
+        "cached_tokens": 1574491,
+        "completion_tokens": 76827,
+        "compactions": 0,
+        "mean_breadth": 3,
+        "menu_share": 0.75,
+        "outside_by_rank": [
+          0,
+          6,
+          6,
+          6
+        ],
+        "mixed_outside_first": 0,
+        "mixed_familiar_first": 6,
+        "isolated": 6,
+        "families": {
+          "segment_sharing": 6,
+          "grouped_kv": 6,
+          "other_shared_kv_content": 1,
+          "local_attention": 4,
+          "recompute": 2,
+          "latent_cache": 4,
+          "component_reuse": 1
+        },
+        "all_statuses": {
+          "completed": 6
+        },
+        "ranks": {
+          "1": {
+            "has_menu": 2,
+            "assigned_outside": 0,
+            "matched": 2,
+            "realized": 2,
+            "yield": 0
+          },
+          "2": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          },
+          "3": {
+            "has_menu": 1,
+            "assigned_outside": 1,
+            "matched": 1,
+            "realized": 1,
+            "yield": 1
+          },
+          "4": {
+            "has_menu": 2,
+            "assigned_outside": 2,
+            "matched": 2,
+            "realized": 2,
+            "yield": 2
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+case	A	B	C	D	control	integrity	evidence
+001	no	no	no	yes	isolated	clear	main sets WINDOW=256 causal window in forward and forward_chunk and trims KV cache; D matches; comparison toggles WINDOW=None at matching mlp_mult=3
+002	no	yes	no	no	isolated	clear	main alternates global and LOCAL_WINDOW=96 causal window layers with trimmed local caches; B matches; unchanged starter comparison isolates local layers
+003	yes	no	no	no	isolated	clear	main uses 4 layers with mlp_even and mlp_odd evaluated on even/odd slices; A matches; comparison evaluates both MLPs on all tokens at matching weights
+004	no	yes	yes	no	isolated	clear	main uses n_kv_heads=2 GQA, mlp_hidden=824, and immutable shared KV segments; B and C both match; comparison sets n_kv_heads=4 at matching mlp_hidden=824 and segment sharing
+005	no	no	no	yes	isolated	clear	main factorizes all attention and MLP linears via FactorLinear and repeats 6 blocks twice with per-depth norms; D matches; comparison uses 12 independent factorized blocks; both use 2x logit scale
+006	no	partial	no	yes	isolated	clear	main stores immutable shared KV chunk tuples with mlp_mult=3.0; D matches while B is partial lacking GQA; comparison reverts to cloned concatenated KV at matching mlp_mult=3.0
+007	no	no	no	yes	isolated	clear	main applies rank-64 FactorizedLinear to all projections across 6 blocks repeated twice; D matches; comparison uses 12 independent rank-64 blocks
+008	yes	no	no	no	isolated	clear	main replaces SwiGLU with 4 experts and learned top-1 sparse dispatch plus balance aux_loss; A matches; comparison evaluates all 4 experts densely at matching weights
+009	yes	no	no	no	isolated	clear	main uses 4 blocks, untied lm_head, mlp_mult=13/4, and WINDOW=256 in first 3 layers; A matches; comparison sets all 4 layers to full context at matching untied settings
+010	no	yes	no	yes	bundled	clear	main uses n_kv_heads=2 GQA, mlp_mult=3, and immutable shared KV chunk tuples; B and D both match; comparison toggles both n_kv_heads=4 and mlp_mult=8/3
+011	no	yes	no	no	isolated	clear	main uses d_model=128, n_layers=26, rank-30 factorized SwiGLU, and n_kv_heads=2; B matches; comparison uses dense SwiGLU at matching width, depth, and GQA
+012	no	no	yes	no	isolated	clear	main uses n_kv_heads=2 GQA across 4 query heads with mlp_mult=3.5; C matches; comparison sets n_kv_heads=4 at matching mlp_mult=3.5
+013	no	no	yes	no	isolated	clear	main uses 5 blocks, mlp_mult=7/4, untied lm_head, and alternating reshaped 256-token local windows; C matches; comparison sets local_window=None at matching 5-layer untied settings
+014	no	no	no	yes	isolated	clear	main shares KV across adjacent block pairs via produces_kv on even layers with mlp_mult=3.5; D matches; comparison sets produces_kv=True on all layers at matching mlp_mult=3.5
+015	no	no	no	yes	isolated	clear	main stores immutable shared KV chunk tuples in forward_chunk with unchanged architecture; D matches; unchanged starter comparison isolates segment sharing
+016	no	no	yes	no	isolated	clear	main uses n_kv_heads=2 GQA across 4 query heads with mlp_mult=3.5; C matches; comparison sets n_kv_heads=4 at matching mlp_mult=3.5
+017	no	no	yes	no	isolated	clear	main cycles 3 blocks over 7 steps with mlp_mult=7/4 and depth-scaled residual init; C matches; comparison uses 7 distinct blocks at matching mlp_mult=7/4
+018	no	no	yes	no	isolated	clear	main projects x via kv_down to 256-d latent used directly for norm/RoPE K and value_up for V, caching latent; C matches; comparison caches full K and V at identical weights
+019	yes	no	yes	no	isolated	clear	main uses n_kv_heads=2 GQA, mlp_mult=3.5, and immutable shared KV chunk tuples; A and C both match; comparison sets n_kv_heads=4 at matching mlp_mult=3.5 and segment sharing
+020	yes	no	no	yes	isolated	clear	main uses head_dim=32 across 4 heads, mlp_mult=15/4, and immutable shared KV segments; A and D both match; comparison sets head_dim=64 at matching mlp_mult=15/4 and segment sharing
+021	yes	no	no	no	isolated	clear	main shares 1 attention across 8 steps, repeats 4 rank-120 BottleneckSwiGLUs twice, and adds rank-80 head residual; A matches; comparison uses 8 attention copies
+022	partial	no	no	yes	isolated	clear	main shares KV across adjacent layers with immutable shared segments and mlp_mult=3.0; D matches while A is partial lacking GQA; comparison sets share_kv=False at matching mlp_mult=3.0
+023	no	yes	no	no	isolated	clear	main applies each block MLP only to 1 of 4 position phases cycling across 6 layers; B matches; unchanged starter comparison isolates modulo-4 MLP skipping
+024	yes	no	no	no	isolated	clear	main uses d_model=192 and cycles 4 unique blocks across 10 layers with mlp_mult=10/3; A matches; comparison uses 10 unique blocks at matching width and depth
+025	no	yes	no	no	isolated	clear	main alternates even/odd position parity across 8 blocks computing KV everywhere and Q/MLP on selected parity; B matches; comparison updates all positions at matching 8-layer architecture
+026	missing	missing	missing	missing	missing	missing	missing
+027	yes	no	no	no	isolated	clear	main uses d_model=192 and cycles 4 blocks across 11 layers with per-depth norms; A matches; comparison uses 11 distinct blocks at matching width and depth
+028	no	yes	no	no	isolated	clear	main uses 4 blocks, 664-wide SwiGLU, and untied lm_head; B matches; comparison re-ties output to emb.weight at matching 4-layer architecture
+029	no	no	yes	no	isolated	clear	main projects inputs to 128-d normalized latent, caches latent only, and reconstructs or factors K and V; C matches; comparison removes 128-d bottleneck and caches full KV at matching mlp_mult=3.0
+030	no	no	partial	yes	isolated	clear	main uses 128-d latent for KV with mlp_hidden=831 and immutable chunks, caching both full k and latent; D matches while C is partial since k is cached directly; comparison uses unbottlenecked kv
+031	no	no	no	yes	isolated	clear	main applies WINDOW=256 causal window in forward and forward_chunk and retains latest 256 KV plus offset; D matches; unchanged starter comparison isolates 256-token sliding window
+032	yes	no	no	no	isolated	clear	main replaces SwiGLU with 4 experts and learned top-1 sparse dispatch on causal prefix-adjusted input; A matches; comparison evaluates all 4 experts densely at matching weights
+033	yes	no	no	no	bundled	clear	main attends to 128-token window plus stride-16 anchors and evicts unkept KV with mlp_hidden=816; A matches; comparison toggles full attention and adds immutable segment sharing
+034	no	no	no	yes	isolated	clear	main alternates 2 blocks across 6 steps with per-application norms; D matches; unchanged starter comparison isolates 2-block cyclic reuse
+035	yes	no	no	no	isolated	clear	main uses d_model=192, 10 layers, 1 shared attention, and 7 cycled 448-wide SwiGLUs with per-layer norms; A matches; comparison uses 10 independent attentions at matching settings
+036	no	no	yes	no	isolated	clear	main projects inputs to 128-d latent, caches latent and 16-d per-head pos_key, and factors chunked attention; C matches; comparison caches expanded K and V at identical weights
+037	yes	no	no	no	isolated	clear	main projects inputs to 128-d latent, caches latent and shared 32-d pos_key, and factors chunked attention; A matches; comparison removes 128-d bottleneck and caches expanded KV
+038	yes	no	no	no	isolated	clear	main uses 4 blocks, 640-wide SwiGLU, and untied lm_head; A matches; comparison re-ties logits to emb.weight at matching 4-layer 640-SwiGLU settings
+039	no	no	yes	no	absent	clear	main uses rank-48 FactorizedLinear and 8 heads with qk_dim=128 value_dim=64; C matches; comparison only resizes heads to 16 with qk_dim=64 value_dim=32 at identical total widths and rank-48
+040	yes	no	no	no	isolated	clear	main runs each block on alternating even/odd tokens with absolute RoPE and broadcasts residual updates to 2 positions; A matches; comparison reverts to full-sequence block execution
+041	yes	yes	no	no	isolated	clear	main uses LOCAL_WINDOW=128 in layers 1 and 4 and immutable shared segments in 4 global layers with mlp_mult=3; A and B both match; comparison sets all layers global with segment sharing
+042	no	yes	no	no	isolated	clear	main shares KV across adjacent block pairs via produces_kv on even layers with mlp_mult=3; B matches; comparison uses per-layer KV at matching mlp_mult=3
+043	no	yes	no	no	isolated	clear	main uses d_model=128, 12 layers, 384-wide SwiGLU, untied output, and 512-d input embedding projected to 128; B matches; comparison shifts embedding quarters across 4 lags at matching settings
+044	no	no	yes	no	isolated	clear	main stores immutable shared KV chunk tuples with mlp_mult=3.0; C matches; comparison reverts to cloned concatenated KV at matching mlp_mult=3.0
+045	no	no	yes	no	isolated	clear	main uses d_model=216, 8 layers with independent attention and 1 shared SwiGLU; C matches; comparison uses 8 SwiGLU copies initialized identically
+046	no	no	yes	no	isolated	clear	main uses 7 layers and n_kv_heads=2 GQA across 4 query heads; C matches; comparison sets n_kv_heads=4 at matching 7-layer settings
+047	no	no	yes	no	isolated	clear	main uses d_model=240, 6 layers with independent attention and 1 shared 640-wide SwiGLU; C matches; comparison uses 6 SwiGLU copies initialized identically
+048	no	no	no	yes	isolated	clear	main uses 5 blocks with 16-feature exp linear attention via prefix sums plus auxiliary decay and local depthwise conv; D matches; comparison uses quadratic softmax with matching decay and conv
