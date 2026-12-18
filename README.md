@@ -28,6 +28,37 @@ compares writing assumptions, recording code facts and listing experimental
 uncertainties on nine starting programs. It separates structural changes in code
 from whether the proposal addressed the inherited question.
 
+The [handoff study](docs/handoff/README.md) separates access to a comparison
+implementation from information about its resource costs. The [paired evolution
+study](docs/persistence/README.md) uses those results to set common evidence for
+two types of persistent research records across three generations.
+
+The [mechanism catalog](docs/coverage/catalog.md) tracks which changes recur across
+earlier runs. The [coverage study](docs/coverage/README.md) compares two worked
+lessons on designing a research record and independently varies whether agents
+see a list of previously implemented approaches.
+
+The [example steering study](docs/steering/README.md) holds history back and varies
+what the worked examples demonstrate. It scores the first idea and the checked
+program separately to see whether a demonstrated operation carries through.
+
+The [retrospective audit](docs/pressure/audit.md) separates changing a rule from
+restoring a familiar design. The [paired resource tasks](docs/pressure/README.md)
+test the same starting decoder under relaxed and tight targets. The
+[72-job comparison](docs/pressure/results.md) found that several familiar
+mechanisms earned different scores depending on which control the agent supplied.
+
+The [harness pilot](docs/harness/README.md) compares the restricted mini-SWE-agent
+workflow with the stock Pi CLI, native shell tools and a local evaluator MCP
+server on eight paired tasks. It has a dedicated runner and isolated workspaces.
+
+The [P3 selection study](docs/selection/README.md) asks agents to propose and
+rank four alternatives before assigning one at random. This separates the
+range of ideas from what agents prefer and what they can implement within budget.
+The [P3 results](docs/selection/results.md) show little change in the range of
+ideas with formalization. All 11 completed fourth choices passed the engineering
+checks, and one more session failed before producing a menu.
+
 ## Optional shared campaigns
 
 The [five-generation study](docs/lineage.md) adds a private first reading of
@@ -82,7 +113,7 @@ python -m cspace study review pilot --ordinary pilot-a --transform pilot-b --for
 ```
 
 Engineering mode runs CPU checks for validity, tiny synthetic batch
-overfit, parameter counts and a synthetic forward/backward trace. Successful candidates
+overfit at full context, parameter counts and three synthetic work measurements. Successful candidates
 receive `checked`, with no scientific training, dev score, ranking or reflection on
 unobserved results. The [review guide](docs/review.md) explains how to use the exported
 evidence. For the [first pass](docs/assessment.md), review only
@@ -248,7 +279,9 @@ connect it to our prompts, model client and [private workspace](cspace/agents/wo
 The agent chooses its next action within two limits. Each job gets up to **50
 model turns** and **5 CPU draft checks** by default. A job can finish early.
 
-1. `inspect_model` reads the assigned starting model or a private draft. `record_hypothesis` locks
+1. `inspect_model` reads the assigned starting model or a private draft.
+   `profile_model` on `seed` or `parent` gives starting costs without using a
+   draft check, including before the proposal. `record_hypothesis` locks
    a single proposal, prediction and control before any draft can run.
 2. `write_model` replaces the source. `edit_model` makes a unique text
    replacement. `run_checks` tests one revision with the configured executor on
