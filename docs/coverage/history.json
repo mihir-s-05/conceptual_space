@@ -1,0 +1,128 @@
+{
+  "pilot-smoke-dag": {
+    "completed": 2,
+    "failed": 0,
+    "unique_programs": 2,
+    "families": 1,
+    "new_families": 1,
+    "earlier_family": 0,
+    "controls": 1
+  },
+  "ideas": {
+    "completed": 12,
+    "failed": 0,
+    "unique_programs": 12,
+    "families": 11,
+    "new_families": 11,
+    "earlier_family": 0,
+    "controls": 6
+  },
+  "autonomous": {
+    "completed": 12,
+    "failed": 0,
+    "unique_programs": 12,
+    "families": 7,
+    "new_families": 2,
+    "earlier_family": 10,
+    "controls": 7
+  },
+  "evolution": {
+    "completed": 16,
+    "failed": 0,
+    "unique_programs": 16,
+    "families": 9,
+    "new_families": 6,
+    "earlier_family": 6,
+    "controls": 15
+  },
+  "independent": {
+    "completed": 24,
+    "failed": 0,
+    "unique_programs": 24,
+    "families": 18,
+    "new_families": 16,
+    "earlier_family": 2,
+    "controls": 19
+  },
+  "discussion": {
+    "completed": 24,
+    "failed": 0,
+    "unique_programs": 24,
+    "families": 21,
+    "new_families": 11,
+    "earlier_family": 11,
+    "controls": 23
+  },
+  "revision": {
+    "completed": 24,
+    "failed": 0,
+    "unique_programs": 24,
+    "families": 12,
+    "new_families": 8,
+    "earlier_family": 11,
+    "controls": 24
+  },
+  "formalization": {
+    "completed": 48,
+    "failed": 0,
+    "unique_programs": 30,
+    "families": 6,
+    "new_families": 4,
+    "earlier_family": 9,
+    "controls": 7
+  },
+  "deep-s": {
+    "completed": 72,
+    "failed": 0,
+    "unique_programs": 72,
+    "families": 37,
+    "new_families": 21,
+    "earlier_family": 45,
+    "controls": 72
+  },
+  "g6-inheritance": {
+    "completed": 144,
+    "failed": 0,
+    "unique_programs": 108,
+    "families": 19,
+    "new_families": 6,
+    "earlier_family": 103,
+    "controls": 54
+  },
+  "depth-pairs": {
+    "completed": 48,
+    "failed": 0,
+    "unique_programs": 45,
+    "families": 19,
+    "new_families": 16,
+    "earlier_family": 16,
+    "controls": 47
+  },
+  "sdn-pairs": {
+    "completed": 54,
+    "failed": 0,
+    "unique_programs": 49,
+    "families": 19,
+    "new_families": 3,
+    "earlier_family": 46,
+    "controls": 54
+  },
+  "handoff": {
+    "completed": 68,
+    "failed": 0,
+    "unique_programs": 56,
+    "families": 14,
+    "new_families": 0,
+    "earlier_family": 68,
+    "controls": 68
+  },
+  "persistence": {
+    "completed": 25,
+    "failed": 11,
+    "unique_programs": 25,
+    "families": 17,
+    "new_families": 2,
+    "earlier_family": 23,
+    "controls": 21
+  }
+}

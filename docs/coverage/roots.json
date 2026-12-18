@@ -1,0 +1,101 @@
+{
+  "depth1": {
+    "parent": "f36ade2b2e85228e363611dc118c1121e980f50bf89b3c5cf6255874da3358ac",
+    "submissions": 33,
+    "families": [
+      "copy_address",
+      "copy_suffix",
+      "dense_ffn",
+      "dense_untied",
+      "first_value",
+      "hashed_bigram",
+      "head_delta",
+      "paired_experts",
+      "smooth_onset",
+      "split_routing"
+    ]
+  },
+  "depth2": {
+    "parent": "d841a8e787949fb3aa58d5104f0ace759062eb6bcafe0d08334a4d9456985f30",
+    "submissions": 31,
+    "families": [
+      "dense_ffn",
+      "dense_untied",
+      "local_global",
+      "local_refinement",
+      "smooth_onset",
+      "stride_queries"
+    ]
+  },
+  "depth4": {
+    "parent": "1aa1e3b71e9bc676005bcd8b1c0fcc908fab199b78480fe1b969ad74e16d4a09",
+    "submissions": 33,
+    "families": [
+      "dense_ffn",
+      "hashed_bigram",
+      "paired_experts",
+      "parallel_conv",
+      "remove_base_gate",
+      "separate_router",
+      "smooth_onset",
+      "untie_head"
+    ]
+  },
+  "memory1": {
+    "parent": "d59c29687c57dd03a48a425b62efbf05482cfb4f4f6de3df490b4ed4d31a3fe2",
+    "submissions": 29,
+    "families": [
+      "dense_attention",
+      "distance_bias",
+      "full_access",
+      "gqa",
+      "head_split",
+      "local_global",
+      "periodic_attention",
+      "split_pool"
+    ]
+  },
+  "memory3": {
+    "parent": "58a94cf9a858875fd9c2801365da20d48610267f6afc694bf7e92bfc8c1ce0c5",
+    "submissions": 29,
+    "families": [
+      "dense_attention",
+      "group_route",
+      "partition_pool",
+      "periodic_attention"
+    ]
+  },
+  "dense1": {
+    "parent": "bfc83c8f98bf9b1da23bc3146cb1cf063bdcae607051423a236c014b33cbe47c",
+    "submissions": 53,
+    "families": [
+      "chunk_pool",
+      "consecutive_tie",
+      "coordinate_route",
+      "copy_suffix",
+      "cumulative_pool",
+      "cyclic_tie",
+      "distance_bias",
+      "first_value",
+      "gate_lags",
+      "hash_route",
+      "hashed_bigram",
+      "head_delta",
+      "learned_pool",
+      "local_global",
+      "memory_stream",
+      "middle_tie",
+      "mlp_lags",
+      "nested_route",
+      "optional_refinement",
+      "parallel_conv",
+      "parallel_cycle",
+      "qkv_lags",
+      "route_block",
+      "untie_head",
+      "value_lags",
+      "visit_gain",
+      "width"
+    ]
+  }
+}

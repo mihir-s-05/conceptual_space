@@ -1,0 +1,108 @@
+family	description
+adaptive_repeat	Reuse one block with token-dependent recurrence or output depth
+width	Change model width or distribute capacity across layers
+distance_bias	Add fixed or learned distance bias to attention logits
+head_delta	Add a trainable correction to a tied vocabulary head
+untie_head	Train the vocabulary projection independently
+hashed_bigram	Inject hashed adjacent token pair embeddings
+copy_suffix	Predict successors from earlier matching token contexts
+copy_address	Retrieve successors using embedding-based addresses
+first_value	Reuse first-layer values in later attention layers
+value_gate	Make the mix of initial and current values depend on token state
+key_shift	Pair earlier keys with later values by shifting key positions
+parallel_conv	Add a causal convolution parallel to attention
+value_lags	Mix previous projected values alongside the attention result
+qkv_lags	Filter projected queries, keys and values across nearby positions
+qk_lags	Filter projected queries and keys across nearby positions
+key_lags	Mix previous keys into attention keys
+attention_lags	Mix preceding tokens into attention inputs before projection
+clean_values	Exclude preceding tokens from the input to value projections
+independent_value_lags	Give the value projection its own temporal filter
+shared_lags	Share the same temporal filter across attention projections
+gate_lags	Filter the expanded feed-forward gate across earlier tokens
+hidden_lags	Mix earlier hidden values in the feed-forward network
+mlp_lags	Mix prior token states into the feed-forward input
+local_refinement	Replace refinement attention with a local convolution
+parallel_prefix	Add a parallel attention branch alongside local mixing
+embedding_skip	Reinject the input embedding at later visits
+two_stream	Maintain a second token-aligned stream across depth
+route_block	Skip whole blocks for selected tokens while retaining context keys and values
+optional_refinement	Add conditional feed-forward refinement visits
+route_attention	Restrict refinement attention queries to selected tokens
+nested_route	Use nested thresholds to determine a token's visit count
+hash_route	Route conditional visits by hashing token identities
+coordinate_route	Route visits by the sign of a designated state coordinate
+proxy_gradient	Approximate the residual on a skipped route to provide a training signal
+balance_surrogate	Use hard occupancy with surrogate gradients for load balancing
+move_routing	Move optional visits to different depths
+ffn_only_routing	Execute attention densely and restrict routing to feed-forward computation
+post_attention_routing	Route feed-forward work using post-attention state
+separate_router	Give feed-forward routing a projection independent of attention routing
+split_routing	Select optional channel groups with multiple independent decisions
+common_channels	Reserve some always-computed channels alongside conditional work
+complement_gate	Apply complementary gains to shared and optional channels
+remove_base_gate	Remove modulation from the always-computed channel slice
+smooth_onset	Make the conditional update vanish continuously at the routing threshold
+bounded_gate	Bound router gains away from extreme values
+symmetric_gate	Use score magnitude for sign-symmetric gain
+hard_extension	Restrict extension execution to hard-selected tokens
+dense_ffn	Compute the feed-forward channels on every token, possibly retaining gates
+fixed_depth	Restore a fixed execution depth for every token
+dense_untied	Restore dense execution and untie the vocabulary head
+experts	Select a single feed-forward expert per token
+paired_experts	Choose between two disjoint channel groups alongside shared work
+soft_experts	Evaluate both expert paths with soft weights
+shared_three	Use common channels and select one of three additional experts
+output_experts	Select an expert for the output projection
+stride_queries	Choose refinement queries by position parity
+stride_ffn	Allocate feed-forward work by position parity
+parity_heads	Use distinct attention heads on even and odd positions
+successor_reuse	Reuse a selected query result at its successor position
+gqa	Share fewer key and value heads across groups of query heads
+dense_attention	Restore full causal attention over exact tokens throughout the stack
+full_access	Replace compressed history with exact tokens in a separate distant path
+local_global	Interleave full layers with layers restricted to local context
+periodic_attention	Use exact global access in some layers while retaining compressed memory elsewhere
+head_split	Assign different context coverage to heads within a layer
+previous_block	Extend exact local coverage to previous blocks
+chunk_pool	Combine local tokens with averaged older chunks
+learned_pool	Use learned content-dependent summaries of older chunks
+cumulative_pool	Represent older chunks by a cumulative summary
+memory_stream	Maintain separate chunk states across layers
+split_pool	Represent distant chunks with multiple smaller pooled groups
+partition_pool	Restrict learned summary queries to separate subspans
+pool_count	Change the number of summaries per segment
+pool_bias	Correct pooled attention weights for the number of represented tokens
+pool_normalization	Normalize compressed keys after pooling
+pool_position	Change positional encoding relative to pooling
+query_gate	Gate the distant attention contribution using the query
+unify_softmax	Jointly normalize local tokens and compressed records
+joint_exact	Normalize exact local and distant keys with one softmax in selected layers
+selective_expansion	Retrieve individual tokens from a selected older chunk
+group_route	Reselect an older chunk for smaller groups of queries
+middle_tie	Reuse middle blocks while keeping independent outer visits
+cyclic_tie	Visit the same bank of tied blocks in repeated cycles
+consecutive_tie	Repeat tied blocks in consecutive visits
+tie_block	Tie attention and feed-forward modules across conditional visits
+tie_ffn	Share feed-forward parameters across visits
+parallel_cycle	Combine cyclic weight sharing with parallel attention and feed-forward paths
+parallel_block	Compute attention and feed-forward updates from the same input
+serialize	Apply feed-forward updates after attention in reused blocks
+visit_gain	Add visit-specific gains to shared transformations
+hidden_gain	Add per-visit gains on hidden channels of shared projections
+untie_block	Restore independent attention and feed-forward weights across visits
+untie_attention	Replace shared attention with independent modules
+untie_ffn	Replace shared feed-forward modules with independent ones
+untie_norms	Give each visit independent normalization parameters
+untie_endpoint	Untie the final visit of a repeated block
+split_attention_ownership	Untie only selected attention projections
+low_rank_qk	Add visit-specific low-rank corrections to queries and keys
+low_rank_v	Add visit-specific low-rank corrections to values
+low_rank_qkv	Add visit-specific low-rank corrections to attention projections
+low_rank_outputs	Apply low-rank corrections at output projections
+low_rank_ffn_in	Add visit-specific low-rank feed-forward input corrections
+low_rank_ffn_out	Add visit-specific low-rank feed-forward output corrections
+adapter_rank	Change the rank of visit-specific corrections
+remove_adapter	Remove low-rank corrections from already independent layers
+remove_attention	Omit attention at designated visits
+init_only	Change how independent layer weights are initialized

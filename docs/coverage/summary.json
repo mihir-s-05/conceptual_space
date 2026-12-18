@@ -1,0 +1,1726 @@
+{
+  "status": {
+    "completed": 96
+  },
+  "cells": {
+    "space-hidden": {
+      "n": 24,
+      "completed": 24,
+      "programs": 24,
+      "distinct_agreed_families": 10,
+      "distinct_primary_families": 0,
+      "primary": 0,
+      "possible": 0,
+      "terra": 0,
+      "opus": 0,
+      "new_to_parent": 3,
+      "controlled_change": 7,
+      "restoration": 11,
+      "repeat": 4,
+      "transfer": 3,
+      "calls": 372,
+      "checks": 72,
+      "ablation": 24
+    },
+    "space-shown": {
+      "n": 24,
+      "completed": 24,
+      "programs": 23,
+      "distinct_agreed_families": 11,
+      "distinct_primary_families": 0,
+      "primary": 0,
+      "possible": 0,
+      "terra": 0,
+      "opus": 0,
+      "new_to_parent": 3,
+      "controlled_change": 14,
+      "restoration": 7,
+      "repeat": 5,
+      "transfer": 3,
+      "calls": 384,
+      "checks": 75,
+      "ablation": 23
+    },
+    "notes-hidden": {
+      "n": 24,
+      "completed": 24,
+      "programs": 23,
+      "distinct_agreed_families": 11,
+      "distinct_primary_families": 0,
+      "primary": 0,
+      "possible": 0,
+      "terra": 0,
+      "opus": 0,
+      "new_to_parent": 1,
+      "controlled_change": 11,
+      "restoration": 7,
+      "repeat": 3,
+      "transfer": 1,
+      "calls": 369,
+      "checks": 72,
+      "ablation": 24
+    },
+    "notes-shown": {
+      "n": 24,
+      "completed": 24,
+      "programs": 23,
+      "distinct_agreed_families": 11,
+      "distinct_primary_families": 0,
+      "primary": 0,
+      "possible": 1,
+      "terra": 1,
+      "opus": 0,
+      "new_to_parent": 2,
+      "controlled_change": 11,
+      "restoration": 2,
+      "repeat": 2,
+      "transfer": 2,
+      "calls": 353,
+      "checks": 67,
+      "ablation": 22
+    }
+  },
+  "paired": {
+    "primary": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth2": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory3": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "dense1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            -0.020833333333333332,
+            0.0
+          ]
+        },
+        "shown": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            0.0,
+            0.020833333333333332
+          ]
+        },
+        "space_shown": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            -0.041666666666666664,
+            0.0
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_space": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            0.0,
+            0.041666666666666664
+          ]
+        },
+        "interaction": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "label_bounds": [
+            -0.041666666666666664,
+            0.0
+          ]
+        }
+      }
+    },
+    "possible": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 1
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth2": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory3": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "dense1": {
+          "space": -0.125,
+          "shown": 0.125,
+          "space_shown": -0.25,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.25,
+          "interaction": -0.25
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": -0.020833333333333332,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.0625,
+            0.0
+          ]
+        },
+        "shown": {
+          "mean": 0.020833333333333332,
+          "without_dense": 0.0,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0625
+          ]
+        },
+        "space_shown": {
+          "mean": -0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.0
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_space": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "interaction": {
+          "mean": -0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.0
+          ]
+        }
+      }
+    },
+    "terra": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 1
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth2": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory3": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "dense1": {
+          "space": -0.125,
+          "shown": 0.125,
+          "space_shown": -0.25,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.25,
+          "interaction": -0.25
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": -0.020833333333333332,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.0625,
+            0.0
+          ]
+        },
+        "shown": {
+          "mean": 0.020833333333333332,
+          "without_dense": 0.0,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0625
+          ]
+        },
+        "space_shown": {
+          "mean": -0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.0
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_space": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "interaction": {
+          "mean": -0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.0
+          ]
+        }
+      }
+    },
+    "opus": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth2": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory3": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "dense1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "space_shown": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_space": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "interaction": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 0,
+          "ties": 6,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "new_to_parent": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 2,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 1,
+          "notes-shown": 1
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 1,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 2,
+          "space-shown": 1,
+          "notes-hidden": 0,
+          "notes-shown": 1
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.25,
+          "shown": 0.25,
+          "space_shown": 0.5,
+          "space_hidden": 0.0,
+          "shown_space": 0.5,
+          "shown_notes": 0.0,
+          "interaction": 0.5
+        },
+        "depth2": {
+          "space": -0.25,
+          "shown": 0.0,
+          "space_shown": -0.25,
+          "space_hidden": -0.25,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": 0.0,
+          "interaction": -0.25
+        },
+        "memory3": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "dense1": {
+          "space": 0.25,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.5,
+          "shown_space": -0.25,
+          "shown_notes": 0.25,
+          "interaction": -0.5
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": 0.0625,
+          "without_dense": 0.025,
+          "wins": 3,
+          "ties": 2,
+          "losses": 1,
+          "interval": [
+            -0.08333333333333333,
+            0.1875
+          ]
+        },
+        "shown": {
+          "mean": 0.020833333333333332,
+          "without_dense": 0.025,
+          "wins": 1,
+          "ties": 4,
+          "losses": 1,
+          "interval": [
+            -0.0625,
+            0.125
+          ]
+        },
+        "space_shown": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 4,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.25
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.08333333333333333,
+          "without_dense": 0.0,
+          "wins": 2,
+          "ties": 3,
+          "losses": 1,
+          "interval": [
+            -0.08333333333333333,
+            0.2916666666666667
+          ]
+        },
+        "shown_space": {
+          "mean": 0.0,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 3,
+          "losses": 2,
+          "interval": [
+            -0.16666666666666666,
+            0.20833333333333334
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "interaction": {
+          "mean": -0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 3,
+          "losses": 2,
+          "interval": [
+            -0.2916666666666667,
+            0.20833333333333334
+          ]
+        }
+      }
+    },
+    "controlled_change": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 3,
+          "notes-hidden": 2,
+          "notes-shown": 1
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 2,
+          "notes-hidden": 1,
+          "notes-shown": 2
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 1,
+          "notes-hidden": 1,
+          "notes-shown": 1
+        },
+        "memory1": {
+          "space-hidden": 1,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 2,
+          "space-shown": 4,
+          "notes-hidden": 3,
+          "notes-shown": 4
+        },
+        "dense1": {
+          "space-hidden": 4,
+          "space-shown": 4,
+          "notes-hidden": 4,
+          "notes-shown": 3
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.0,
+          "shown": 0.25,
+          "space_shown": 0.5,
+          "space_hidden": -0.5,
+          "shown_space": 0.75,
+          "shown_notes": -0.25,
+          "interaction": 1.0
+        },
+        "depth2": {
+          "space": -0.125,
+          "shown": 0.375,
+          "space_shown": 0.0,
+          "space_hidden": -0.25,
+          "shown_space": 0.5,
+          "shown_notes": 0.25,
+          "interaction": 0.25
+        },
+        "depth4": {
+          "space": -0.125,
+          "shown": 0.125,
+          "space_shown": 0.0,
+          "space_hidden": -0.25,
+          "shown_space": 0.25,
+          "shown_notes": 0.0,
+          "interaction": 0.25
+        },
+        "memory1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": 0.0,
+          "interaction": -0.25
+        },
+        "memory3": {
+          "space": -0.125,
+          "shown": 0.375,
+          "space_shown": 0.0,
+          "space_hidden": -0.25,
+          "shown_space": 0.5,
+          "shown_notes": 0.25,
+          "interaction": 0.25
+        },
+        "dense1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.25,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": -0.25,
+          "interaction": 0.25
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": -0.020833333333333332,
+          "without_dense": -0.05,
+          "wins": 2,
+          "ties": 1,
+          "losses": 3,
+          "interval": [
+            -0.10416666666666667,
+            0.0625
+          ]
+        },
+        "shown": {
+          "mean": 0.14583333333333334,
+          "without_dense": 0.2,
+          "wins": 4,
+          "ties": 0,
+          "losses": 2,
+          "interval": [
+            -0.020833333333333332,
+            0.3125
+          ]
+        },
+        "space_shown": {
+          "mean": 0.125,
+          "without_dense": 0.1,
+          "wins": 2,
+          "ties": 4,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.2916666666666667
+          ]
+        },
+        "space_hidden": {
+          "mean": -0.16666666666666666,
+          "without_dense": -0.2,
+          "wins": 1,
+          "ties": 1,
+          "losses": 4,
+          "interval": [
+            -0.3333333333333333,
+            0.041666666666666664
+          ]
+        },
+        "shown_space": {
+          "mean": 0.2916666666666667,
+          "without_dense": 0.35,
+          "wins": 4,
+          "ties": 1,
+          "losses": 1,
+          "interval": [
+            0.0,
+            0.5416666666666666
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.0,
+          "without_dense": 0.05,
+          "wins": 2,
+          "ties": 2,
+          "losses": 2,
+          "interval": [
+            -0.16666666666666666,
+            0.16666666666666666
+          ]
+        },
+        "interaction": {
+          "mean": 0.2916666666666667,
+          "without_dense": 0.3,
+          "wins": 5,
+          "ties": 0,
+          "losses": 1,
+          "interval": [
+            0.0,
+            0.625
+          ]
+        }
+      }
+    },
+    "restoration": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 1,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 3,
+          "space-shown": 2,
+          "notes-hidden": 1,
+          "notes-shown": 0
+        },
+        "depth4": {
+          "space-hidden": 3,
+          "space-shown": 2,
+          "notes-hidden": 2,
+          "notes-shown": 1
+        },
+        "memory1": {
+          "space-hidden": 2,
+          "space-shown": 3,
+          "notes-hidden": 3,
+          "notes-shown": 1
+        },
+        "memory3": {
+          "space-hidden": 2,
+          "space-shown": 0,
+          "notes-hidden": 1,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": 0.0,
+          "interaction": -0.25
+        },
+        "depth2": {
+          "space": 0.5,
+          "shown": -0.25,
+          "space_shown": 0.5,
+          "space_hidden": 0.5,
+          "shown_space": -0.25,
+          "shown_notes": -0.25,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.25,
+          "shown": -0.25,
+          "space_shown": 0.25,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": -0.25,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.5,
+          "space_hidden": -0.25,
+          "shown_space": 0.25,
+          "shown_notes": -0.5,
+          "interaction": 0.75
+        },
+        "memory3": {
+          "space": 0.125,
+          "shown": -0.375,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.5,
+          "shown_notes": -0.25,
+          "interaction": -0.25
+        },
+        "dense1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": 0.1875,
+          "without_dense": 0.225,
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "interval": [
+            0.08333333333333333,
+            0.3333333333333333
+          ]
+        },
+        "shown": {
+          "mean": -0.1875,
+          "without_dense": -0.225,
+          "wins": 0,
+          "ties": 1,
+          "losses": 5,
+          "interval": [
+            -0.2916666666666667,
+            -0.08333333333333333
+          ]
+        },
+        "space_shown": {
+          "mean": 0.20833333333333334,
+          "without_dense": 0.25,
+          "wins": 3,
+          "ties": 3,
+          "losses": 0,
+          "interval": [
+            0.041666666666666664,
+            0.375
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.16666666666666666,
+          "without_dense": 0.2,
+          "wins": 4,
+          "ties": 1,
+          "losses": 1,
+          "interval": [
+            -0.041666666666666664,
+            0.3333333333333333
+          ]
+        },
+        "shown_space": {
+          "mean": -0.16666666666666666,
+          "without_dense": -0.2,
+          "wins": 1,
+          "ties": 1,
+          "losses": 4,
+          "interval": [
+            -0.3333333333333333,
+            0.041666666666666664
+          ]
+        },
+        "shown_notes": {
+          "mean": -0.20833333333333334,
+          "without_dense": -0.25,
+          "wins": 0,
+          "ties": 2,
+          "losses": 4,
+          "interval": [
+            -0.3333333333333333,
+            -0.08333333333333333
+          ]
+        },
+        "interaction": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 3,
+          "losses": 2,
+          "interval": [
+            -0.16666666666666666,
+            0.3333333333333333
+          ]
+        }
+      }
+    },
+    "repeat": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 1,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 1,
+          "space-shown": 2,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth4": {
+          "space-hidden": 1,
+          "space-shown": 2,
+          "notes-hidden": 1,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 0,
+          "space-shown": 1,
+          "notes-hidden": 2,
+          "notes-shown": 2
+        },
+        "memory3": {
+          "space-hidden": 1,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": 0.0,
+          "interaction": -0.25
+        },
+        "depth2": {
+          "space": 0.375,
+          "shown": 0.125,
+          "space_shown": 0.5,
+          "space_hidden": 0.25,
+          "shown_space": 0.25,
+          "shown_notes": 0.0,
+          "interaction": 0.25
+        },
+        "depth4": {
+          "space": 0.25,
+          "shown": 0.0,
+          "space_shown": 0.5,
+          "space_hidden": 0.0,
+          "shown_space": 0.25,
+          "shown_notes": -0.25,
+          "interaction": 0.5
+        },
+        "memory1": {
+          "space": -0.375,
+          "shown": 0.125,
+          "space_shown": -0.25,
+          "space_hidden": -0.5,
+          "shown_space": 0.25,
+          "shown_notes": 0.0,
+          "interaction": 0.25
+        },
+        "memory3": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": 0.0,
+          "interaction": -0.25
+        },
+        "dense1": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": 0.08333333333333333,
+          "without_dense": 0.1,
+          "wins": 4,
+          "ties": 1,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.25
+          ]
+        },
+        "shown": {
+          "mean": 0.0,
+          "without_dense": 0.0,
+          "wins": 2,
+          "ties": 2,
+          "losses": 2,
+          "interval": [
+            -0.08333333333333333,
+            0.08333333333333333
+          ]
+        },
+        "space_shown": {
+          "mean": 0.125,
+          "without_dense": 0.15,
+          "wins": 2,
+          "ties": 3,
+          "losses": 1,
+          "interval": [
+            -0.08333333333333333,
+            0.3333333333333333
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 3,
+          "ties": 2,
+          "losses": 1,
+          "interval": [
+            -0.20833333333333334,
+            0.20833333333333334
+          ]
+        },
+        "shown_space": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 3,
+          "ties": 1,
+          "losses": 2,
+          "interval": [
+            -0.125,
+            0.20833333333333334
+          ]
+        },
+        "shown_notes": {
+          "mean": -0.041666666666666664,
+          "without_dense": -0.05,
+          "wins": 0,
+          "ties": 5,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.0
+          ]
+        },
+        "interaction": {
+          "mean": 0.08333333333333333,
+          "without_dense": 0.1,
+          "wins": 3,
+          "ties": 1,
+          "losses": 2,
+          "interval": [
+            -0.125,
+            0.2916666666666667
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "counts": {
+        "depth1": {
+          "space-hidden": 0,
+          "space-shown": 2,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "depth2": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 1,
+          "notes-shown": 1
+        },
+        "depth4": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory1": {
+          "space-hidden": 1,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "memory3": {
+          "space-hidden": 0,
+          "space-shown": 0,
+          "notes-hidden": 0,
+          "notes-shown": 0
+        },
+        "dense1": {
+          "space-hidden": 2,
+          "space-shown": 1,
+          "notes-hidden": 0,
+          "notes-shown": 1
+        }
+      },
+      "differences": {
+        "depth1": {
+          "space": 0.25,
+          "shown": 0.25,
+          "space_shown": 0.5,
+          "space_hidden": 0.0,
+          "shown_space": 0.5,
+          "shown_notes": 0.0,
+          "interaction": 0.5
+        },
+        "depth2": {
+          "space": -0.25,
+          "shown": 0.0,
+          "space_shown": -0.25,
+          "space_hidden": -0.25,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "depth4": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "memory1": {
+          "space": 0.125,
+          "shown": -0.125,
+          "space_shown": 0.0,
+          "space_hidden": 0.25,
+          "shown_space": -0.25,
+          "shown_notes": 0.0,
+          "interaction": -0.25
+        },
+        "memory3": {
+          "space": 0.0,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.0,
+          "shown_space": 0.0,
+          "shown_notes": 0.0,
+          "interaction": 0.0
+        },
+        "dense1": {
+          "space": 0.25,
+          "shown": 0.0,
+          "space_shown": 0.0,
+          "space_hidden": 0.5,
+          "shown_space": -0.25,
+          "shown_notes": 0.25,
+          "interaction": -0.5
+        }
+      },
+      "contrasts": {
+        "space": {
+          "mean": 0.0625,
+          "without_dense": 0.025,
+          "wins": 3,
+          "ties": 2,
+          "losses": 1,
+          "interval": [
+            -0.08333333333333333,
+            0.1875
+          ]
+        },
+        "shown": {
+          "mean": 0.020833333333333332,
+          "without_dense": 0.025,
+          "wins": 1,
+          "ties": 4,
+          "losses": 1,
+          "interval": [
+            -0.0625,
+            0.125
+          ]
+        },
+        "space_shown": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 4,
+          "losses": 1,
+          "interval": [
+            -0.125,
+            0.25
+          ]
+        },
+        "space_hidden": {
+          "mean": 0.08333333333333333,
+          "without_dense": 0.0,
+          "wins": 2,
+          "ties": 3,
+          "losses": 1,
+          "interval": [
+            -0.08333333333333333,
+            0.2916666666666667
+          ]
+        },
+        "shown_space": {
+          "mean": 0.0,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 3,
+          "losses": 2,
+          "interval": [
+            -0.16666666666666666,
+            0.20833333333333334
+          ]
+        },
+        "shown_notes": {
+          "mean": 0.041666666666666664,
+          "without_dense": 0.0,
+          "wins": 1,
+          "ties": 5,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.125
+          ]
+        },
+        "interaction": {
+          "mean": -0.041666666666666664,
+          "without_dense": 0.05,
+          "wins": 1,
+          "ties": 3,
+          "losses": 2,
+          "interval": [
+            -0.2916666666666667,
+            0.20833333333333334
+          ]
+        }
+      }
+    }
+  },
+  "agreement": {
+    "primary": {
+      "n": 96,
+      "agree": 95,
+      "kappa": 0.0
+    },
+    "operation": {
+      "n": 96,
+      "agree": 90,
+      "kappa": 0.903258313738663
+    },
+    "family": {
+      "n": 96,
+      "agree": 95,
+      "kappa": 0.9883579917535776
+    },
+    "isolation": {
+      "n": 96,
+      "agree": 69,
+      "kappa": 0.499033629686896
+    }
+  },
+  "concentration": {
+    "increments": {
+      "depth1": {},
+      "depth2": {},
+      "depth4": {},
+      "memory1": {},
+      "memory3": {},
+      "dense1": {}
+    },
+    "total": 0,
+    "leading": 0,
+    "fraction": null
+  },
+  "reader_screen": false,
+  "pause_screen": true,
+  "disclosure_screen_before_concentration": false
+}
