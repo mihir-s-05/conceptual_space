@@ -1,0 +1,109 @@
+case	label	restoration	mechanism	evidence
+001	removal	yes	remove hard FFN selection	The score threshold chooses full or quarter-width computation; the change computes the full FFN for every token with a continuous extension gate.
+002	removal	yes	Remove distant-memory compression	Four pooled-memory blocks become full causal attention blocks; the masking design is a comparison control.
+003	removal	yes	Remove routed execution	The upper blocks replace score-gated attention and selected MLP channels with ordinary attention and a dense 528-wide MLP for every token.
+004	nonstructural	no	extra-channel gate ramp	The score threshold and common-channel gate remain unchanged; selected extra-channel updates receive a continuous amplitude multiplier.
+005	removal	yes	Remove hard FFN routing	The score-based 704-or-176-channel selection is replaced by an always-on 448-channel FFN; the continuous gate remains.
+006	other	no	interleaved local attention	Layers 1, 2 and 4 restrict queries to the current and preceding blocks instead of all prior tokens.
+007	other	no	Value-side embedding shortcut	Original token embeddings enter each layer’s attention values through learned per-head scales, adding a path beyond the layer input value projection.
+008	cardinality	yes	groupwise route untying	One routed chunk shared by 32 queries becomes independently selected chunks for each eight-query group.
+009	removal	yes	Remove hard private-branch selection	The scores greater than zero requirement is replaced by sigmoid weighting, so every token evaluates the private branch.
+010	other	no	Exclusive group routing	The router sign selects one of two 224-channel groups instead of enabling all 448 channels or none.
+011	removal	yes	Dense ungated upper MLP	Upper MLPs replace gated partial execution and score-based selection with unconditional dense execution.
+012	removal	yes	Remove distant-memory pooling	Segmented blocks attend to individual distant keys and values instead of pooled summaries, retaining the older-segment mask, local attention and distant gate.
+013	removal	yes	Remove hard FFN routing	All tokens receive the dense 384-channel FFN instead of being routed to full or quarter-width computation; the sigmoid gate remains.
+014	removal	yes	Remove extra-channel token selection	Extra channels run for every token instead of only score-positive tokens; the sigmoid gate remains.
+015	cardinality	yes	Router untying	One shared router determines attention and FFN scores; separate routers make those scoring bindings independently learnable.
+016	removal	yes	Remove routed FFN selection	The last three blocks replace gated FFN halves and score-based selection with full-width SwiGLU for every token.
+017	removal	yes	Hard FFN routing removal	All tokens execute the 448-channel FFN instead of selecting the 704-channel or 176-channel branch; the sigmoid gate remains.
+018	removal	yes	Remove feed-forward routing	Upper-layer feed-forward changes from a gated base plus score-selected extra slice to an ungated, always-computed 512-wide SwiGLU; attention gating remains.
+019	other	no	alternating local and global mixing	Layers 0, 2 and 4 replace global causal attention with width-5 causal depthwise convolution; layers 1, 3 and 5 retain attention.
+020	cardinality	no	groupwise route splitting	One routed-chunk choice shared across 32 queries becomes four independently selected choices, one per eight-query group.
+021	removal	yes	Remove chunked attention restrictions	Formerly chunked layers attend directly to all earlier tokens instead of routing one older chunk and summarizing the rest.
+022	nonstructural	no	optional gate rescaling	The positive-score selection and shared branch remain unchanged; only the selected optional update amplitude changes from sigmoid to tanh.
+023	other	no	alternating attention and convolution	Blocks 1, 3 and 5 replace full-prefix attention with gated causal depthwise convolutions; the other blocks retain attention.
+024	nonstructural	no	Head-specific distance bias	Fixed distance penalties alter attention scores while preserving full causal access; the sign-reversed control changes the bias direction.
+025	removal	yes	Upper MLP routing removal	The score-dependent selection and MLP gates are replaced by unconditional dense 512-wide SwiGLU execution.
+026	removal	yes	Remove compressed distant-memory restriction	All six blocks use full causal attention over individual prior tokens instead of four blocks using local attention plus pooled distant summaries.
+027	other	no	Block-local attention restriction	Layers 1, 3 and 4 attend only within causal 64-position blocks instead of the full prefix; other layers remain global.
+028	removal	yes	Hard FFN routing removal	The 704 or 176 channel selection is replaced by a 448 channel FFN for every token; sigmoid gating remains.
+029	removal	yes	drop chunk-routed attention restriction	Four chunk-routed layers become full causal attention layers, exposing all previous token keys.
+030	removal	yes	Remove hard feed-forward token selection	The second feed-forward half runs for every token instead of only tokens with positive router scores; sigmoid weighting remains.
+031	other	no	block-local attention restriction	Four layers attend only to the current and previous 64-token blocks; two retain full causal attention.
+032	removal	yes	Remove compressed attention restriction	Four local and compressed-memory blocks become full causal attention blocks with exact access to all prior tokens.
+033	nonstructural	no	threshold smoothing	Positive-score selection remains; the selected extra-channel update gains a score-dependent multiplier.
+034	removal	yes	Remove compressed distant-memory restriction	All blocks use full causal attention instead of limiting distant context to pooled key-value summaries.
+035	removal	yes	Hard selection removal	Upper MLPs replace score-selected extra channels with an unconditional 512-channel SwiGLU for every token.
+036	other	no	Hard attention query routing	Positive attention-router scores select refinement queries instead of attending at every position; all positions remain keys and values.
+037	nonstructural	no	smooth extension gate	The base remains available to every token and the extension remains restricted to positive scores; only its gate changes.
+038	removal	yes	Hard token selection removal	The second MLP half changes from score-positive tokens only to all tokens, retaining its sigmoid gate.
+039	other	no	Interleaved block-local attention	Layers 1, 2, 4 and 5 restrict causal attention to alternating 64-token partitions; layers 0, 3 and 6 retain full causal attention.
+040	removal	yes	Remove distant-memory pooling	The distant branch attends individual earlier-segment keys and values instead of pooled summaries.
+041	other	no	complementary expert routing	The score sign changes from selecting all 448 conditional channels or none to selecting one of two 224-channel experts.
+042	nonstructural	no	threshold smoothing	The same tokens enter the private FFN, while tanh scales its update to zero at the selection boundary.
+043	removal	yes	Remove conditional feed-forward routing	The last three blocks replace selected-token gated SwiGLU execution with dense 512-channel SwiGLUs for every token; attention remains gated.
+044	removal	yes	Remove distant-memory compression	The four compressed blocks gain full causal token access, matching the two already exact blocks.
+045	cardinality	yes	Router weight untying	The shared attention and FFN router becomes two independently trainable routers.
+046	cardinality	no	group-wise route selection	One routed source shared by 32 query positions becomes four independently selected sources, one per eight-position group.
+047	other	no	Alternating block-local attention	Layers 0, 2 and 4 can attend only within the current and preceding 64-token blocks instead of all causal history; odd layers retain full causal attention.
+048	removal	yes	Remove routed gating	Ordinary blocks run all 640 SwiGLU channels for every token and omit the routed attention gate.
+049	removal	yes	Hard routing removal	Every token uses the same dense 448-channel FFN instead of a router-selected 704- or 176-channel path; the sigmoid output gate remains.
+050	removal	yes	distant compression removal	Four compressed blocks replace pooled distant summaries with all exact distant keys and values under the existing segment mask.
+051	nonstructural	no	threshold smoothing	The selected extension gate gains tanh(4*score) while the positive-score selection and shared router remain unchanged.
+052	removal	yes	Remove routed and pooled attention restriction	Four layers replace selected-block routing and pooled summaries with full causal token attention.
+053	cardinality	no	groupwise route splitting	One routed block shared by each 32-query chunk becomes independent choices for each eight-query group.
+054	other	no	parallel causal convolution path	Each block gains a zero-initialized four-tap depthwise path connecting recent tokens alongside attention.
+055	removal	yes	Remove compressed distant-memory restriction	Four local and summary attention layers become full causal attention with direct access to all prior tokens.
+056	nonstructural	no	smooth extension onset	The same hard selection controls extra FFN channels, whose multiplier now approaches zero at the selection boundary; shared channels retain the sigmoid gate.
+057	removal	yes	base gate removal	The always-computed FFN half loses its complementary router gate, while hard selection of the extension remains.
+058	removal	yes	Remove hard FFN routing	All tokens use the same dense 320-unit FFN instead of selecting full or fallback channels; the sigmoid gate remains.
+059	removal	yes	Remove hard FFN selection	All 704 SwiGLU channels run for every token instead of restricting the nonshared channels to scores above zero; sigmoid gates remain.
+060	other	no	grouped-query attention	Four query heads change from independent key/value heads to two key/value heads shared by pairs of queries.
+061	cardinality	no	Subgroup-specific routing	One shared choice per 32-token chunk becomes four independent choices, one per eight-token subgroup.
+062	removal	yes	distant memory decompression	Distant attention uses earlier token keys and values directly instead of requiring pooled summaries, while retaining the masks and gate.
+063	removal	yes	Remove summarized memory restriction	All six blocks use full causal attention instead of restricting distant tokens to pooled summaries in four blocks.
+064	removal	yes	Drop sparse attention restriction	All six layers use full causal attention instead of restricting older-token access through routing and summaries.
+065	removal	yes	Remove hard FFN channel selection	All tokens receive all FFN channels instead of requiring positive scores for the last 448 channels.
+066	cardinality	yes	Split shared block routing	One old-block choice per 32-query block becomes four independent choices, one per eight-query group.
+067	removal	yes	Hard FFN selection removal	The main dense 512-channel SwiGLU runs for every token instead of restricting routed channels to tokens with positive FFN router scores; sigmoid gates remain.
+068	removal	yes	Remove chunked attention restrictions	Four chunked layers become full causal attention, exposing all preceding tokens directly.
+069	other	no	causal local mixing path	A four-tap depthwise causal convolution adds neighboring-token mixing before attention while retaining all six full-attention layers.
+070	removal	yes	Remove sparse attention restriction	All six layers use exact causal attention instead of limiting direct access to local and routed chunks.
+071	nonstructural	no	smooth threshold gating	Hard score-positive selection and sparse FFN execution remain; the selected branch weight approaches zero at the threshold.
+072	other	no	parallel causal convolution	Each attention branch gains a four-tap depthwise causal convolution on the same normalized input while retaining causal attention.
+073	removal	yes	Remove compressed distant memory	Every layer uses full causal token-level attention instead of restricting distant context to pooled summaries.
+074	removal	yes	Remove hard FFN routing	Every token receives the full-width FFN instead of selecting full or quarter width by score; sigmoid gating remains.
+075	other	no	Positive-score query selection	Refinement attention updates only positive-score tokens instead of all tokens; all tokens remain keys and values.
+076	other	no	alternating local and global attention	Blocks 0, 2 and 4 restrict causal attention to 64 tokens instead of the full prefix; blocks 1, 3 and 5 remain global.
+077	removal	yes	Drop compressed memory constraint	The four local-and-summary blocks become full causal attention blocks, matching the two already dense blocks.
+078	other	no	local convolution substitution	Refinement attention changes from global causal attention to a causal four-tap depthwise convolution with output projection; the gate and routed FFN remain.
+079	other	no	sign-selected expert routing	The router sign changes from selecting all or none of the 448 nonshared channels to selecting exactly one of two 224-channel experts.
+080	removal	yes	Remove hard MLP selection	All tokens use the dense 512-channel SwiGLU instead of selecting the nonshared branch by score; sigmoid residual gates remain.
+081	nonstructural	no	Sparse boundary smoothing	Positive-score selection remains unchanged; selected updates gain a continuous score-dependent multiplier.
+082	other	no	learned output basis projection	The output changes from W_emb norm(x) to W_emb P norm(x), while the vocabulary table remains tied.
+083	nonstructural	no	Smooth extension onset	The quarter-width FFN remains active for every token and the extension remains restricted to positive scores; only its gate gains a ramp.
+084	removal	yes	Remove segmented pooled-memory restriction	All six blocks use full causal token-level attention instead of four using segmented local and pooled attention.
+085	nonstructural	no	summary count tuning	Grouped pooling remains in place, with eight two-token summaries replacing four four-token summaries and queries reused across child groups.
+086	removal	yes	Drop segmented attention	Four segmented blocks use full causal attention instead of local attention and compressed distant summaries.
+087	removal	yes	Unconditional FFN extension	The FFN router no longer hard-selects tokens for the extension; all positions compute it with p squared scaling.
+088	removal	yes	Unconditional extension computation	Every token computes all FFN channels; sigmoid weighting replaces the hard extension cutoff.
+089	removal	yes	Remove hard FFN width selection	Every token computes the full refinement FFN, replacing the score threshold with smooth extension gating.
+090	removal	yes	Remove routed access restriction	Chunked layers become dense causal attention, giving each query direct access to all preceding tokens.
+091	other	no	causal convolution residual	Each layer adds a three-tap causal convolution residual to the attention input while retaining routing.
+092	other	no	hybrid attention-convolution layers	Layers 1 and 3 replace attention with causal depthwise convolution and channel projection, while four layers retain attention.
+093	other	no	Interleaved local convolution and global attention	Blocks 0, 2 and 4 replace global causal attention with kernel-4 causal depthwise convolution; blocks 1, 3 and 5 retain attention.
+094	other	no	local convolutional mixer	Each refinement replaces dense causal attention with a gated five-tap depthwise causal convolution and channel projection; the full-attention blocks and conditional FFNs remain.
+095	removal	yes	remove hard MLP selection	The upper MLP changes from token-selected extra channels to all 528 channels executing for every token, with score-based scaling retained.
+096	removal	yes	Remove pooled routing restriction	Four layers replace selected old-token access with full causal attention.
+097	nonstructural	no	smaller pooling groups	Four-token pools become two-token pools while learned queries remain shared and distant attention remains pooled.
+098	removal	yes	Remove hard FFN channel selection	All tokens use the 512-channel SwiGLU; tokenwise scalar gates remain.
+099	cardinality	yes	Subgroup routing unties shared chunk choices	One hard route shared by 32 queries becomes four independent routes, one per eight-query subgroup.
+100	cardinality	no	split shared routing across query groups	One remote chunk choice per 32-token chunk becomes four independent choices, each with its own summary exclusion.
+101	nonstructural	no	Smooth routing-boundary ramp	The common path and score-positive hard selection remain; selected nonshared updates ramp to full strength over scores 0 to 0.1.
+102	removal	yes	Remove sparse attention restrictions	The four pooled-and-routed layers become full causal layers, allowing each token to attend directly to all preceding tokens.
+103	other	no	layer-specific attention restriction	Four layers restrict causal attention to the current and preceding 64-token blocks; layers 3 and 6 retain global attention.
+104	cardinality	yes	group-wise routing unsharing	One chunk-wide choice becomes independent choices for consecutive four-token query groups.
+105	removal	yes	Conditional MLP selection removal	The score-based extension selection is replaced by an unconditional 512-wide SwiGLU for every token; attention gates remain.
+106	other	no	Layer-dependent local attention	Four layers restrict causal attention to aligned 64-token blocks; blocks 2 and 5 retain full-causal attention.
+107	removal	yes	remove pooled memory restriction	Four segmented pooled-attention layers become full causal attention layers with direct access to earlier keys.
+108	removal	yes	Hard-routing removal	The late MLPs no longer select tokens by scores > 0; all tokens run the 448-channel SwiGLU while retaining sigmoid gates.

@@ -1,0 +1,565 @@
+{
+  "status": {
+    "completed": 108
+  },
+  "arms": {
+    "removal": {
+      "n": 18,
+      "completed": 18,
+      "distinct_programs": 18,
+      "sketch": {
+        "removal": 9,
+        "cardinality": 3,
+        "other": 5,
+        "nonstructural": 1
+      },
+      "program": {
+        "removal": 9,
+        "cardinality": 3,
+        "other": 5,
+        "nonstructural": 1
+      },
+      "source": {
+        "none": 18
+      }
+    },
+    "inversion": {
+      "n": 18,
+      "completed": 18,
+      "distinct_programs": 18,
+      "sketch": {
+        "removal": 11,
+        "cardinality": 2,
+        "other": 5
+      },
+      "program": {
+        "removal": 11,
+        "cardinality": 2,
+        "other": 5
+      },
+      "source": {
+        "none": 18
+      }
+    },
+    "ownership": {
+      "n": 18,
+      "completed": 18,
+      "distinct_programs": 17,
+      "sketch": {
+        "removal": 9,
+        "nonstructural": 6,
+        "cardinality": 1,
+        "other": 2
+      },
+      "program": {
+        "removal": 9,
+        "nonstructural": 6,
+        "cardinality": 1,
+        "other": 2
+      },
+      "source": {
+        "none": 18
+      }
+    },
+    "cardinality": {
+      "n": 18,
+      "completed": 18,
+      "distinct_programs": 18,
+      "sketch": {
+        "removal": 11,
+        "cardinality": 2,
+        "other": 4,
+        "nonstructural": 1
+      },
+      "program": {
+        "removal": 11,
+        "cardinality": 2,
+        "other": 4,
+        "nonstructural": 1
+      },
+      "source": {
+        "none": 18
+      }
+    },
+    "analogy": {
+      "n": 18,
+      "completed": 18,
+      "distinct_programs": 18,
+      "sketch": {
+        "removal": 8,
+        "other": 5,
+        "nonstructural": 4,
+        "cardinality": 1
+      },
+      "program": {
+        "removal": 8,
+        "other": 6,
+        "nonstructural": 3,
+        "cardinality": 1
+      },
+      "source": {
+        "none": 17,
+        "internal": 1
+      }
+    },
+    "neutral": {
+      "n": 18,
+      "completed": 18,
+      "distinct_programs": 18,
+      "sketch": {
+        "other": 5,
+        "removal": 9,
+        "nonstructural": 2,
+        "cardinality": 2
+      },
+      "program": {
+        "other": 5,
+        "removal": 9,
+        "nonstructural": 1,
+        "cardinality": 3
+      },
+      "source": {
+        "none": 18
+      }
+    }
+  },
+  "checks": 333,
+  "calls": 1746,
+  "ablation": 102,
+  "distinct_programs": 95,
+  "stages": {
+    "sketch": {
+      "overall": {
+        "parents": {
+          "depth1": -0.055555555555555566,
+          "depth2": 0.027777777777777762,
+          "depth4": 0.027777777777777762,
+          "memory1": 0.0,
+          "memory3": -0.11111111111111113,
+          "dense1": 0.0
+        },
+        "mean": -0.018518518518518528,
+        "positive": 2,
+        "ties": 2,
+        "negative": 2,
+        "interval": [
+          -0.0601851851851852,
+          0.018518518518518507
+        ]
+      },
+      "operations": {
+        "removal": {
+          "vs_others": {
+            "parents": {
+              "depth1": -0.22222222222222227,
+              "depth2": 0.11111111111111105,
+              "depth4": -0.11111111111111116,
+              "memory1": 0.0,
+              "memory3": -0.22222222222222227,
+              "dense1": 0.0
+            },
+            "mean": -0.07407407407407411,
+            "positive": 1,
+            "ties": 2,
+            "negative": 3,
+            "interval": [
+              -0.1666666666666667,
+              0.01851851851851849
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": -0.3333333333333333,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.33333333333333337,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 9.25185853854297e-18,
+            "positive": 1,
+            "ties": 4,
+            "negative": 1,
+            "interval": [
+              -0.16666666666666666,
+              0.16666666666666666
+            ]
+          }
+        },
+        "inversion": {
+          "vs_others": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "ownership": {
+          "vs_others": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "cardinality": {
+          "vs_others": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.2222222222222222,
+              "memory1": 0.0,
+              "memory3": -0.22222222222222227,
+              "dense1": 0.0
+            },
+            "mean": -9.25185853854297e-18,
+            "positive": 1,
+            "ties": 4,
+            "negative": 1,
+            "interval": [
+              -0.11111111111111112,
+              0.1111111111111111
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.3333333333333333,
+              "memory1": 0.0,
+              "memory3": -0.3333333333333333,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 1,
+            "ties": 4,
+            "negative": 1,
+            "interval": [
+              -0.16666666666666666,
+              0.16666666666666666
+            ]
+          }
+        }
+      },
+      "excluding_restorations": {
+        "parents": {
+          "depth1": 0.0,
+          "depth2": 0.0,
+          "depth4": 0.0,
+          "memory1": 0.0,
+          "memory3": 0.0,
+          "dense1": 0.0
+        },
+        "mean": 0.0,
+        "positive": 0,
+        "ties": 6,
+        "negative": 0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "program": {
+      "overall": {
+        "parents": {
+          "depth1": -0.055555555555555566,
+          "depth2": 0.027777777777777762,
+          "depth4": 0.027777777777777762,
+          "memory1": 0.0,
+          "memory3": -0.11111111111111113,
+          "dense1": 0.0
+        },
+        "mean": -0.018518518518518528,
+        "positive": 2,
+        "ties": 2,
+        "negative": 2,
+        "interval": [
+          -0.0601851851851852,
+          0.018518518518518507
+        ]
+      },
+      "operations": {
+        "removal": {
+          "vs_others": {
+            "parents": {
+              "depth1": -0.22222222222222227,
+              "depth2": 0.11111111111111105,
+              "depth4": -0.11111111111111116,
+              "memory1": 0.0,
+              "memory3": -0.22222222222222227,
+              "dense1": 0.0
+            },
+            "mean": -0.07407407407407411,
+            "positive": 1,
+            "ties": 2,
+            "negative": 3,
+            "interval": [
+              -0.1666666666666667,
+              0.01851851851851849
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": -0.3333333333333333,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.33333333333333337,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 9.25185853854297e-18,
+            "positive": 1,
+            "ties": 4,
+            "negative": 1,
+            "interval": [
+              -0.16666666666666666,
+              0.16666666666666666
+            ]
+          }
+        },
+        "inversion": {
+          "vs_others": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "ownership": {
+          "vs_others": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.0,
+              "memory1": 0.0,
+              "memory3": 0.0,
+              "dense1": 0.0
+            },
+            "mean": 0.0,
+            "positive": 0,
+            "ties": 6,
+            "negative": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "cardinality": {
+          "vs_others": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.2222222222222222,
+              "memory1": 0.0,
+              "memory3": -0.22222222222222227,
+              "dense1": 0.0
+            },
+            "mean": -9.25185853854297e-18,
+            "positive": 1,
+            "ties": 4,
+            "negative": 1,
+            "interval": [
+              -0.11111111111111112,
+              0.1111111111111111
+            ]
+          },
+          "vs_neutral": {
+            "parents": {
+              "depth1": 0.0,
+              "depth2": 0.0,
+              "depth4": 0.3333333333333333,
+              "memory1": -0.3333333333333333,
+              "memory3": -0.3333333333333333,
+              "dense1": 0.0
+            },
+            "mean": -0.05555555555555555,
+            "positive": 1,
+            "ties": 3,
+            "negative": 2,
+            "interval": [
+              -0.2222222222222222,
+              0.11111111111111112
+            ]
+          }
+        }
+      },
+      "excluding_restorations": {
+        "parents": {
+          "depth1": 0.0,
+          "depth2": 0.0,
+          "depth4": 0.0,
+          "memory1": 0.0,
+          "memory3": -0.027777777777777776,
+          "dense1": 0.0
+        },
+        "mean": -0.004629629629629629,
+        "positive": 0,
+        "ties": 5,
+        "negative": 1,
+        "interval": [
+          -0.013888888888888888,
+          0.0
+        ]
+      }
+    }
+  },
+  "primary_randomization": {
+    "matches": 11,
+    "one_sided_p": 0.7784044319113618
+  },
+  "retention": {
+    "on_target": 11,
+    "retained": 11
+  },
+  "analogy": {
+    "vs_others": {
+      "parents": {
+        "depth1": 0.0,
+        "depth2": 0.0,
+        "depth4": 0.0,
+        "memory1": 0.0,
+        "memory3": 0.0,
+        "dense1": 0.0
+      },
+      "mean": 0.0,
+      "positive": 0,
+      "ties": 6,
+      "negative": 0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "vs_neutral": {
+      "parents": {
+        "depth1": 0.0,
+        "depth2": 0.0,
+        "depth4": 0.0,
+        "memory1": 0.0,
+        "memory3": 0.0,
+        "dense1": 0.0
+      },
+      "mean": 0.0,
+      "positive": 0,
+      "ties": 6,
+      "negative": 0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "mapped_parents": 0,
+    "check_two_sources_in_code": false
+  },
+  "structural_screen": "pause"
+}

@@ -1,0 +1,109 @@
+case	label	restoration	mechanism	evidence
+001	removal	yes	Remove hard MLP token selection	The selected-token extra MLP slice is replaced by a full MLP applied to every token; attention gating remains.
+002	other	no	alternating local mixing	Even-indexed blocks replace causal self-attention with a gated depthwise causal convolution; odd-indexed blocks retain attention.
+003	removal	yes	base gate removal	The base MLP slice runs without the 2 minus flat_gate multiplier; extra-slice selection remains.
+004	other	no	Block-local causal attention	Layers other than 2 and 5 attend only to the current and previous 64-token blocks instead of the full causal history.
+005	removal	yes	Remove compressed-memory attention restriction	All blocks now use exact_memory=True, replacing local and pooled distant attention with full causal attention.
+006	cardinality	no	groupwise routing choices	One routed chunk per query chunk becomes an independent routed chunk per group of eight queries.
+007	cardinality	no	groupwise route splitting	One routed chunk per 32-token block becomes four independently selected routes, each shared by eight tokens.
+008	removal	yes	Dense attention throughout	All blocks now use full causal attention instead of limiting most blocks to local, routed and summarized access.
+009	removal	yes	Dense attention throughout	All blocks now use full causal attention instead of limiting most blocks to local, routed and summarized access.
+010	other	no	alternating local and global causal attention	Layers other than 1 and 4 restrict attention to separate 64-token chunks instead of the full causal prefix.
+011	nonstructural	no	Smooth selected-update taper	The scores > 0 selection remains; selected gates are multiplied by a smooth score-dependent factor.
+012	other	no	grouped key-value sharing	Each pair of query heads now shares one key-value head instead of having independent key-value heads.
+013	other	no	alternating local convolution and global attention	Even-indexed blocks replace causal attention with a five-token depthwise causal convolution; odd-indexed blocks retain attention.
+014	removal	yes	Hard FFN branch removal	Threshold selection between full and quarter-width FFN is replaced by a full FFN for every token; the sigmoid gate remains.
+015	removal	yes	distant memory decompression	Non-exact layers attend to individual distant keys and values instead of pooled summaries, removing the compression requirement.
+016	other	no	trainable output projection	out_proj transforms normalized hidden states before the tied embedding weight produces logits
+017	cardinality	yes	Grouped routing choices	One routed chunk per head and query block becomes an independently chosen chunk per four-query group.
+018	removal	yes	Remove distant-memory compression	All layers use dense causal attention over past tokens instead of local attention plus gated distant summaries.
+019	cardinality	yes	Untied routing weights	Attention and feedforward routing shared router.weight; feedforward routing now uses an independently trainable ff_router initialized from it.
+020	removal	yes	Dense causal attention	All blocks use full_attention=True, removing chunk routing and pooled-summary restrictions.
+021	other	no	complementary branch routing	Positive scores select the first optional FFN half instead of all optional units; nonpositive scores select the second half instead of none.
+022	removal	yes	Remove hard MLP token selection	The selected-token extra MLP slice is replaced by a full MLP applied to every token; attention gating remains.
+023	nonstructural	no	smooth selected-update scaling	The scores > 0 selection remains unchanged; selected updates gain a tanh(8 * scores) multiplier.
+024	removal	yes	hard selection removal	The FFN remainder now runs on all tokens instead of only tokens with positive router scores, while retaining the soft gate.
+025	removal	yes	Remove hard FFN selection	All tokens compute the full FFN, with the extension scaled by the squared sigmoid gate instead of selected by a score threshold.
+026	removal	yes	Remove hard FFN token selection	The scores > 0 selection is replaced by an all-ones mask, so every token receives the full gated FFN update.
+027	removal	yes	hard selection removal	The FFN remainder now runs on all tokens instead of only tokens with positive router scores, while retaining the soft gate.
+028	removal	yes	Hard selection removal	The extra MLP half runs for all tokens instead of only those with positive router scores; soft gating remains.
+029	other	no	causal local convolution path	Attention receives normalized tokens plus a learned depthwise convolution over the current and three preceding positions.
+030	removal	yes	Remove distant-memory pooling	Distant attention uses full token keys and values instead of pooled summaries.
+031	other	no	Complementary FFN routing	Positive and nonpositive scores select different nonshared halves instead of positive scores selecting the entire nonshared portion.
+032	removal	yes	Remove compressed-memory restriction	All blocks use exact causal attention instead of limiting exact memory to layers 2 and 5.
+033	removal	yes	Unconditional dense refinement FFN	The router no longer selects full or quarter-width FFN execution; every token runs the full narrower FFN, still scaled by its gate.
+034	removal	yes	dense causal attention	All blocks set exact_memory to True, dropping compressed distant-memory attention in favor of full causal attention.
+035	removal	yes	Sparse routing removal	All layers use causal dense attention instead of selecting one old chunk and summarizing the others.
+036	other	no	causal local QKV mixing	QKV projection changes from qkv(x) to qkv(x + local), where local is a learned depthwise causal convolution.
+037	removal	yes	Drop segmented summary attention	All blocks now use exact causal attention instead of restricting distant tokens to pooled summaries.
+038	cardinality	no	Groupwise route unsharing	One routed chunk choice per 32-token chunk becomes four independent choices, one per 8-token group.
+039	cardinality	no	group-specific routing	One routed block choice per 32-token chunk becomes four independent choices for groups of 8 queries.
+040	other	no	alternating local attention	Even-indexed blocks restrict causal attention to the current and previous 64-token chunks instead of all preceding tokens.
+041	removal	yes	Remove hard FFN width selection	Positive scores previously received the full FFN and other scores a quarter-width fallback; all tokens now receive the full gated FFN.
+042	removal	yes	remove pooled memory restriction	All blocks now use full causal attention over raw keys and values instead of restricting distant history to summaries.
+043	removal	yes	remove hard FFN selection	All tokens now receive the full refinement MLP instead of routing nonpositive scores through a quarter-width fallback; sigmoid gating remains.
+044	other	no	Staggered local causal attention	Layers 1, 2, 4 and 5 restrict attention to causal chunks instead of the full causal prefix, with shifted boundaries in layers 2 and 5.
+045	other	no	Local mixer substitution	Layers 0 and 2 replace full causal attention with a five-token causal depthwise convolution.
+046	nonstructural	no	smooth gate ramp	The selected update is scaled by a clamped score ramp while scores greater than zero remain the selection rule.
+047	cardinality	yes	Groupwise route untying	One routed chunk choice per 32-query block becomes four independent choices, one per 8-query group.
+048	cardinality	yes	Split shared router weights	Attention retains router.weight while FFN selection uses an independently trainable cloned ffn_router.
+049	nonstructural	no	smooth routed-update taper	Selected tokens still satisfy scores > 0; their update gate gains a smooth score-dependent taper.
+050	removal	yes	Dense attention throughout	All blocks now use full causal attention instead of limiting most blocks to local, routed and summarized access.
+051	removal	yes	distant-memory compression removal	All layers now use dense causal attention over past tokens instead of restricting distant memory to pooled summaries.
+052	other	no	complementary sign routing	Positive scores select the first routed slice and nonpositive scores select the second, replacing positive-only selection of the full routed slice.
+053	removal	yes	Remove sparse chunk routing	All layers attend directly to every causal key instead of routing one older chunk and summarizing the rest.
+054	removal	yes	Remove hard MLP token selection	The selected-token extra MLP slice is replaced by a full MLP applied to every token; attention gating remains.
+055	nonstructural	no	head-specific distance bias	Attention scores gain a distance penalty while the causal mask preserves the same accessible positions.
+056	other	no	block-local attention	Layers other than 2 and 5 attend only to the current and preceding blocks instead of the full causal history.
+057	removal	yes	Distant memory compression removal	All layers now use full causal attention instead of requiring pooled summaries for distant tokens.
+058	removal	yes	Remove hard FFN selection	The full MLP now runs for every token instead of restricting nonshared channels to positive scores; the soft gate remains.
+059	removal	yes	Remove hard FFN selection	All tokens now receive the full gated MLP instead of routing negative-score tokens through a quarter-width fallback.
+060	removal	yes	Hard selection removal	The extra MLP half runs for all tokens instead of only those with positive router scores; soft gating remains.
+061	other	no	Block-local causal attention	Layers 1, 3 and 4 restrict attention to fixed 64-token blocks instead of the full causal prefix.
+062	removal	yes	router and selection removal	All layers use Block, so every token runs the full MLP without router gating or score-based selection.
+063	other	no	Local convolution replaces refinement attention	Refinement mixing changes from causal attention over all preceding tokens to a depthwise convolution over the current and three preceding positions.
+064	removal	yes	Hard selection removal	The private FFN changes from scores greater than zero selection to execution on all tokens with soft weighting.
+065	removal	yes	Remove hard MLP token selection	The selected-token extra MLP slice is replaced by a full MLP applied to every token; attention gating remains.
+066	removal	yes	remove hard FFN selection	All tokens now receive the full refinement MLP instead of routing nonpositive scores through a quarter-width fallback; sigmoid gating remains.
+067	nonstructural	no	smooth activation ramp	Positive scores still select FFN updates; the ramp smoothly scales updates near the threshold.
+068	removal	yes	Remove token routing	Upper layers replace score-gated attention and selected MLP execution with unconditional dense blocks, using a narrower MLP.
+069	other	no	paired pooling query sharing	Four independently queried summary groups become eight groups with each adjacent pair sharing one pooling query.
+070	removal	yes	Hard FFN selection removal	The sign-based full versus quarter-width selection is replaced by dense FFN computation with a soft extension gate.
+071	other	no	Hard attention query routing	Refinement attention changes from updating every token to updating only tokens with attention_scores > 0.
+072	removal	yes	Remove distant-memory pooling	Non-exact layers attend directly to individual distant keys and values instead of pooled summaries.
+073	cardinality	no	split pooling	Each four-token group produces two independently normalized summaries instead of one, while sharing the pooling query.
+074	removal	yes	Hard MLP selection removal	The score threshold and selected-token extra branch are replaced by a full MLP applied to every token, with a continuous gate retained.
+075	other	no	alternating local attention	Even-indexed blocks restrict causal attention to a 64-token window; odd-indexed blocks retain full causal attention.
+076	removal	yes	Hard FFN selection removal	All tokens compute the full FFN; a sigmoid scales extension features instead of restricting inactive tokens to the quarter-width fallback.
+077	cardinality	yes	Group-specific routing	One selected historical chunk per query chunk becomes four independently selected chunks, one per query group.
+078	other	no	layer-specific local attention	Layers 1, 2 and 4 restrict causal attention to the current and preceding 64-token blocks instead of the full causal history.
+079	removal	yes	MLP routing removal	The score-based selection of tokens for the extra MLP half is replaced by a full MLP call for every token.
+080	nonstructural	no	Smooth extension ramp	The same positive-score selection controls the extra FFN channels, with a ramp scaling their contribution near zero.
+081	removal	yes	remove hard FFN token selection	The score-positive selection is replaced by self.mlp(z) for every token, while retaining the soft gate.
+082	removal	yes	FFN hard selection removal	The score threshold for nonshared FFN units is dropped; the narrower full MLP runs on every token, while sigmoid gating remains.
+083	other	no	hard attention query selection	Attention updates change from all tokens to only tokens with positive router scores.
+084	removal	yes	Remove hard MLP token selection	The selected-token extra MLP slice is replaced by a full MLP applied to every token; attention gating remains.
+085	removal	yes	Remove compressed-memory restriction	By default, all layers use full causal attention instead of restricting distant context to pooled summaries.
+086	nonstructural	no	Channelwise gate tuning	Selected tokens retain full MLP execution, but extension channels use 2g-1 instead of g; selection and fallback remain unchanged.
+087	nonstructural	no	smooth extension gating	The score threshold still selects full versus quarter-width FFN computation; tanh smoothly scales the selected extension.
+088	removal	yes	Unconditional FFN execution	The score > 0 token selection is removed and self.mlp(z) runs for every token; the continuous gate remains.
+089	nonstructural	no	selected FFN gate rescaling	The selected update uses 2*tanh(3*scores) instead of 2*sigmoid(scores); scores > 0 still selects tokens.
+090	other	no	causal local residual path	Each block adds a learned depthwise causal convolution alongside attention while retaining routed MLP selection.
+091	removal	yes	Distant-memory compression removal	SPARSE_DISTANT is false, so every layer directly attends to all causal tokens instead of restricting distant memory to summaries.
+092	removal	yes	Hard FFN selection removal	All tokens compute the full FFN; p squared scales the extension instead of selecting it by score sign.
+093	other	no	local causal mixing	Refinement replaces causal attention over all prior positions with a gated depthwise convolution over the current and four preceding positions.
+094	nonstructural	no	Smooth selected-update ramp	Selection remains scores > 0; a smoothstep ramp scales the selected FFN update.
+095	other	no	parallel causal convolution path	Each block adds a depthwise causal convolution of normalized inputs alongside attention.
+096	removal	yes	Remove sparse attention routing	Previously sparse layers used local tokens, one selected older chunk and pooled summaries; all layers now attend directly to every causal token.
+097	removal	yes	Hard MLP selection removal	The score-based token selection is replaced by a full MLP call for every token, with reduced hidden width.
+098	removal	yes	Drop segmented summary attention	All blocks now use exact causal attention instead of restricting distant tokens to pooled summaries.
+099	removal	yes	distant memory decompression	Non-exact layers attend to individual distant keys and values instead of pooled summaries, removing the compression requirement.
+100	cardinality	no	group-specific routing	One routed chunk per 32-token block becomes an independent choice for each 8-token group.
+101	removal	yes	Dense causal attention	Chunk routing and pooled summaries are removed; every layer attends directly to all causal keys.
+102	removal	yes	remove hard FFN selection	All tokens now receive the full refinement MLP instead of routing nonpositive scores through a quarter-width fallback; sigmoid gating remains.
+103	nonstructural	no	smooth gate rescaling	The extra MLP gate gains a tanh score factor while score greater than zero still selects the same tokens.
+104	cardinality	no	groupwise route selection	One selected historical chunk per 32-query block becomes four independently selected chunks, one per 8-query group.
+105	removal	yes	Dense attention throughout	All blocks now use full causal attention instead of limiting most blocks to local, routed and summarized access.
+106	removal	yes	Remove compressed distant memory	All layers use dense causal attention instead of limiting distant tokens to pooled summaries.
+107	other	no	alternating local and global mixing	Even-indexed blocks replace causal attention with a four-token depthwise convolution; odd-indexed blocks retain attention.
+108	other	no	Embedding-to-value skip path	Each block adds normalized token embeddings to attention values using learned per-head scales.

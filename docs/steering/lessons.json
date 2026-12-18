@@ -1,0 +1,22 @@
+{
+  "examples": [
+    {
+      "start": "A parcel depot must deliver every item once. A central planner assigns each item to one van. It fixes the route first and derives arrival times from it. A supervisor must sign every manifest before departure.",
+      "neutral": "Trace an item from its assignment through the signed manifest to the delivery log. Compare the promised and actual arrival times per item. Check whether late items spent longer at the depot or on the road.",
+      "removal": "Drop the requirement for a supervisor signature entirely. Keep the manifest and all dispatch checks independent of signing. Compare time from loading to departure and count missing or duplicate deliveries on exactly the same delivery routes.",
+      "inversion": "Let arrival times determine the route. Fix the promised times first and construct a feasible itinerary around them. Compare lateness and distance on the same deliveries. Some sets of promises may be infeasible.",
+      "ownership": "Let each van driver claim items directly instead of having the central planner assign them. A unique claim for each item must still be enforced. Compare unclaimed items and late deliveries on the same routes.",
+      "cardinality": "Let an item travel on several vans in succession instead of just one. The planner now explicitly records a sequence of handoffs. Compare lateness and count missed connections while enforcing a single final delivery.",
+      "analogy": "Borrow the stage manager's standby cue from theatre. A van approaching the depot signals the crew to prepare its load before arrival. Compare time saved per van with wasted preparation when arrival estimates suddenly change."
+    },
+    {
+      "start": "A journal must publish each accepted article once. A central editor assigns each article to one proofreader. The editor fixes the issue date first and derives proof deadlines from it. Each draft requires a cover sheet.",
+      "neutral": "Trace an article from its assignment through the cover sheet to the published issue. Compare planned and actual release dates per issue. Check whether late articles spent longer awaiting assignment or being proofread.",
+      "removal": "Drop the requirement for a cover sheet entirely. Keep the manuscript and all proof checks independent of the sheet. Compare processing time per article and count missing or duplicate articles in otherwise similar issues.",
+      "inversion": "Let proof deadlines determine the issue date. Fix a feasible deadline for each proof first and schedule release around those deadlines. Compare missed deadlines and release delays per article across issues of similar size.",
+      "ownership": "Let proofreaders claim articles directly instead of having the central editor assign them. A unique claim must still be enforced. Compare unclaimed articles and missed deadlines across issues of similar size.",
+      "cardinality": "Let several proofreaders work on the same article instead of just one. The editor must now reconcile their corrections. Compare missed errors and conflicts across articles with the same total proofreading time.",
+      "analogy": "Borrow the checksum from data transmission. Attach a short fingerprint to each manuscript version and verify it before applying corrections. Compare stale edits caught with valid author edits delayed by harmless formatting changes alone."
+    }
+  ]
+}
