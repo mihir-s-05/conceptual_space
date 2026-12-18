@@ -380,6 +380,9 @@ class Worker:
             if self.cfg.get("harness") == "mini":
                 from .mini import run_agent
                 run_agent(self, messages, tools)
+            elif self.cfg.get("harness") == "pi":
+                from .pi import run_agent
+                run_agent(self, messages, tools)
             else:
                 self._run_native(messages, tools)
             if not self.finished:

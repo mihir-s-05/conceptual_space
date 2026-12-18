@@ -1,0 +1,78 @@
+{
+  "pi": {
+    "assigned": 8,
+    "totals": {
+      "completed": 7,
+      "met": 7,
+      "ablation": 7,
+      "checks": 21,
+      "failed_checks": 0,
+      "revisions": 3,
+      "edits": 21,
+      "bash": 35,
+      "main_checks": 11,
+      "ablation_checks": 10,
+      "receipt_calls": 121,
+      "trajectory_saved": 7,
+      "compactions": 0,
+      "calls": 121,
+      "prompt_tokens": 1444944,
+      "cached_tokens": 1312581,
+      "completion_tokens": 58720,
+      "reasoning_tokens": 35506
+    },
+    "medians": {
+      "calls": 13.5,
+      "completion_tokens": 6457.0,
+      "seconds": 748.0
+    },
+    "status": {
+      "completed": 7,
+      "agent_failure": 1
+    }
+  },
+  "mini": {
+    "assigned": 8,
+    "totals": {
+      "completed": 5,
+      "met": 5,
+      "ablation": 5,
+      "checks": 23,
+      "failed_checks": 0,
+      "revisions": 7,
+      "edits": 44,
+      "bash": 0,
+      "main_checks": 15,
+      "ablation_checks": 8,
+      "receipt_calls": 97,
+      "trajectory_saved": 5,
+      "compactions": 0,
+      "calls": 105,
+      "prompt_tokens": 994973,
+      "cached_tokens": 866529,
+      "completion_tokens": 56057,
+      "reasoning_tokens": 36321
+    },
+    "medians": {
+      "calls": 11.0,
+      "completion_tokens": 6294.0,
+      "seconds": 794.6
+    },
+    "status": {
+      "completed": 5,
+      "agent_failure": 3
+    }
+  },
+  "met": {
+    "pi_only": 2,
+    "ties": 6,
+    "mini_only": 0
+  },
+  "completed": {
+    "pi_only": 2,
+    "ties": 6,
+    "mini_only": 0
+  },
+  "manifest": "ac72721e875122d2d99b4b77d4aed3270ba9bd02f92684ea48ecf31c2b39f49e",
+  "evaluator": "678962974af52d91"
+}
