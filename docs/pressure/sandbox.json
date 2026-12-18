@@ -1,0 +1,80 @@
+{
+  "parameters": {
+    "status": "checked",
+    "version": "678962974af52d91",
+    "resource": {
+      "metric": "parameters",
+      "limit": 2934784,
+      "value": 2655744,
+      "ratio": 0.9049197487787858,
+      "met": true
+    },
+    "checks": true,
+    "error": null
+  },
+  "step_flops": {
+    "status": "checked",
+    "version": "678962974af52d91",
+    "resource": {
+      "metric": "step_flops",
+      "limit": 16120382924,
+      "value": 14344976896,
+      "ratio": 0.8898657658214323,
+      "met": true
+    },
+    "checks": true,
+    "error": null
+  },
+  "stream_bytes": {
+    "status": "checked",
+    "version": "678962974af52d91",
+    "resource": {
+      "metric": "stream_bytes",
+      "limit": 3774873,
+      "trace": {
+        "branches": 1,
+        "prefix": 384,
+        "suffix_chunks": [
+          1,
+          127
+        ],
+        "peak_retained_bytes": 3145728,
+        "decode_flops": 8592646312,
+        "max_logit_error": 1.9073486328125e-06
+      },
+      "decode_flops_limit": 14749617392,
+      "work_met": true,
+      "value": 3145728,
+      "ratio": 0.8333334657881205,
+      "met": true
+    },
+    "checks": true,
+    "error": null
+  },
+  "fork_bytes": {
+    "status": "checked",
+    "version": "678962974af52d91",
+    "resource": {
+      "metric": "fork_bytes",
+      "limit": 14942208,
+      "trace": {
+        "branches": 4,
+        "prefix": 384,
+        "suffix_chunks": [
+          1,
+          127
+        ],
+        "peak_retained_bytes": 11010048,
+        "decode_flops": 13137699040,
+        "max_logit_error": 1.9073486328125e-06
+      },
+      "decode_flops_limit": 26275398080,
+      "work_met": true,
+      "value": 11010048,
+      "ratio": 0.7368421052631579,
+      "met": true
+    },
+    "checks": true,
+    "error": null
+  }
+}

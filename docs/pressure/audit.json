@@ -1,0 +1,320 @@
+{
+  "archives": {
+    "recent": {
+      "coverage-20261214": {
+        "completed": 96,
+        "jobs_with_parent_check": 60,
+        "parent_checks": 60,
+        "unused_warning": 12,
+        "via_ablation": 47,
+        "via_main": 13
+      },
+      "steering-20261215": {
+        "completed": 108,
+        "jobs_with_parent_check": 72,
+        "parent_checks": 72,
+        "unused_warning": 9,
+        "via_ablation": 54,
+        "via_main": 18
+      }
+    },
+    "restoration_delta_pct": {
+      "depth1": {
+        "flops": 2.12,
+        "params": 0.0
+      },
+      "depth2": {
+        "flops": 4.84,
+        "params": 0.0
+      },
+      "depth4": {
+        "flops": 6.21,
+        "params": 0.0
+      },
+      "memory1": {
+        "flops": 10.69,
+        "params": -0.07
+      },
+      "memory2": {
+        "flops": 8.48,
+        "params": -0.03
+      },
+      "memory3": {
+        "flops": 11.75,
+        "params": -0.03
+      },
+      "memory4": {
+        "flops": 4.85,
+        "params": -0.01
+      },
+      "sharing1": {
+        "flops": -2.43,
+        "params": 32.33
+      },
+      "sharing2": {
+        "flops": -0.83,
+        "params": 14.12
+      },
+      "sharing3": {
+        "flops": -1.83,
+        "params": 34.21
+      }
+    },
+    "total": {
+      "agent_failure": 11,
+      "cached_tokens": 119101963,
+      "calls": 10832,
+      "checked": 1845,
+      "compactions": 0,
+      "completed": 777,
+      "completion_tokens": 5095619,
+      "draft_checks": 1847,
+      "g5_exact": 476,
+      "prompt_tokens": 132585996,
+      "reasoning_tokens": 2720562,
+      "six_dense_pooled": 412,
+      "six_exact": 360,
+      "with_training_checkpoints": 2
+    }
+  },
+  "coverage": {
+    "controlled": {
+      "by_root": {
+        "dense1": {
+          "notes": 7,
+          "pairs": 8,
+          "space": 8
+        },
+        "depth1": {
+          "notes": 3,
+          "pairs": 8,
+          "space": 3
+        },
+        "depth2": {
+          "notes": 3,
+          "pairs": 8,
+          "space": 2
+        },
+        "depth4": {
+          "notes": 2,
+          "pairs": 8,
+          "space": 1
+        },
+        "memory1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 1
+        },
+        "memory3": {
+          "notes": 7,
+          "pairs": 8,
+          "space": 6
+        }
+      },
+      "exploratory_p_two_sided": 1.0,
+      "notes": 22,
+      "notes_only": 7,
+      "pairs": 48,
+      "space": 21,
+      "space_only": 6
+    },
+    "disputed_direction": {
+      "by_root": {
+        "dense1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth2": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth4": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 1
+        },
+        "memory1": {
+          "notes": 2,
+          "pairs": 8,
+          "space": 1
+        },
+        "memory3": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        }
+      },
+      "exploratory_p_two_sided": 1.0,
+      "notes": 2,
+      "notes_only": 2,
+      "pairs": 48,
+      "space": 2,
+      "space_only": 2
+    },
+    "new_to_project": {
+      "by_root": {
+        "dense1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth2": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth4": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "memory1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "memory3": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        }
+      },
+      "exploratory_p_two_sided": 1.0,
+      "notes": 0,
+      "notes_only": 0,
+      "pairs": 48,
+      "space": 0,
+      "space_only": 0
+    },
+    "restored": {
+      "by_root": {
+        "dense1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 0
+        },
+        "depth1": {
+          "notes": 0,
+          "pairs": 8,
+          "space": 1
+        },
+        "depth2": {
+          "notes": 1,
+          "pairs": 8,
+          "space": 5
+        },
+        "depth4": {
+          "notes": 3,
+          "pairs": 8,
+          "space": 5
+        },
+        "memory1": {
+          "notes": 4,
+          "pairs": 8,
+          "space": 5
+        },
+        "memory3": {
+          "notes": 1,
+          "pairs": 8,
+          "space": 2
+        }
+      },
+      "exploratory_p_two_sided": 0.049041748046875,
+      "notes": 9,
+      "notes_only": 4,
+      "pairs": 48,
+      "space": 18,
+      "space_only": 13
+    },
+    "rule_change": {
+      "by_root": {
+        "dense1": {
+          "notes": 7,
+          "pairs": 8,
+          "space": 8
+        },
+        "depth1": {
+          "notes": 3,
+          "pairs": 8,
+          "space": 4
+        },
+        "depth2": {
+          "notes": 4,
+          "pairs": 8,
+          "space": 7
+        },
+        "depth4": {
+          "notes": 5,
+          "pairs": 8,
+          "space": 7
+        },
+        "memory1": {
+          "notes": 6,
+          "pairs": 8,
+          "space": 7
+        },
+        "memory3": {
+          "notes": 8,
+          "pairs": 8,
+          "space": 8
+        }
+      },
+      "exploratory_p_two_sided": 0.03857421875,
+      "notes": 33,
+      "notes_only": 2,
+      "pairs": 48,
+      "space": 41,
+      "space_only": 10
+    }
+  },
+  "steering": {
+    "dense1": {
+      "cardinality": 0,
+      "inversion": 0,
+      "ownership": 0,
+      "removal": 0
+    },
+    "depth1": {
+      "cardinality": 0,
+      "inversion": 0,
+      "ownership": 0,
+      "removal": 6
+    },
+    "depth2": {
+      "cardinality": 0,
+      "inversion": 0,
+      "ownership": 0,
+      "removal": 7
+    },
+    "depth4": {
+      "cardinality": 2,
+      "inversion": 0,
+      "ownership": 0,
+      "removal": 9
+    },
+    "memory1": {
+      "cardinality": 0,
+      "inversion": 0,
+      "ownership": 0,
+      "removal": 12
+    },
+    "memory3": {
+      "cardinality": 6,
+      "inversion": 0,
+      "ownership": 0,
+      "removal": 6
+    }
+  }
+}

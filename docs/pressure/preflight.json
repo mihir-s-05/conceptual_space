@@ -1,0 +1,189 @@
+{
+  "torch": "2.5.1+cpu",
+  "tasks": {
+    "parameters": {
+      "goal": "Fit a decoder in a limited parameter store.",
+      "levels": {
+        "relaxed": {
+          "metric": "parameters",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "limit": 6456524
+        },
+        "tight": {
+          "metric": "parameters",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "limit": 2934784
+        }
+      },
+      "controls": {
+        "reference": {
+          "sha256": "ec8b336b4530009f327e439665c8b5dfde027bb2a10b6018cf63666c95eca613",
+          "parameters": 5869568,
+          "step_flops": 23029118464,
+          "value": 5869568,
+          "trace": null
+        },
+        "two_cores": {
+          "sha256": "f1392510edcfc1a67428342d75f4a82ac07f746b5b7c79e1547d5be70b7e7df7",
+          "parameters": 2655744,
+          "step_flops": 23032332288,
+          "value": 2655744,
+          "trace": null
+        }
+      }
+    },
+    "step_flops": {
+      "goal": "Reduce work per training step.",
+      "levels": {
+        "relaxed": {
+          "metric": "step_flops",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "limit": 25332030310
+        },
+        "tight": {
+          "metric": "step_flops",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "limit": 16120382924
+        }
+      },
+      "controls": {
+        "reference": {
+          "sha256": "ec8b336b4530009f327e439665c8b5dfde027bb2a10b6018cf63666c95eca613",
+          "parameters": 5869568,
+          "step_flops": 23029118464,
+          "value": 23029118464,
+          "trace": null
+        },
+        "narrow": {
+          "sha256": "e82ce760a2b95649fc4ed33597f2cf526dd0dd22b88c3106c2f049701086f1f4",
+          "parameters": 3443712,
+          "step_flops": 14344976896,
+          "value": 14344976896,
+          "trace": null
+        }
+      }
+    },
+    "stream_bytes": {
+      "goal": "Limit retained state while continuing one sequence.",
+      "levels": {
+        "relaxed": {
+          "metric": "stream_bytes",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "decode_flops_limit": 14749617392,
+          "limit": 6920601
+        },
+        "tight": {
+          "metric": "stream_bytes",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "decode_flops_limit": 14749617392,
+          "limit": 3774873
+        }
+      },
+      "controls": {
+        "reference": {
+          "sha256": "4860831854ce7d2ec2b2ae4259e05af6acdbacb607eeaec92a3b4cdaee1a6183",
+          "parameters": 5869568,
+          "step_flops": 23029118464,
+          "value": 6291456,
+          "trace": {
+            "branches": 1,
+            "prefix": 384,
+            "suffix_chunks": [
+              1,
+              127
+            ],
+            "peak_retained_bytes": 6291456,
+            "decode_flops": 7374808696,
+            "max_logit_error": 1.6689300537109375e-06
+          }
+        },
+        "reproject": {
+          "sha256": "c2a705edebc56e29c9aac1791c3a77c5f542de302e3e5eafdf1c763327d18d09",
+          "parameters": 5869568,
+          "step_flops": 23029118464,
+          "value": 3145728,
+          "trace": {
+            "branches": 1,
+            "prefix": 384,
+            "suffix_chunks": [
+              1,
+              127
+            ],
+            "peak_retained_bytes": 3145728,
+            "decode_flops": 8592646312,
+            "max_logit_error": 1.6689300537109375e-06
+          }
+        }
+      }
+    },
+    "fork_bytes": {
+      "goal": "Keep a prefix and four independent continuations live together.",
+      "levels": {
+        "relaxed": {
+          "metric": "fork_bytes",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "decode_flops_limit": 26275398080,
+          "limit": 32872857
+        },
+        "tight": {
+          "metric": "fork_bytes",
+          "length": 512,
+          "vocab_size": 4096,
+          "convention": "cspace-flops-v3",
+          "decode_flops_limit": 26275398080,
+          "limit": 14942208
+        }
+      },
+      "controls": {
+        "reference": {
+          "sha256": "4860831854ce7d2ec2b2ae4259e05af6acdbacb607eeaec92a3b4cdaee1a6183",
+          "parameters": 5869568,
+          "step_flops": 23029118464,
+          "value": 29884416,
+          "trace": {
+            "branches": 4,
+            "prefix": 384,
+            "suffix_chunks": [
+              1,
+              127
+            ],
+            "peak_retained_bytes": 29884416,
+            "decode_flops": 13137699040,
+            "max_logit_error": 1.6689300537109375e-06
+          }
+        },
+        "segments": {
+          "sha256": "c29bb84941c4bf639a6df1f7852223ed7d355f8bf9aa6402ca54dc6afe4faf69",
+          "parameters": 5869568,
+          "step_flops": 23029118464,
+          "value": 11010048,
+          "trace": {
+            "branches": 4,
+            "prefix": 384,
+            "suffix_chunks": [
+              1,
+              127
+            ],
+            "peak_retained_bytes": 11010048,
+            "decode_flops": 13137699040,
+            "max_logit_error": 1.6689300537109375e-06
+          }
+        }
+      }
+    }
+  }
+}
