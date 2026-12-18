@@ -7,3 +7,24 @@
 docs/formalization/*.tsv text eol=lf
 docs/lineage/*.tsv text eol=lf
 docs/replication/**/*.tsv text eol=lf
+docs/handoff/*.tsv text eol=lf
+docs/persistence/*.tsv text eol=lf
+docs/coverage/*.tsv text eol=lf
+docs/steering/*.tsv text eol=lf
+docs/harness/*.tsv text eol=lf
+docs/pressure/*.tsv text eol=lf
+docs/selection/*.tsv text eol=lf
+
+# The last tab delimits an empty field in some rows.
+docs/pressure/cases.tsv whitespace=-blank-at-eol
+docs/pressure/cells.tsv whitespace=-blank-at-eol
+
+# The study manifests hash the exact checkout bytes of these inputs.
+docs/coverage/disclosures.json text eol=crlf
+docs/coverage/roots.json text eol=crlf
+cspace/agents/campaign.py text eol=crlf
+cspace/agents/prompts.py text eol=crlf
+cspace/agents/worker.py text eol=crlf
+cspace/archive/store.py text eol=crlf
+cspace/seeds/baseline_decoder/model.py text eol=crlf
+tools/pi/package.json text eol=crlf
