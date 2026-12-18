@@ -12,17 +12,19 @@ Required checks (any failure makes the candidate invalid):
   batch_independence other sequences in the batch never affect a sequence's logits
   eval_stateless     eval-mode forward passes do not carry state between calls
   finite_gradients   no NaN/Inf gradients
-  tiny_overfit       can fit one small fixed batch
+  tiny_overfit       can fit one small fixed batch at full context length
 Diagnostic (reported, not required):
-  unused_parameters  parameters that receive no gradient
+  unused_parameters  no observed nonzero gradient across three full-context batches
 """
+
+import math
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from .candidate import split_output
-from .metrics import count_params
+from .metrics import PROBE_BATCHES, count_params
 
 STRICT = dict(atol=1e-5, rtol=1e-5)   # same shapes: should be (near) bitwise identical
 LOOSE = dict(atol=1e-4, rtol=1e-4)    # different shapes may select different kernels
@@ -170,6 +172,8 @@ def _run_all(rec, build_model, V, T, device, seed, max_params, overfit_steps, ov
         ref_mag = max(c.grad[:, :t + 1].abs().max().item() for c in usable)
         ok = leak <= 1e-6 * ref_mag if ref_mag > 0 else leak == 0.0
         rec.add("causal_gradient", ok, leak, "" if ok else f"gradient from future positions: {leak:.3g}")
+    captured.clear()
+    usable.clear()
     model.zero_grad(set_to_none=True)
 
     # prefix consistency
@@ -212,28 +216,45 @@ def _run_all(rec, build_model, V, T, device, seed, max_params, overfit_steps, ov
             "; ".join(filter(None, ["" if ok else f"output changed by {diff:.3g}",
                                     f"buffers changed: {changed}" if changed else ""])))
 
-    # gradients
+    # Sparse routes can legitimately skip a trainable tensor on a single input.
     model.train()
-    y = _randint(gen, V, (2, T), device)
     torch.manual_seed(seed)
-    logits, aux = split_output(model(x))
-    loss = F.cross_entropy(logits.float().reshape(-1, V), y.reshape(-1))
-    if aux is not None:
-        loss = loss + aux.float().reshape(())
-    loss.backward()
     named = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
-    nonfinite = [n for n, p in named if p.grad is not None and not torch.isfinite(p.grad).all()]
-    unused = [n for n, p in named if p.grad is None or p.grad.abs().max().item() == 0.0]
-    rec.add("finite_gradients", not nonfinite, detail=", ".join(nonfinite[:10]))
+    connected, active, nonfinite = set(), set(), set()
+    for i in range(PROBE_BATCHES):
+        inputs = x if i == 0 else _randint(gen, V, (2, T), device)
+        y = _randint(gen, V, (2, T), device)
+        logits, aux = split_output(model(inputs))
+        loss = F.cross_entropy(logits.float().reshape(-1, V), y.reshape(-1))
+        if aux is not None:
+            loss = loss + aux.float().reshape(())
+        loss.backward()
+        for name, param in named:
+            if param.grad is None:
+                continue
+            connected.add(name)
+            if not torch.isfinite(param.grad).all():
+                nonfinite.add(name)
+            elif param.grad.abs().max().item() > 0:
+                active.add(name)
+        model.zero_grad(set_to_none=True)
+    unused = [n for n, _ in named if n not in active]
+    rec.add("finite_gradients", not nonfinite, detail=", ".join(sorted(nonfinite)[:10]))
     rec.add("unused_parameters", not unused, len(unused), ", ".join(unused[:10]), required=False)
-    model.zero_grad(set_to_none=True)
-    del model
+    rec.items["unused_parameters"].update(
+        batches=PROBE_BATCHES, disconnected=[n for n in unused if n not in connected],
+        zero_gradient=[n for n in unused if n in connected],
+    )
+    del model, named, logits, aux, loss
 
     # tiny-batch overfit on a fresh copy
     fresh = _build(build_model, V, T, device, seed)
     fresh.train()
     opt = torch.optim.Adam(fresh.parameters(), lr=overfit_lr)
-    seq = _randint(gen, V, (4, min(64, T) + 1), device)
+    # Keep approximately the previous 256-token workload for short tasks. Use at
+    # least one complete sequence so long-distance mechanisms see optimizer steps.
+    batch = max(1, min(4, 256 // T))
+    seq = _randint(gen, V, (batch, T + 1), device)
     xb, yb = seq[:, :-1], seq[:, 1:]
     losses = []
     for _ in range(overfit_steps):
@@ -246,6 +267,6 @@ def _run_all(rec, build_model, V, T, device, seed, max_params, overfit_steps, ov
         opt.step()
         losses.append(loss.item())
     initial, final = losses[0], min(losses[-10:])
-    ok = final == final and final < 0.5 * initial
-    rec.add("tiny_overfit", ok, {"initial": initial, "final": final, "steps": overfit_steps},
+    ok = all(math.isfinite(v) for v in losses) and final < 0.5 * initial
+    rec.add("tiny_overfit", ok, {"initial": initial, "final": final, "steps": overfit_steps, "length": T, "batch": batch},
             "" if ok else "did not halve the loss on a fixed batch")

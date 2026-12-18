@@ -36,6 +36,7 @@ class Workspace:
         self.recipe = self.base_recipe
         self.source = {}
         self.versions = []
+        self.base_profile = None
         kind = "independent" if worker.cfg.get("independent") else "group"
         self.ablation_notes = f"Ablation control for {kind} job {worker.plan.id}."
         self.handlers = {}
@@ -94,8 +95,10 @@ class Workspace:
         )
         expose(
             "profile_model",
-            "Inspect the current passing check's synthetic step, parameters and module trace. No rerun.",
-            _args(target=TARGET),
+            "Inspect a passing draft's synthetic step, parameters and module trace."
+            + (f" Use target {self.base_name} for the read-only starting costs before forecasting. "
+               "This does not spend a draft check." if self.base is not None else ""),
+            _args(target={"type": "string", "enum": targets, "description": "Defaults to main."}),
             self.profile,
         )
         expose(
@@ -267,6 +270,8 @@ class Workspace:
         self.w.c.save_job(self.job)
         feedback = {k: result.get(k) for k in ("status", "checks", "error", "params")}
         feedback.update(check=number, target=target, step_flops=(result.get("profile") or {}).get("step_flops"))
+        if "resource" in (result.get("profile") or {}):
+            feedback["resource"] = result["profile"]["resource"]
         if result.get("log_tail") and result["status"] != "checked":
             feedback["log_tail"] = result["log_tail"][-2000:]
         if not self.remaining and not any(
@@ -277,8 +282,46 @@ class Workspace:
             self.w.finished = True
         return json.dumps(feedback)
 
+    def _starting_profile(self):
+        """Use only matched CPU evidence. Never expose prior experiments, notes or a restorable draft."""
+        from ..evaluator.version import check_lock, evaluator_version
+        from ..hashing import bundle_hash, bundle_manifest
+
+        check_lock()
+        version = evaluator_version()
+        pid = self.w.plan.research_parent_id
+        candidate = self.archive.get_candidate(pid)
+
+        def matched(result):
+            return (result.get("status") == "checked" and result.get("device") == "cpu"
+                    and result.get("evaluator_version") == version
+                    and result.get("task_hash") == self.w.c.task.task_hash
+                    and result.get("seeds") == self.w.cfg["seeds"]
+                    and result.get("profile") and result.get("params")
+                    and not result.get("checkpoints") and (result.get("checks") or {}).get("passed"))
+
+        result = next((r for r in self.archive.list_experiments(pid)
+                       if r.get("bundle_hash") == candidate["bundle_hash"] and matched(r)), None)
+        if result is None:
+            with tempfile.TemporaryDirectory(prefix="cspace_parent_") as tmp:
+                bundle = self.w._write_bundle(tmp, self.base, self.base_recipe, None)
+                expected = bundle_hash(bundle_manifest(bundle))
+                result = self.w.c.check_draft(bundle)
+            if result.get("bundle_hash") != expected or not matched(result):
+                return "ERROR: no verified CPU profile available for this starting model."
+        profile = result["profile"]
+        return json.dumps({"params": result["params"], "profile": {
+            k: profile[k] for k in ("batch", "length", "step_flops", "sample_flops", "step_work", "resource")
+            if k in profile
+        }})
+
     def profile(self, args):
-        result = self.checked(args.get("target", "main"))
+        target = args.get("target", "main")
+        if self.base is not None and target == self.base_name:
+            if self.base_profile is None:
+                self.base_profile = self._starting_profile()
+            return self.base_profile
+        result = self.checked(target)
         if not result:
             return "ERROR: run_checks must pass for this version first."
         return json.dumps({k: result.get(k) for k in ("params", "profile", "recipe")})
@@ -304,6 +347,10 @@ class Workspace:
         )
 
     def run(self, name, args):
+        if name == "profile_model" and self.base is not None and args.get("target") == self.base_name:
+            if self.w.phase != "propose":
+                return "ERROR: experiment frozen."
+            return self.profile(args)
         if name in ("record_reflection", "inspect_results"):
             if self.w.phase != "reflect":
                 return "ERROR: submit_experiment first."

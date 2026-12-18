@@ -76,9 +76,10 @@ only the sharing may be a partial match for the combined mechanism.
 
 Use the experiment status and the precommitted prediction. A `checked` candidate
 has passed engineering checks only. Its profile records calls to named modules
-and a sample of input shapes for a single synthetic forward/backward step. Calls
-inside functional code may be invisible to hooks. Neither a module count nor
-one synthetic batch proves token-specific behavior.
+and a sample of input shapes for the first synthetic forward/backward step.
+The [current evaluator](compute.md) also reports three step costs. Calls
+inside functional code may be invisible to hooks. Inspect the implementation
+before inferring token-specific behavior from a module count.
 
 | Question | Denominator | Record separately |
 |---|---|---|

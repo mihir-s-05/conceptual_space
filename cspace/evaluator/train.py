@@ -17,7 +17,7 @@ import torch
 
 from ..data.loader import TokenStream
 from .candidate import forward_loss
-from .metrics import measure_forward_flops, measure_step_work
+from .metrics import PROBE_BATCHES, mean_work, measure_forward_flops, measure_step_work
 from .pacing import Overheat, Pacer
 
 DEFAULT_RECIPE = dict(lr=2e-3, weight_decay=0.1, beta1=0.9, beta2=0.95, warmup_frac=0.05, min_lr_frac=0.1)
@@ -254,8 +254,9 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
 
-    probe_batches = [train.random_batch(B, probe_rng) for _ in range(3)]
-    px, py = (to_device(t, device) for t in probe_batches[0])
+    probe_batches = [train.random_batch(B, probe_rng) for _ in range(PROBE_BATCHES)]
+    samples = [(to_device(x, device), to_device(y, device)) for x, y in probe_batches]
+    px, py = samples[0]
     # Attention kernel and CUDA graph come before FLOP counting: capture fails after the counter has run.
     attention_backend, attention_ctx = select_attention_backend(model, px, py, device, ctx)
     graphed, graph_reason = None, "disabled"
@@ -264,15 +265,18 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
     step_fn = graphed or EagerStep(model, device, ctx, attention_ctx)
     # FLOPs are an accounting convention: always measured under the math kernel,
     # independent of the kernel pinned for execution.
+    # Keep the same input panel at each checkpoint. Probes must not advance training dropout.
+    devices = [device] if device.type == "cuda" else []
+
     def probe():
-        work = measure_step_work(model, px, py, ctx)
-        if work["total_flops"] <= 0:
-            raise RuntimeError("FLOP counter measured zero FLOPs; the model uses no counted operations")
-        return work
+        with torch.random.fork_rng(devices=devices):
+            reports = [measure_step_work(model, x, y, ctx) for x, y in samples]
+        return dict(mean_work(reports), sample_flops=[s["total_flops"] for s in reports])
 
     work_history = [[0, probe()]]
     initial_flops = flops_per_step = work_history[0][1]["total_flops"]
-    fwd_flops_per_token = measure_forward_flops(model, px, ctx) / (B * T)
+    with torch.random.fork_rng(devices=devices):
+        fwd_flops_per_token = sum(measure_forward_flops(model, x, ctx) for x, _ in samples) / (len(samples) * B * T)
     horizon_steps = max(1, math.ceil(budget.horizon_flops / flops_per_step))
     targets = [f * budget.horizon_flops for f in budget.checkpoint_fracs]
     log(f"  {flops_per_step / 1e9:.2f} GFLOP/step, horizon {horizon_steps} steps, "
@@ -378,7 +382,7 @@ def train_candidate(model, task, recipe, budget: Budget, seeds: dict, device,
         work_history=work_history,
         fwd_flops_per_token=fwd_flops_per_token,
         peak_mem_bytes=torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
-        cuda_graph={"used": graphed is not None, "reason": graph_reason},
+        cuda_graph={"requested": cuda_graph, "used": graphed is not None, "reason": graph_reason},
     )
     return dict(status=status, checkpoints=checkpoints, loss_trace=loss_trace, costs=costs,
                 attention_backend=attention_backend)

@@ -57,6 +57,7 @@ def build_request(bundle_dir, task_dir, settings: dict, budget: dict, seeds: dic
     return dict(bundle_dir=str(bundle_dir), task_dir=str(task_dir), split=split, allow_sealed=allow_sealed,
                 budget=budget, seeds=seeds, device=settings.get("device", "auto"),
                 engineering_only=settings.get("evaluation_mode") == "engineering",
+                cuda_graph=settings.get("cuda_graph", True),
                 time_limit_s=settings["eval_time_limit_s"], max_params=int(settings["max_params"]),
                 throttle=settings.get("throttle", 0.0), temp_limit_c=settings.get("temp_limit_c"))
 

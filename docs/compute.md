@@ -1,6 +1,6 @@
 # Compute accounting
 
-The evaluator uses `cspace-flops-v2` for new measurements. The budget is an
+The evaluator uses `cspace-flops-v3` for new measurements. The budget is an
 estimate of floating-point work for the model and loss. Report the number of
 tokens, device time, peak memory and the hardware/software environment alongside
 that estimate. The evaluator version includes the accounting and training code.
@@ -22,13 +22,20 @@ dense operation leaves the full operation in the count.
   A sum over N inputs into R outputs costs N − R additions, and a mean also
   costs R divisions. A floating scatter-add costs one addition per index entry,
   including repeated destinations. Boolean and integer arithmetic are excluded.
+- Version 3 charges 4, 1 and 5 operations per output of sigmoid, tanh and SiLU
+  respectively, and 3, 3 and 9 for the corresponding backwards. These are
+  counting conventions. Floating index additions and accumulating indexed
+  writes cost one addition per update. Non-unit scaling in an index addition
+  also costs one multiplication per update.
 - For N elements across R rows, softmax costs 4N − R for shifting, exponentiating,
   summing and normalizing. Log-softmax costs 4N including the log of each sum.
   Either backward formula costs 4N − R. Comparisons for internal maxima are
   excluded. Registered operators take precedence to avoid double counting.
 - `total_flops` is the registered subtotal plus all the additional FLOPs.
   `element_counts` reports explicitly observed comparisons, Boolean operations,
-  gather reads and scatter updates separately. A floating scatter update also
+  gather and embedding reads, and scatter and index updates separately.
+  Boolean indexing depends on tensor values. `unmeasured_masked_writes` counts
+  calls only, avoiding an extra device synchronization. A floating scatter update also
   contributes one addition to the FLOP budget. Never sum the element counts
   into the budget.
 
@@ -59,9 +66,16 @@ cache operations, training probes and changes in step cost.
 
 ## Budgets, checkpoints and repeatability
 
-Engineering profiles record `profile.step_work` for one synthetic sequence.
-Training measures a separate probe at the task batch size and periodically
-repeats it, by default after every 200 steps. Each entry in `costs.work_history`
+Engineering profiles record the mean step cost over three fixed batch-one
+synthetic sequences in `profile.step_work` and each total in `profile.sample_flops`.
+Only the first sequence supplies the named module trace. Before committing a
+hypothesis, autonomous workers with starting code can call `profile_model` with
+target `seed` or `parent`. This read-only estimate reuses a matching CPU check
+or checks the starting bundle once per job. It spends no draft check and cannot
+be submitted as a passing draft. It exposes no outcomes from training.
+
+Training probes three fixed batches at the task batch size using a separate data
+generator. It remeasures them by default every 200 steps. Each entry in `costs.work_history`
 pairs the number of completed steps with the work estimate for subsequent
 steps. The compact `costs.flops_history` retains the same steps and totals.
 The initial step count is a forecast. Checkpoints use accumulated FLOPs and
@@ -69,9 +83,23 @@ can overshoot a target by the final step. The learning-rate schedule uses
 accumulated work divided by initial step cost, preserving the fixed-cost
 schedule when step cost is constant.
 
-A single probe batch may miss data-dependent routing. Review the work history
+Three probe batches can still miss rare routes. Review the work history
 and elapsed time before interpreting accuracy differences. The batch-one CPU
 profile is unsuitable for setting a GPU step count directly.
+
+Use `--no-cuda-graph` on both sides of a timing comparison to request eager
+execution. Check `costs.cuda_graph` for the requested and actual modes. A
+failed capture can cause a fallback even with capture enabled.
+
+Engineering checks exercise the full sequence for tiny-batch overfit. They
+distinguish disconnected tensors from tensors with zero gradients across
+three synthetic batches. Both trigger warnings because a route can be rare.
+Nonfinite gradients fail the check. After training, `probes.context_reset`
+compares loss on the same final 64 targets with full context and with only
+the last 64 inputs. A positive reset-minus-full value favors longer context.
+Resetting positions can also affect this difference. Short tasks omit the
+comparison. See [incremental state measurements](pressure/README.md) for the
+separate serving traces.
 
 Historical archives retain their original totals. For comparisons involving
 old candidates, evaluate their source and the seed under the same current

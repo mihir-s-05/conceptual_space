@@ -17,6 +17,7 @@ from cspace.evaluator.metrics import (
     measure_forward_flops,
     measure_step_flops,
     measure_step_work,
+    mean_work,
 )
 from cspace.task import load_task
 
@@ -114,10 +115,56 @@ def test_same_accounting_in_synthetic_profile_and_training_probe():
 def test_cheaper_steps_cannot_trigger_early_checkpoint(tiny_baseline, tiny_task, monkeypatch):
     task = load_task(tiny_task)
     model = load_candidate_module(tiny_baseline / "model.py").build_model(task.vocab_size, task.context_length)
-    samples = iter([100, 50, 50])
+    samples = iter([100] * 3 + [50] * 6)
     monkeypatch.setattr(train, "measure_step_work", lambda *args: {"total_flops": next(samples)})
     result = train.train_candidate(model, task, train.DEFAULT_RECIPE, train.Budget(400, (0.75, 1.0), 512),
                                    {"data": 0}, "cpu", remeasure_every=2, cuda_graph=False, log=lambda _: None)
     assert [(c["step"], c["flops"]) for c in result["checkpoints"]] == [(4, 300), (6, 400)]
     assert result["costs"]["flops_history"] == [[0, 100], [2, 50], [4, 50]]
     assert result["costs"]["train_flops"] == 400
+
+
+def test_activation_work_and_indexing():
+    x = torch.randn(3, 4, requires_grad=True)
+    for fn, unit in [(torch.tanh, 4), (torch.sigmoid, 7), (F.silu, 14)]:
+        with count_work() as work:
+            y = fn(x)
+            torch.autograd.grad(y, x, torch.ones_like(y))
+        assert work["additional_flops"]["activation"] == unit * 12
+    index = torch.tensor([1, 1, 0])
+    dest = torch.zeros(4, 4)
+    with count_work() as work:
+        dest.index_add_(0, index, x.detach(), alpha=2)
+        dest.index_put_((index,), x.detach(), accumulate=True)
+        dest.index_put_((index,), torch.tensor(1.0))
+        F.embedding(index, dest)
+    assert work["element_counts"] == {"index_updates": 36, "embedding_reads": 12}
+    assert work["additional_flops"]["index_add"] == 36
+
+
+def test_work_panel_averages_omitted_paths():
+    base = dict(convention=ACCOUNTING, total_flops=10, registered_flops=10, additional_flops={}, element_counts={})
+    panel = mean_work([base, base, dict(base, total_flops=22, additional_flops={"a": 12}, element_counts={"b": 3})])
+    assert panel == dict(base, total_flops=14, additional_flops={"a": 4}, element_counts={"b": 1})
+    with pytest.raises(ValueError, match="positive"):
+        mean_work([base, dict(base, total_flops=0)])
+
+
+def test_training_samples_distinct_fixed_batches(tiny_baseline, tiny_task, monkeypatch):
+    task = load_task(tiny_task)
+    model = load_candidate_module(tiny_baseline / "model.py").build_model(task.vocab_size, task.context_length)
+    batches = []
+
+    def sample(model, x, y, ctx):
+        batches.append(x.clone())
+        n = (90, 100, 110)[(len(batches) - 1) % 3]
+        return dict(convention=ACCOUNTING, total_flops=n, registered_flops=n, additional_flops={}, element_counts={})
+
+    monkeypatch.setattr(train, "measure_step_work", sample)
+    result = train.train_candidate(model, task, train.DEFAULT_RECIPE, train.Budget(200, (1.0,), 512),
+                                   {"data": 0}, "cpu", remeasure_every=1, cuda_graph=False, log=lambda _: None)
+    assert len(batches) == 6 and len({x.numpy().tobytes() for x in batches}) == 3
+    assert all(torch.equal(a, b) for a, b in zip(batches[:3], batches[3:]))
+    assert result["costs"]["flops_history"] == [[0, 100], [1, 100]]
+    assert result["costs"]["work_history"][1][1]["sample_flops"] == [90, 100, 110]
+    assert not result["costs"]["cuda_graph"]["requested"]

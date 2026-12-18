@@ -40,7 +40,7 @@ def _executor_spec(args):
 
 def _hardware(args):
     """device / throttle / temp_limit_c / executor settings given on the command line."""
-    return dict(device=args.device, throttle=args.throttle, temp_limit_c=args.temp_limit,
+    return dict(device=args.device, throttle=args.throttle, temp_limit_c=args.temp_limit, cuda_graph=not args.no_cuda_graph,
                 executor=_executor_spec(args))
 
 
@@ -173,7 +173,8 @@ def cmd_check(args):
 def _run_evaluation(bundle_dir, task_dir, split, budget, seeds, args):
     request = dict(bundle_dir=str(bundle_dir), task_dir=str(task_dir), split=split, budget=budget,
                    seeds=seeds, device=args.device, allow_sealed=getattr(args, "allow_sealed", False),
-                   time_limit_s=args.time_limit, throttle=args.throttle, temp_limit_c=args.temp_limit)
+                   time_limit_s=args.time_limit, throttle=args.throttle, temp_limit_c=args.temp_limit,
+                   cuda_graph=not args.no_cuda_graph)
     if getattr(args, "state_path", None) or getattr(args, "resume", False):
         if not args.state_path or args.split != "dev" or args.save_every < 1:
             sys.exit("use --state-path with a dev run and a positive --save-every")
@@ -234,6 +235,8 @@ def cmd_replay(args):
         with tempfile.TemporaryDirectory(prefix="cspace_bundle_") as tmp:
             bundle_dir = archive.materialize(candidate["bundle_hash"], tmp)
             args.allow_sealed = original["split"] == "confirm"
+            if original.get("costs", {}).get("cuda_graph", {}).get("requested") is False:
+                args.no_cuda_graph = True
             result = _run_evaluation(bundle_dir, task_dir, original["split"], original["budget"],
                                      original["seeds"], args)
         record = archive.add_experiment(result, candidate["id"], replay_of=original["id"], purpose="replay")
@@ -616,6 +619,7 @@ def cmd_freeze_evaluator(args):
 def main(argv=None):
     def add_hardware_args(s, device=None, throttle=None):
         s.add_argument("--device", choices=["auto", "cuda", "cpu"], default=device)
+        s.add_argument("--no-cuda-graph", action="store_true", help="Force eager steps for matched timing comparisons")
         s.add_argument("--throttle", type=float, default=throttle,
                        help="fraction of wall-clock the GPU idles between steps, e.g. 0.5 (results unchanged)")
         s.add_argument("--temp-limit", type=int, help="pause training while the GPU is at or above this temperature (C)")

@@ -11,7 +11,8 @@ from torch.utils.flop_counter import FlopCounterMode
 
 from .candidate import forward_loss, split_output
 
-ACCOUNTING = "cspace-flops-v2"
+ACCOUNTING = "cspace-flops-v3"
+PROBE_BATCHES = 3
 aten = torch.ops.aten
 
 
@@ -36,6 +37,20 @@ _COMPARISON = {aten.eq, aten.ne, aten.lt, aten.le, aten.gt, aten.ge}
 _LOGICAL = {aten.bitwise_and, aten.bitwise_or, aten.bitwise_not, aten.logical_and, aten.logical_or, aten.logical_not}
 _SOFTMAX = {aten._softmax, aten._safe_softmax, aten._softmax_backward_data,
             aten._log_softmax, aten._log_softmax_backward_data}
+_ACTIVATIONS = {
+    aten.sigmoid: 4, aten.sigmoid_: 4, aten.sigmoid_backward: 3,
+    aten.tanh: 1, aten.tanh_: 1, aten.tanh_backward: 3,
+    aten.silu: 5, aten.silu_: 5, aten.silu_backward: 9,
+}
+
+
+def _index_writes(dest, indices):
+    # Boolean indexing has a data-dependent output size. Counting it would force a GPU sync.
+    tensors = [x for x in indices if x is not None]
+    if any(x.dtype in (torch.bool, torch.uint8) for x in tensors):
+        return None
+    shape = torch.broadcast_shapes(*(x.shape for x in tensors))
+    return prod(shape) * prod(s for i, s in enumerate(dest.shape) if i >= len(indices) or indices[i] is None)
 
 
 class _OtherWork(TorchDispatchMode):
@@ -59,6 +74,21 @@ class _OtherWork(TorchDispatchMode):
             self.elements["boolean"] += n
         elif op == aten.gather:
             self.elements["gather_reads"] += n
+        elif op == aten.embedding:
+            self.elements["embedding_reads"] += n
+        elif op in (aten.index_add, aten.index_add_):
+            updates = args[3].numel()
+            self.elements["index_updates"] += updates
+            if out.is_floating_point():
+                self.flops["index_add"] += updates * (1 + ((kwargs or {}).get("alpha", 1) != 1))
+        elif op in (aten.index_put, aten.index_put_):
+            updates = _index_writes(args[0], args[1])
+            if updates is None:
+                self.elements["unmeasured_masked_writes"] += 1
+            else:
+                self.elements["index_updates"] += updates
+                if out.is_floating_point() and (args[3] if len(args) > 3 else (kwargs or {}).get("accumulate", False)):
+                    self.flops["index_add"] += updates
         elif op in (aten.scatter_add, aten.scatter_add_):
             # scatter_add visits the index tensor, not the entire destination vocabulary.
             updates = args[2].numel()
@@ -68,6 +98,8 @@ class _OtherWork(TorchDispatchMode):
         elif out.is_floating_point():
             if op in _ARITHMETIC:
                 self.flops["pointwise"] += n
+            elif op in _ACTIVATIONS:
+                self.flops["activation"] += n * _ACTIVATIONS[op]
             elif op in (aten.sum, aten.mean):
                 self.flops["reduction"] += max(0, args[0].numel() - n) + (n if op == aten.mean else 0)
             elif op in _SOFTMAX and n:
@@ -129,9 +161,27 @@ def measure_step_flops(model, x, y, autocast_ctx) -> int:
     return measure_step_work(model, x, y, autocast_ctx)["total_flops"]
 
 
-def engineering_profile(model, vocab_size, length):
-    """Trace a synthetic step. Repeated module calls need not imply token-level skipping."""
-    seq = torch.randint(vocab_size, (1, length + 1))
+def mean_work(samples):
+    """Average all components, including implicit zeroes on batches that skipped an operation."""
+    if not samples or any(s["total_flops"] <= 0 for s in samples):
+        raise ValueError("Expected positive measured work on every probe batch")
+    if any(s.get("convention") != samples[0].get("convention") for s in samples):
+        raise ValueError("Mixed work conventions")
+    if all(s == samples[0] for s in samples):
+        return samples[0].copy()
+    result = {"convention": samples[0]["convention"]}
+    for key in ("total_flops", "registered_flops"):
+        result[key] = sum(s[key] for s in samples) / len(samples)
+    for key in ("additional_flops", "element_counts"):
+        names = sorted({name for s in samples for name in s[key]})
+        result[key] = {name: sum(s[key].get(name, 0) for s in samples) / len(samples) for name in names}
+    return result
+
+
+def engineering_profile(model, vocab_size, length, *, input_seed=1_000_003):
+    """Trace the first step and measure three reproducible batch-one inputs, shared across models."""
+    gen = torch.Generator().manual_seed(input_seed)
+    sequences = torch.randint(vocab_size, (PROBE_BATCHES, length + 1), generator=gen).split(1)
     calls = {}
     handles = []
 
@@ -147,11 +197,16 @@ def engineering_profile(model, vocab_size, length):
     try:
         for name, module in model.named_modules():
             handles.append(module.register_forward_pre_hook(trace(name or "<root>")))
-        work = measure_step_work(model.train(), seq[:, :-1], seq[:, 1:], nullcontext)
+        seq = sequences[0]
+        samples = [measure_step_work(model.train(), seq[:, :-1], seq[:, 1:], nullcontext)]
     finally:
         for handle in handles:
             handle.remove()
-    return dict(batch=1, length=length, step_flops=work["total_flops"], step_work=work, modules=calls)
+    for seq in sequences[1:]:
+        samples.append(measure_step_work(model, seq[:, :-1], seq[:, 1:], nullcontext))
+    work = mean_work(samples)
+    return dict(batch=1, length=length, step_flops=work["total_flops"], step_work=work,
+                sample_flops=[s["total_flops"] for s in samples], modules=calls)
 
 
 @torch.no_grad()

@@ -66,6 +66,7 @@ DEFAULT_CONFIG = dict(
     eval_time_limit_s=1800.0,
     max_params=60_000_000,
     device="auto",                   # "auto" | "cuda" | "cpu"
+    cuda_graph=True,
     throttle=0.0,                    # fraction of wall-clock the GPU idles between steps (0 = off)
     temp_limit_c=None,               # pause training when the GPU reaches this temperature
     prices=None,                     # optional USD per 1M tokens: {"input", "cached_input", "output"}
@@ -349,13 +350,15 @@ class Campaign:
 
     def summarize(self, record, ablation=None):
         """Observation summary of a smoke experiment relative to the control."""
-        control = self.control()
+        # A CPU-only submission has no loss to compare. Summarizing it should
+        # not launch an extra full-length check of the seed.
+        control = {"checkpoints": []} if self.engineering else self.control()
         base = {f: c["dev_loss"] for f, c in by_frac(control).items()}
 
         def one(r):
             out = {"candidate_id": r["candidate_id"], "status": r["status"]}
             if r.get("profile"):
-                out["synthetic_profile"] = {k: r["profile"][k] for k in ("batch", "length", "step_flops", "step_work")
+                out["synthetic_profile"] = {k: r["profile"][k] for k in ("batch", "length", "step_flops", "step_work", "sample_flops", "resource")
                                             if k in r["profile"]}
             if r.get("error"):
                 out["error"] = r["error"].splitlines()[0][:300]
@@ -372,7 +375,8 @@ class Campaign:
                 for c in r.get("checkpoints") or []]
             unused = ((r.get("checks") or {}).get("checks") or {}).get("unused_parameters")
             if unused and unused.get("passed") is False:
-                out["warning"] = f"{unused['value']} parameter tensors received no gradient"
+                out["warning"] = (f"{unused['value']} tensors had no observed nonzero gradient. "
+                                  f"Check conditional paths and stale parameters. {unused.get('detail', '')}")
             return out
 
         summary = one(record)

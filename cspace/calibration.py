@@ -62,6 +62,7 @@ DEFAULT_SPEC = dict(
     screening=dict(advance_max_delta=0.0, reject_min_delta=0.05, reject_requires_no_closing=True),
     usefulness=dict(delta=0.02, uncertain_band=0.01),
     device="auto",
+    cuda_graph=True,
     throttle=0.0,
     temp_limit_c=None,
     eval_time_limit_s=7200.0,

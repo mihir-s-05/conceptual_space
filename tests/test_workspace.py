@@ -96,6 +96,57 @@ def test_real_cpu_feedback_and_repair(tmp_path, tiny_task, monkeypatch):
         assert camp.archive.get_candidate(job.final_candidate_id)["proposal"] == PROPOSAL
 
 
+def test_starting_profile_is_read_only_and_cached(tmp_path, tiny_task, fake, monkeypatch):
+    from cspace.evaluator.version import evaluator_version
+
+    with Campaign.create("profile", root=tmp_path, task=str(tiny_task), evaluation_mode="engineering") as camp:
+        worker = Worker(camp, ScriptedLLM([]), camp.plan_wave(1)[0])
+        ws = worker.workspace
+        calls = []
+
+        def cpu(bundle):
+            calls.append(1)
+            return dict(status="checked", device="cpu", bundle_hash=bundle_hash(bundle_manifest(bundle)),
+                        evaluator_version=evaluator_version(), task_hash=camp.task.task_hash, seeds=camp.config["seeds"],
+                        checks={"passed": True}, params={"total": 100}, log_tail="private",
+                        profile={"step_flops": 5, "modules": {"private": {}}, "sample_flops": [5, 5, 5]})
+
+        monkeypatch.setattr(camp, "check_draft", cpu)
+        worker.tool_specs()
+        assert "seed" in worker.schemas["profile_model"]["properties"]["target"]["enum"]
+        assert "seed" not in worker.schemas["run_checks"]["properties"]["target"]["enum"]
+        for _ in range(2):
+            info = ws.run("profile_model", {"target": "seed"})
+            assert json.loads(info)["profile"]["step_flops"] == 5 and "private" not in info
+        assert calls == [1] and ws.remaining == 5 and not ws.versions and not ws.source
+        assert not camp.archive.list_experiments() and not worker.job.draft_checks
+
+
+def test_starting_profile_filters_old_and_trained_records(tmp_path, tiny_task, fake, monkeypatch):
+    from cspace.evaluator.version import evaluator_version
+
+    with Campaign.create("cached-profile", root=tmp_path, task=str(tiny_task), evaluation_mode="engineering") as camp:
+        worker = Worker(camp, ScriptedLLM([]), camp.plan_wave(1)[0])
+        record = {
+            "bundle_hash": camp.archive.get_candidate(camp.seed_id)["bundle_hash"],
+            "status": "checked", "device": "cpu", "task_hash": camp.task.task_hash,
+            "evaluator_version": evaluator_version(), "seeds": camp.config["seeds"],
+            "params": {"total": 100}, "checks": {"passed": True},
+            "profile": {"step_flops": 42, "resource": {"met": False}, "modules": {"private": {}}},
+        }
+        stale = [
+            {**record, "profile": {"step_flops": 99}, **bad}
+            for bad in ({"task_hash": "another"}, {"bundle_hash": "other"}, {"seeds": {}},
+                        {"evaluator_version": "old"}, {"checkpoints": [{"dev_loss": 1.23}]},
+                        {"device": "cuda"}, {"status": "ok"}, {"checks": {"passed": False}})
+        ]
+        monkeypatch.setattr(camp.archive, "list_experiments", lambda pid: [*stale, record])
+        monkeypatch.setattr(camp, "check_draft", lambda bundle: pytest.fail("duplicate base check"))
+        data = json.loads(worker.workspace.run("profile_model", {"target": "seed"}))
+        assert data["profile"] == {"step_flops": 42, "resource": {"met": False}}
+        assert worker.workspace.remaining == 5
+
+
 @pytest.mark.parametrize("harness", ["mini", "native"])
 def test_freeze_smoke_and_matched_control(tmp_path, tiny_task, fake, harness):
     with Campaign.create(

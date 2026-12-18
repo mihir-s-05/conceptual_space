@@ -39,7 +39,7 @@ DEFAULT_SPEC = dict(
     eval_tokens=None,               # default: the campaign's
     threshold=0.02,                 # practical improvement threshold (nats)
     alpha=0.05,
-    device="auto", throttle=0.0, temp_limit_c=None,
+    device="auto", cuda_graph=True, throttle=0.0, temp_limit_c=None,
     eval_time_limit_s=7200.0,
     executor={"kind": "local", "slots": 1},
 )

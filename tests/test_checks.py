@@ -78,6 +78,19 @@ def test_simple_causal_model_passes(tmp_path):
     assert report["passed"], _failed(report)
 
 
+def test_full_length_overfit_and_gradient_warnings(tmp_path):
+    source = CAUSAL_SIMPLE.replace("self.emb =", """
+        self.orphan = nn.Parameter(torch.ones(1))
+        self.zero = nn.Parameter(torch.ones(1))
+        self.emb =""").replace("return self.out(", "return self.zero * 0 + self.out(")
+    model = load_candidate_module(write_bundle(tmp_path / "unused", source) / "model.py")
+    checks = run_checks(model.build_model, V, 129, "cpu", overfit_steps=5)["checks"]
+    assert checks["tiny_overfit"]["value"]["length"] == 129
+    unused = checks["unused_parameters"]
+    assert not unused["required"] and unused["batches"] == 3
+    assert unused["disconnected"] == ["orphan"] and unused["zero_gradient"] == ["zero"]
+
+
 @pytest.mark.parametrize("source, expected", [
     (BIDIRECTIONAL, {"causal_perturbation", "causal_gradient"}),
     (LENGTH_DEPENDENT, {"prefix_consistency"}),

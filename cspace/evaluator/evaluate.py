@@ -35,6 +35,7 @@ from .lint import lint_file
 from .metrics import count_params, engineering_profile
 from .pacing import Pacer
 from .probes import run_probes
+from .resources import resource_report
 from .train import Budget, attention_context, autocast_for, eval_loss, resolve_recipe, train_candidate
 from ..data.loader import TokenStream
 from .version import check_lock, evaluator_version
@@ -51,7 +52,7 @@ def resolve_device(device="auto"):
 def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, device="auto",
                     allow_sealed=False, time_limit_s=None, max_params=DEFAULT_MAX_PARAMS,
                     enforce_lock=True, throttle=0.0, temp_limit_c=None, probes=True, log=print,
-                    engineering_only=False, state_path=None, resume=False, save_every=200) -> dict:
+                    engineering_only=False, state_path=None, resume=False, save_every=200, cuda_graph=True) -> dict:
     configure(deterministic=True)
     bundle_dir = Path(bundle_dir)
     seeds = {"init": 0, "data": 0, **(seeds or {})}
@@ -69,6 +70,9 @@ def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, 
             check_lock()
         task = load_task(task_dir)
         result["task_hash"] = task.task_hash
+        if task.spec.get("engineering_only") and not engineering_only:
+            result.update(status="refused", error="this manifest only supports engineering checks")
+            return result
         budget = budget if isinstance(budget, Budget) else Budget.from_dict(budget)
         result["budget"] = budget.to_dict()
         manifest = bundle_manifest(bundle_dir)
@@ -103,6 +107,9 @@ def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, 
         checks = run_checks(module.build_model, task.vocab_size, task.context_length, dev,
                             seed=seeds["init"], max_params=max_params)
         result["checks"] = checks
+        for name, check in checks["checks"].items():
+            if not check["required"] and check["passed"] is False:
+                log(f"  diagnostic {name}: {check['detail']}")
         if not checks["passed"]:
             failed = [k for k, v in checks["checks"].items() if v["required"] and v["passed"] is False]
             result.update(status="invalid", error=f"failed checks: {failed}")
@@ -113,8 +120,17 @@ def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, 
         result["params"] = count_params(model)
         log(f"  params: {result['params']['total']:,} total, {result['params']['nonembedding']:,} non-embedding")
         if engineering_only:
-            # Profile one synthetic sequence. No corpus batches, schedule or dev observations.
-            result["profile"] = engineering_profile(model, task.vocab_size, task.context_length)
+            # Synthetic inputs only. No corpus batches, schedule or dev observations.
+            result["profile"] = engineering_profile(model, task.vocab_size, task.context_length,
+                                                    input_seed=task.spec.get("profile_seed", 1_000_003))
+            if "resource_target" in task.spec:
+                try:
+                    result["profile"]["resource"] = resource_report(
+                        task.spec["resource_target"], result["params"], result["profile"], model, task.vocab_size
+                    )
+                except CandidateError as exc:
+                    result.update(status="invalid", error=str(exc))
+                    return result
             result.update(status="checked", budget=None)
             return result
 
@@ -130,7 +146,7 @@ def evaluate_bundle(bundle_dir, task_dir, split="dev", budget=None, seeds=None, 
             restart = Restart(state_path, identity, resume)
         pacer = Pacer(dev, throttle=throttle, temp_limit_c=temp_limit_c, log=log)
         trained = train_candidate(model, task, recipe, budget, seeds, dev, time_limit_s=time_limit_s, log=log,
-                                  pacer=pacer, restart=restart, save_every=save_every)
+                                  pacer=pacer, restart=restart, save_every=save_every, cuda_graph=cuda_graph)
         result.update(status=trained["status"], checkpoints=trained["checkpoints"],
                       loss_trace=trained["loss_trace"], costs=trained["costs"],
                       attention_backend=trained["attention_backend"])
